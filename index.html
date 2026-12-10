@@ -4,11 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>3D Obsidian Matrix Bitcoin BLOCKCLOCK</title>
-  <meta name="description" content="Real-time 3D WebGL raytraced Volcanic Obsidian Bitcoin BLOCKCLOCK with seven refracting blown-glass vacuum light tubes, true 3D obsidian reflections, interactive orbit camera, Sentinel Breach mode, Web Audio synth, and live Mempool sync." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040806'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='40' font-weight='bold' fill='%2322ea64'%3E%E2%82%BF%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="Real-time 3D WebGL raytraced Volcanic Obsidian Bitcoin BLOCKCLOCK with seven crystal-clear refracting blown-glass vacuum light tubes, true 3D obsidian reflections, interactive orbit camera, Sentinel Breach mode, Web Audio synth, and live Mempool sync." />
   <style>
     :root {
       --bg: #010202;
-      --panel: rgba(6, 10, 8, 0.78);
+      --panel: rgba(6, 10, 8, 0.82);
       --border: rgba(58, 178, 98, 0.22);
       --border-active: rgba(118, 255, 164, 0.78);
       --text: #d6f4e1;
@@ -40,16 +41,16 @@
       align-items: center;
       justify-content: center;
       min-height: 100dvh;
-      padding: clamp(10px, 2.2vw, 26px);
-      gap: 12px;
+      padding: clamp(10px, 2.2vw, 24px);
+      gap: 10px;
     }
 
     .app-shell {
       width: 100%;
-      max-width: 1240px;
+      max-width: 1220px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .stage-wrap {
@@ -59,7 +60,7 @@
       overflow: hidden;
       background: #010202;
       border: 1px solid rgba(72, 186, 112, 0.14);
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.92);
+      box-shadow: 0 28px 85px rgba(0, 0, 0, 0.94);
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
@@ -79,23 +80,32 @@
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 10px;
+      top: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 16px;
+      padding: 0 14px;
       pointer-events: none;
       font-size: 11px;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: rgba(154, 232, 178, 0.56);
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
       gap: 10px;
-      flex-wrap: wrap;
+    }
+
+    .hud-center {
+      display: none;
+    }
+
+    @media (min-width: 720px) {
+      .hud-center {
+        display: inline;
+      }
     }
 
     body.breach-active .hud-overlay {
-      color: rgba(255, 134, 144, 0.72);
+      color: rgba(255, 134, 144, 0.74);
     }
 
     .controls {
@@ -103,7 +113,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px 12px;
+      gap: 8px 10px;
       padding: 8px 12px;
       border-radius: 8px;
       background: var(--panel);
@@ -120,17 +130,17 @@
     .btn-group {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
     }
 
     .ctrl-btn {
       font-family: inherit;
-      font-size: 11.5px;
+      font-size: 11px;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       line-height: 1;
-      padding: 7px 10px;
+      padding: 6px 9px;
       border-radius: 4px;
       border: 1px solid var(--border);
       background: rgba(4, 8, 6, 0.72);
@@ -179,7 +189,7 @@
     .slider-label {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       color: var(--muted);
       font-size: 11px;
       letter-spacing: 0.05em;
@@ -189,7 +199,7 @@
     }
 
     input[type="range"].dimmer-slider {
-      width: 74px;
+      width: 68px;
       height: 4px;
       cursor: pointer;
       accent-color: var(--accent);
@@ -199,28 +209,7 @@
       accent-color: #ff2a3c;
     }
 
-    .hint-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 0 4px;
-      font-size: 11px;
-      color: rgba(128, 170, 142, 0.44);
-      flex-wrap: wrap;
-    }
-
-    .hint-bar kbd {
-      font-family: inherit;
-      padding: 1px 5px;
-      border-radius: 3px;
-      border: 1px solid rgba(78, 184, 114, 0.22);
-      background: rgba(8, 16, 11, 0.72);
-      color: rgba(168, 224, 188, 0.72);
-    }
-
-    :fullscreen .controls,
-    :fullscreen .hint-bar {
+    :fullscreen .controls {
       display: none;
     }
 
@@ -243,7 +232,7 @@
       <canvas id="glCanvas" aria-label="Real-time 3D raytraced Volcanic Obsidian Matrix Bitcoin Blockclock"></canvas>
       <div class="hud-overlay">
         <span id="hudLeft">BITCOIN BLOCK HEIGHT</span>
-        <span id="hudCenter" class="hidden sm:inline">DRAG TO ORBIT 3D · DOUBLE-CLICK RESET</span>
+        <span class="hud-center">DRAG TO ORBIT 3D · DOUBLE-CLICK RESET</span>
         <span id="hudRight">14 SAT/vB · SIM</span>
       </div>
     </div>
@@ -260,18 +249,13 @@
         <button id="mineBtn" class="ctrl-btn mine-btn" title="Trigger a Matrix new-block hash surge (Space)">Mine</button>
         <button id="breachBtn" class="ctrl-btn breach-btn" aria-pressed="false" title="Toggle Red-Alert Sentinel Breach mode (B)">Breach</button>
         <button id="audioBtn" class="ctrl-btn" aria-pressed="false" title="Toggle analog ballast hum & Geiger relay audio (A)">Audio</button>
-        <button id="rainBtn" class="ctrl-btn" aria-pressed="true" title="Toggle distant Matrix code rain (R)">Rain</button>
+        <button id="rainBtn" class="ctrl-btn" aria-pressed="true" title="Toggle Matrix rain threads (R)">Rain</button>
         <button id="fsBtn" class="ctrl-btn" title="Toggle fullscreen display (F)">Full</button>
         <label class="slider-label">
           <span>HV</span>
-          <input id="glowSlider" class="dimmer-slider" type="range" min="40" max="100" value="94" aria-label="Cathode voltage brightness" />
+          <input id="glowSlider" class="dimmer-slider" type="range" min="40" max="100" value="92" aria-label="Cathode voltage brightness" />
         </label>
       </div>
-    </div>
-
-    <div class="hint-bar">
-      <span>REAL-TIME 3D WEBGL RAYTRACED OBSIDIAN · LIVE MEMPOOL.SPACE UPLINK</span>
-      <span>Drag to Orbit 3D · <kbd>1</kbd>–<kbd>4</kbd> Mode · <kbd>Space</kbd> Mine · <kbd>B</kbd> Breach · <kbd>A</kbd> Audio · <kbd>F</kbd> Full</span>
     </div>
   </main>
 
@@ -280,7 +264,6 @@
       const canvas = document.getElementById('glCanvas');
       const stageWrap = document.getElementById('stageWrap');
       const hudLeft = document.getElementById('hudLeft');
-      const hudCenter = document.getElementById('hudCenter');
       const hudRight = document.getElementById('hudRight');
       const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
       const mineBtn = document.getElementById('mineBtn');
@@ -311,9 +294,10 @@
         const pts = [];
         for (let i = 0; i <= n; i++) {
           const t = i / n, mt = 1 - t;
-          const x = mt*mt*mt*p0[0] + 3*mt*mt*t*p1[0] + 3*mt*t*t*p2[0] + t*t*t*p3[0];
-          const y = mt*mt*mt*p0[1] + 3*mt*mt*t*p1[1] + 3*mt*t*t*p2[1] + t*t*t*p3[1];
-          pts.push([x, y]);
+          pts.push([
+            mt*mt*mt*p0[0] + 3*mt*mt*t*p1[0] + 3*mt*t*t*p2[0] + t*t*t*p3[0],
+            mt*mt*mt*p0[1] + 3*mt*mt*t*p1[1] + 3*mt*t*t*p2[1] + t*t*t*p3[1]
+          ]);
         }
         return pts;
       }
@@ -336,19 +320,14 @@
         }
       }
 
-      // Smooth Nixie / bent-glass light-tube strokes in normalized [0..1]x[0..1] (y=0 bottom, y=1 top)
       function getGlyphSegments(idx) {
         const segs = [];
         const addLine = (a, b) => segs.push([a[0], 1 - a[1], b[0], 1 - b[1]]);
         const addCubic = (a, b, c, d, n = 10) => {
-          const pts = sampleCubic(
-            [a[0], 1 - a[1]], [b[0], 1 - b[1]], [c[0], 1 - c[1]], [d[0], 1 - d[1]], n
-          );
-          ptsToSegs(pts, segs);
+          ptsToSegs(sampleCubic([a[0], 1 - a[1]], [b[0], 1 - b[1]], [c[0], 1 - c[1]], [d[0], 1 - d[1]], n), segs);
         };
         const addQuad = (a, b, c, n = 8) => {
-          const pts = sampleQuad([a[0], 1 - a[1]], [b[0], 1 - b[1]], [c[0], 1 - c[1]], n);
-          ptsToSegs(pts, segs);
+          ptsToSegs(sampleQuad([a[0], 1 - a[1]], [b[0], 1 - b[1]], [c[0], 1 - c[1]], n), segs);
         };
 
         switch (idx) {
@@ -406,7 +385,7 @@
             addCubic([0.49, 0.12], [0.24, 0.12], [0.19, 0.26], [0.19, 0.35], 8);
             addCubic([0.19, 0.35], [0.19, 0.53], [0.57, 0.59], [0.76, 0.45], 10);
             break;
-          case 10: // ₿ Bitcoin symbol
+          case 10:
             addLine([0.28, 0.81], [0.28, 0.19]);
             addLine([0.28, 0.19], [0.56, 0.19]);
             addCubic([0.56, 0.19], [0.78, 0.19], [0.78, 0.48], [0.56, 0.48], 10);
@@ -418,7 +397,7 @@
             addLine([0.40, 0.82], [0.40, 0.92]);
             addLine([0.55, 0.82], [0.55, 0.92]);
             break;
-          case 11: // $ Dollar symbol
+          case 11:
             addCubic([0.75, 0.26], [0.72, 0.13], [0.24, 0.13], [0.24, 0.30], 10);
             addCubic([0.24, 0.30], [0.24, 0.47], [0.77, 0.46], [0.77, 0.67], 10);
             addCubic([0.77, 0.67], [0.77, 0.85], [0.26, 0.85], [0.23, 0.72], 10);
@@ -432,8 +411,7 @@
       function buildGlyphSdfAtlasTexture() {
         const CELL = 128;
         const COLS = 4;
-        const ROWS = 4;
-        const SIZE = CELL * COLS; // 512 x 512 power-of-two!
+        const SIZE = CELL * COLS;
         const pixels = new Uint8Array(SIZE * SIZE * 4);
         pixels.fill(255);
 
@@ -454,16 +432,13 @@
                 const ax = seg[0], ay = seg[1], bx = seg[2], by = seg[3];
                 const abx = bx - ax, aby = by - ay;
                 const apx = u - ax, apy = v - ay;
-                const denom = abx * abx + aby * aby + 1e-8;
-                let t = (apx * abx + apy * aby) / denom;
+                let t = (apx * abx + apy * aby) / (abx * abx + aby * aby + 1e-8);
                 if (t < 0) t = 0; else if (t > 1) t = 1;
-                const dx = apx - abx * t;
-                const dy = apy - aby * t;
+                const dx = apx - abx * t, dy = apy - aby * t;
                 const d2 = dx * dx + dy * dy;
                 if (d2 < minD2) minD2 = d2;
               }
-              const d = Math.sqrt(minD2);
-              const enc = Math.min(255, Math.max(0, Math.round((d / maxDist) * 255)));
+              const enc = Math.min(255, Math.max(0, Math.round((Math.sqrt(minD2) / maxDist) * 255)));
               const idx = (rowOff + ox + px) * 4;
               pixels[idx] = enc;
               pixels[idx + 1] = enc;
@@ -484,13 +459,11 @@
       }
 
       // ============================================================
-      // 2. REAL-TIME 3D RAYTRACED WEBGL GLSL SHADER
-      //    - Sculpted 3D Beveled Volcanic Obsidian Plinth with Conchoidal Normals
-      //    - 7 Machined Dark Metallic Recessed Tube Sockets
-      //    - 7 Refracting 3D Blown-Glass Vacuum Tubes (Cylinder + Dome + Pip)
-      //    - Volumetric 3D Glowing Cathode Filaments + Stacked Parallax Ghost Wires
-      //    - Real 3D Reflected Rays on the Volcanic Obsidian Slab & Dark Desk!
-      //    - ACES Filmic HDR Tone Mapping + Subtle Matrix Rain Backdrop
+      // 2. RAZOR-SHARP ANALYTIC 3D RAYTRACED WEBGL GLSL SHADER
+      //    - Exact refraction origin at glass entry pEntry (ZERO mirroring / ZERO dome smear!)
+      //    - Exact analytic Z-plane filament intersection (ZERO step banding, ultra-crisp 60fps!)
+      //    - Real 3D stacked unlit metallic cathode wire parallax + brass stem pins + anode cage
+      //    - Chiseled 3D Volcanic Obsidian Monolith with true 3D mirror reflections & GGX specular
       // ============================================================
       const VERT_SRC = `
         attribute vec2 aPos;
@@ -509,13 +482,12 @@
         uniform vec2 uRes;
         uniform float uTime;
         uniform sampler2D uAtlas;
-        uniform vec2 uCamAngles; // (yaw, pitch)
+        uniform vec2 uCamAngles;
         uniform float uGlow;
         uniform float uBreach;
         uniform float uRain;
         uniform float uSurge;
 
-        // 7 tubes: cur digit index (0..11, 12=blank), prev digit index, cur alpha, prev alpha, flicker mult
         uniform vec4 uCur0;
         uniform vec4 uCur1;
         uniform vec4 uPrev0;
@@ -526,16 +498,15 @@
         uniform vec4 uPrevA1;
         uniform vec4 uVolt0;
         uniform vec4 uVolt1;
-        uniform vec2 uSepMode; // x: comma after bay 3 (0/1), y: colons pulse (0..1)
+        uniform float uColonPulse;
 
         const float PI = 3.14159265;
         const float TUBE_SPACING = 0.72;
         const float TUBE_R = 0.255;
-        const float BASE_H = 0.44;     // Height of volcanic obsidian monolith plinth
-        const float SOCKET_H = 0.11;   // Dark metallic tube socket collar height above obsidian
-        const float TUBE_BOT = 0.52;   // Bottom of clear glass cylinder
-        const float DOME_CY = 1.66;    // Center Y of hemispherical glass dome top
-        const float TUBE_TOP = 1.97;   // Peak including blown glass exhaust tip
+        const float BASE_H = 0.42;
+        const float SOCKET_H = 0.11;
+        const float TUBE_BOT = 0.50;
+        const float DOME_CY = 1.62;
 
         float getF7(vec4 a, vec4 b, int idx) {
           if (idx == 0) return a.x;
@@ -551,7 +522,6 @@
           return (float(i) - 3.0) * TUBE_SPACING;
         }
 
-        // Fast 3D procedural value noise for authentic volcanic obsidian conchoidal fractures
         float hash31(vec3 p) {
           p = fract(p * 0.1031);
           p += dot(p, p.yzx + 33.33);
@@ -570,26 +540,23 @@
           float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
           float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
           float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
-          float nx00 = mix(n000, n100, f.x);
-          float nx10 = mix(n010, n110, f.x);
-          float nx01 = mix(n001, n101, f.x);
-          float nx11 = mix(n011, n111, f.x);
-          float nxy0 = mix(nx00, nx10, f.y);
-          float nxy1 = mix(nx01, nx11, f.y);
-          return mix(nxy0, nxy1, f.z);
+          return mix(
+            mix(mix(n000, n100, f.x), mix(n010, n110, f.x), f.y),
+            mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y),
+            f.z
+          );
         }
 
-        // Volcanic obsidian conchoidal cleavage pattern (glossy curved ripples + sharp obsidian ridges)
+        // Authentic volcanic obsidian conchoidal cleavage facets + sharp glassy ridges
         float obsidianRelief(vec3 p) {
-          float n1 = noise3(p * 2.4);
-          float n2 = noise3(p * 6.8 + vec3(4.1, 1.7, 2.9));
-          float n3 = noise3(p * 18.0);
+          float n1 = noise3(p * 2.5);
+          float n2 = noise3(p * 7.2 + vec3(4.1, 1.7, 2.9));
+          float n3 = noise3(p * 19.0);
           float conch = abs(n1 - 0.5) * 2.0;
           float ridge = 1.0 - abs(n2 - 0.5) * 2.0;
-          return conch * 0.55 + ridge * ridge * 0.30 + n3 * 0.15;
+          return conch * 0.56 + ridge * ridge * 0.30 + n3 * 0.14;
         }
 
-        // Sample 2D Euclidean SDF of glyph index (0..11) from 4x4 atlas
         float sampleGlyphSdf(float glyphIdx, vec2 uv) {
           float gi = floor(glyphIdx + 0.5);
           if (gi > 11.5) return 0.55;
@@ -597,38 +564,33 @@
           float row = floor((gi + 0.1) * 0.25);
           if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
             vec2 clamped = clamp(uv, 0.0, 1.0);
-            vec2 auv = (vec2(col, row) + clamped) * 0.25;
-            return texture2D(uAtlas, auv).r * 0.55 + length(uv - clamped);
+            return texture2D(uAtlas, (vec2(col, row) + clamped) * 0.25).r * 0.55 + length(uv - clamped);
           }
-          vec2 auv = (vec2(col, row) + uv) * 0.25;
-          return texture2D(uAtlas, auv).r * 0.55;
+          return texture2D(uAtlas, (vec2(col, row) + uv) * 0.25).r * 0.55;
         }
 
-        // Beveled 3D volcanic obsidian monolith plinth + subtle stepped bevel
         float sdRoundBox(vec3 p, vec3 b, float r) {
           vec3 q = abs(p) - b;
           return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
         }
 
+        // Sculpted 3D chiseled volcanic obsidian monolith plinth
         float sdObsidianBase(vec3 p) {
-          vec3 center = vec3(0.0, BASE_H * 0.5, 0.0);
-          vec3 q = p - center;
-          float taper = 1.0 + 0.065 * (BASE_H * 0.5 - q.y);
-          vec3 halfExt = vec3(2.74 * taper, BASE_H * 0.5 - 0.032, 0.56 * taper);
-          float dBox = sdRoundBox(q, halfExt, 0.032);
-          float groove = abs(p.y - 0.14) - 0.012;
-          float dCarved = max(dBox, -max(groove, -(abs(p.z) - 0.55)));
-          return mix(dBox, dCarved, 0.38);
+          vec3 q = p - vec3(0.0, BASE_H * 0.5, 0.0);
+          float taper = 1.0 + 0.07 * (BASE_H * 0.5 - q.y);
+          float dBox = sdRoundBox(q, vec3(2.74 * taper, BASE_H * 0.5 - 0.028, 0.56 * taper), 0.028);
+          float groove = abs(p.y - 0.13) - 0.011;
+          return mix(dBox, max(dBox, -max(groove, -(abs(p.z) - 0.55))), 0.35);
         }
 
-        // 7 Machined dark titanium/brass cylindrical tube sockets mounted atop the obsidian slab
+        // 7 Machined dark titanium/brass cylindrical tube sockets
         float sdSockets(vec3 p) {
           float xRep = clamp(floor(p.x / TUBE_SPACING + 3.5), 0.0, 6.0);
           float cx = (xRep - 3.0) * TUBE_SPACING;
           vec3 q = p - vec3(cx, BASE_H + SOCKET_H * 0.45, 0.0);
-          float rCyl = length(q.xz) - (TUBE_R * 1.06);
+          float rCyl = length(q.xz) - (TUBE_R * 1.07);
           float yCyl = abs(q.y) - SOCKET_H * 0.5;
-          return length(max(vec2(rCyl, yCyl), 0.0)) + min(max(rCyl, yCyl), 0.0) - 0.015;
+          return length(max(vec2(rCyl, yCyl), 0.0)) + min(max(rCyl, yCyl), 0.0) - 0.014;
         }
 
         float mapSolid(vec3 p, out float matId) {
@@ -658,14 +620,13 @@
               obsidianRelief(p + vec3(0.0, eps, 0.0)) - r0,
               obsidianRelief(p + vec3(0.0, 0.0, eps)) - r0
             ) / eps;
-            // Chiseled volcanic obsidian side faces + mirror-lapped glossy top deck
-            float facetStrength = mix(0.085, 0.016, smoothstep(0.58, 0.94, n.y));
+            float facetStrength = mix(0.095, 0.014, smoothstep(0.60, 0.94, n.y));
             n = normalize(n - grad * facetStrength);
           }
           return n;
         }
 
-        // Exact analytic ray intersection with a single blown-glass vacuum tube (cylinder + dome)
+        // Exact analytic ray intersection with blown-glass vacuum tube (cylinder + hemispherical dome)
         bool intersectGlassTube(vec3 ro, vec3 rd, float cx, out float tEnter, out float tExit, out vec3 nEnter, out vec3 nExit) {
           vec3 lro = ro - vec3(cx, 0.0, 0.0);
           float a = dot(rd.xz, rd.xz);
@@ -736,122 +697,150 @@
           return (tEnter < tExit && tExit > 0.0);
         }
 
+        // Studio softbox lighting environment for crisp 3D glass & obsidian specular reflections
         vec3 evalStudioEnv(vec3 rd, vec3 colBody, vec3 colHalo) {
-          vec3 env = vec3(0.004, 0.007, 0.005);
-          float topStrip = smoothstep(0.55, 0.88, rd.y) * smoothstep(0.65, 0.15, abs(rd.z - 0.18));
-          env += vec3(0.35, 0.42, 0.38) * topStrip * 0.48;
-          float sideRim = smoothstep(0.62, 0.92, dot(rd, normalize(vec3(-0.75, 0.45, 0.35))));
-          env += vec3(0.20, 0.28, 0.24) * sideRim * 0.58;
-          float horizon = exp(-abs(rd.y) * 5.0);
-          env += colHalo * horizon * 0.055 * uGlow;
+          vec3 env = vec3(0.003, 0.005, 0.004);
+          // Overhead softbox strip
+          float topStrip = smoothstep(0.62, 0.90, rd.y) * smoothstep(0.58, 0.14, abs(rd.z - 0.15));
+          env += vec3(0.45, 0.52, 0.48) * topStrip * 0.55;
+          // Crisp side key strip (gives authentic cylindrical vertical specular highlight on every glass tube!)
+          float sideKey = smoothstep(0.76, 0.96, dot(rd, normalize(vec3(-0.78, 0.32, 0.48))));
+          env += vec3(0.32, 0.40, 0.36) * sideKey * 0.72;
+          // Subtle warm rim edge on right
+          float rightRim = smoothstep(0.80, 0.97, dot(rd, normalize(vec3(0.82, 0.25, 0.38))));
+          env += vec3(0.18, 0.24, 0.22) * rightRim * 0.45;
           return env;
         }
 
+        // Ultra-fine atmospheric Matrix rain threads far behind the monolith (no blocky squares!)
         vec3 evalMatrixBackdrop(vec3 rd, vec3 colBody, vec3 colPlasma) {
           if (uRain < 0.01 && uSurge < 0.02) return vec3(0.0);
-          if (rd.y < -0.02 || rd.z > 0.2) return vec3(0.0);
-          vec2 p = vec2(rd.x / max(0.25, -rd.z), rd.y / max(0.25, -rd.z));
-          float colId = floor(p.x * 26.0);
-          float speed = 0.35 + fract(sin(colId * 91.7) * 43758.5) * 0.55;
-          float yShift = p.y * 14.0 + uTime * speed * (1.2 + uSurge * 2.5);
-          float cellY = floor(yShift);
-          float head = fract(yShift * 0.08 + fract(sin(colId * 13.3) * 1923.1));
-          float trail = smoothstep(0.55, 1.0, head);
-          float glyphMask = step(0.35, fract(sin(dot(vec2(colId, cellY), vec2(127.1, 311.7)) + floor(uTime * 3.0)) * 43758.5));
-          vec2 cellUv = fract(vec2(p.x * 26.0, yShift));
-          float charBox = smoothstep(0.18, 0.32, cellUv.x) * smoothstep(0.82, 0.68, cellUv.x) *
-                          smoothstep(0.15, 0.30, cellUv.y) * smoothstep(0.85, 0.70, cellUv.y);
-          float fadeEdge = exp(-dot(p.x * 0.35, p.x * 0.35)) * smoothstep(0.0, 0.15, rd.y);
-          float strength = (uRain * 0.11 + uSurge * 0.24) * uGlow * fadeEdge;
-          vec3 col = mix(colBody, colPlasma, smoothstep(0.92, 1.0, head));
-          return col * trail * glyphMask * charBox * strength;
+          if (rd.y < -0.02 || rd.z > 0.1) return vec3(0.0);
+          vec2 p = vec2(rd.x / max(0.35, -rd.z), rd.y / max(0.35, -rd.z));
+          float xScaled = p.x * 48.0;
+          float colId = floor(xScaled);
+          float colDist = abs(fract(xScaled) - 0.5);
+          float thread = smoothstep(0.14, 0.02, colDist);
+          float speed = 0.25 + fract(sin(colId * 91.7) * 43758.5) * 0.45;
+          float phase = fract(p.y * 0.65 + uTime * speed * (0.45 + uSurge * 1.4) + fract(sin(colId * 17.3) * 2931.7));
+          float tail = pow(smoothstep(0.42, 1.0, phase), 3.0);
+          float headSpark = smoothstep(0.965, 1.0, phase);
+          float pulseDash = 0.55 + 0.45 * sin(p.y * 55.0 + colId * 7.1 + floor(uTime * 8.0));
+          float fadeEdge = exp(-p.x * p.x * 0.14) * smoothstep(0.0, 0.14, rd.y) * smoothstep(0.95, 0.25, rd.y);
+          float strength = (uRain * 0.12 + uSurge * 0.26) * uGlow * fadeEdge;
+          vec3 col = mix(colBody, colPlasma, headSpark);
+          return col * thread * (tail * pulseDash + headSpark * 1.4) * strength;
         }
 
-        void evalTubeInterior(
-          vec3 ro, vec3 rd, int idx, float tEnter, float tExit,
+        // Exact analytic evaluation of glowing 3D cathode plane + stacked unlit cathode planes inside Tube i!
+        // ZERO step-banding, ZERO mirroring, ZERO dome smear, 5x faster!
+        void evalTubeInteriorExact(
+          vec3 pEntryWorld, vec3 rdIn, float segLen, int idx,
           vec3 colCore, vec3 colPlasma, vec3 colBody, vec3 colHalo,
-          int steps, bool includeDetails,
-          out vec3 emitAccum, out float wireAlpha, out vec3 wireCol
+          bool includeDetails,
+          out vec3 emitOut, out vec3 metalOut, out float metalAlpha
         ) {
           float cx = tubeCenterX(idx);
+          vec3 p0 = pEntryWorld - vec3(cx, 0.0, 0.0);
+
           float curDigit = getF7(uCur0, uCur1, idx);
           float prevDigit = getF7(uPrev0, uPrev1, idx);
           float curA = getF7(uCurA0, uCurA1, idx);
           float prevA = getF7(uPrevA0, uPrevA1, idx);
           float volt = getF7(uVolt0, uVolt1, idx);
-
           float effCur = curA * uGlow * volt;
           float effPrev = prevA * uGlow * volt;
 
+          emitOut = vec3(0.0);
+          metalOut = vec3(0.0);
+          metalAlpha = 0.0;
+
+          const float GW = 0.37;
+          const float GH = 0.74;
+          const float GY0 = 0.74;
+
+          float invRdz = 1.0 / (abs(rdIn.z) < 0.08 ? (rdIn.z >= 0.0 ? 0.08 : -0.08) : rdIn.z);
+          float angleFactor = clamp(1.0 / max(0.32, abs(rdIn.z)), 1.0, 2.2);
+
+          // 1. Exact analytic hit on active glowing cathode plane z = 0.0
+          float sMain = (0.0 - p0.z) * invRdz;
+          if (sMain >= -0.02 && sMain <= segLen + 0.02) {
+            vec3 hp = p0 + rdIn * clamp(sMain, 0.0, segLen);
+            // Only inside the cylinder body below the dome curvature (no dome smearing!)
+            if (length(hp.xz) < TUBE_R * 0.96 && hp.y > TUBE_BOT + 0.05 && hp.y < DOME_CY + 0.04) {
+              vec2 guv = vec2((hp.x / GW) + 0.5, (hp.y - GY0) / GH);
+
+              if (effCur > 0.01) {
+                float d = sampleGlyphSdf(curDigit, guv) * GW;
+                // Razor-sharp incandescent filament core + rich glowing cathode plasma sheath + soft gas halo
+                float filCore = smoothstep(0.0155, 0.0045, d);
+                float plasma = exp(-d * 42.0) * 1.45 + 0.0014 / (d * d + 0.00028);
+                float gasHalo = exp(-d * 11.5) * 0.34;
+                vec3 lit = colCore * filCore * 3.2 + colPlasma * plasma * 0.62 + colBody * gasHalo * 1.25 + colHalo * gasHalo * 0.35;
+                emitOut += lit * effCur * mix(1.0, angleFactor, 0.25);
+              }
+
+              if (effPrev > 0.02 && abs(prevDigit - curDigit) > 0.5) {
+                float dp = sampleGlyphSdf(prevDigit, guv) * GW;
+                float pGlow = exp(-dp * 38.0) * 1.1 + exp(-dp * 12.0) * 0.28;
+                emitOut += (colBody * 0.95 + colPlasma * 0.35) * pGlow * effPrev;
+              }
+            }
+          }
+
+          if (!includeDetails) return;
+
+          // 2. Two real 3D stacked unlit metallic cathode wire digits at z = -0.068 and z = +0.068!
           float ghost1 = mod(floor(curDigit + 0.5) + 3.0, 10.0);
           float ghost2 = mod(floor(curDigit + 0.5) + 7.0, 10.0);
-
-          emitAccum = vec3(0.0);
-          wireAlpha = 0.0;
-          wireCol = vec3(0.0);
-
-          float segLen = tExit - tEnter;
-          float dt = segLen / float(steps);
-
-          const float GW = 0.39;
-          const float GH = 0.78;
-          const float GY0 = 0.76;
-
-          for (int s = 0; s < 16; s++) {
-            if (s >= steps) break;
-            float t = tEnter + (float(s) + 0.5) * dt;
-            vec3 p = ro + rd * t;
-            vec3 lp = p - vec3(cx, 0.0, 0.0);
-            vec2 guv = vec2((lp.x / GW) + 0.5, (lp.y - GY0) / GH);
-
-            if (effCur > 0.01) {
-              float d2 = sampleGlyphSdf(curDigit, guv) * GW;
-              float d3 = length(vec2(d2, lp.z));
-              float core = exp(-d3 * 68.0) * 2.9;
-              float plasma = 0.0022 / (d3 * d3 + 0.00055);
-              float halo = exp(-d3 * 12.0) * 0.42;
-              vec3 stepEmit = colCore * core + colPlasma * plasma * 0.65 + colBody * halo * 1.3 + colHalo * halo * 0.5;
-              emitAccum += stepEmit * effCur * dt * 2.95;
-            }
-
-            if (effPrev > 0.02 && abs(prevDigit - curDigit) > 0.5) {
-              float d2p = sampleGlyphSdf(prevDigit, guv) * GW;
-              float d3p = length(vec2(d2p, lp.z - 0.035));
-              float pGlow = (0.0018 / (d3p * d3p + 0.00075)) + exp(-d3p * 14.0) * 0.35;
-              emitAccum += (colBody * 0.9 + colPlasma * 0.3) * pGlow * effPrev * dt * 2.2;
-            }
-
-            if (includeDetails && wireAlpha < 0.85) {
-              float dg1 = length(vec2(sampleGlyphSdf(ghost1, guv) * GW, lp.z + 0.075));
-              float dg2 = length(vec2(sampleGlyphSdf(ghost2, guv) * GW, lp.z - 0.075));
-              float dGhost = min(dg1, dg2);
-              if (dGhost < 0.011) {
-                float hitW = smoothstep(0.011, 0.004, dGhost) * 0.52;
-                vec3 metalCol = vec3(0.04, 0.05, 0.045) + colBody * (0.14 * effCur);
-                wireCol += metalCol * hitW * (1.0 - wireAlpha);
-                wireAlpha += hitW * (1.0 - wireAlpha);
-              }
-
-              if (lp.y < 0.74 && lp.y > TUBE_BOT) {
-                float pinR = length(vec2(mod(lp.x + 0.03, 0.06) - 0.03, lp.z));
-                if (abs(lp.x) < 0.16 && pinR < 0.0085) {
-                  float hitP = smoothstep(0.0085, 0.003, pinR) * 0.75;
-                  vec3 brassCol = vec3(0.24, 0.18, 0.09) * (0.25 + 0.85 * effCur) + colBody * 0.12 * effCur;
-                  wireCol += brassCol * hitP * (1.0 - wireAlpha);
-                  wireAlpha += hitP * (1.0 - wireAlpha);
+          for (int g = 0; g < 2; g++) {
+            float gz = (g == 0) ? -0.068 : 0.068;
+            float sg = (gz - p0.z) * invRdz;
+            if (sg > 0.0 && sg < segLen) {
+              vec3 hp = p0 + rdIn * sg;
+              if (length(hp.xz) < TUBE_R * 0.90 && hp.y > GY0 - 0.02 && hp.y < GY0 + GH + 0.02) {
+                vec2 guv = vec2((hp.x / GW) + 0.5, (hp.y - GY0) / GH);
+                float dg = sampleGlyphSdf(g == 0 ? ghost1 : ghost2, guv) * GW;
+                float wire = smoothstep(0.0085, 0.0032, dg);
+                if (wire > 0.01) {
+                  float wA = wire * (g == 0 ? 0.55 : 0.32);
+                  vec3 wireShade = vec3(0.032, 0.038, 0.035) + colBody * (0.14 * effCur);
+                  metalOut += wireShade * wA * (1.0 - metalAlpha);
+                  metalAlpha += wA * (1.0 - metalAlpha);
                 }
               }
+            }
+          }
 
-              if (abs(lp.y - 0.72) < 0.016 && length(lp.xz) < TUBE_R * 0.76) {
-                float hitD = 0.78;
-                vec3 cerCol = vec3(0.02, 0.025, 0.022) + colHalo * 0.14 * effCur;
-                wireCol += cerCol * hitD * (1.0 - wireAlpha);
-                wireAlpha += hitD * (1.0 - wireAlpha);
+          // 3. Dark ceramic insulator disc wafer at y = 0.69 & vertical brass stem pins below it
+          if (abs(rdIn.y) > 0.01) {
+            float sWafer = (0.69 - p0.y) / rdIn.y;
+            if (sWafer > 0.0 && sWafer < segLen) {
+              vec3 pw = p0 + rdIn * sWafer;
+              if (length(pw.xz) < TUBE_R * 0.78) {
+                vec3 waferCol = vec3(0.018, 0.022, 0.020) + colHalo * (0.16 * effCur) * smoothstep(TUBE_R * 0.85, 0.0, length(pw.xz));
+                metalOut += waferCol * 0.82 * (1.0 - metalAlpha);
+                metalAlpha += 0.82 * (1.0 - metalAlpha);
+              }
+            }
+          }
+
+          // Brass stem pins on z = 0 plane below the insulator wafer
+          if (sMain > 0.0 && sMain < segLen) {
+            vec3 hp = p0 + rdIn * sMain;
+            if (hp.y > TUBE_BOT && hp.y < 0.69 && abs(hp.x) < 0.15) {
+              float pinDist = abs(mod(hp.x + 0.025, 0.05) - 0.025);
+              float pin = smoothstep(0.007, 0.0025, pinDist);
+              if (pin > 0.01) {
+                vec3 brass = vec3(0.24, 0.17, 0.08) * (0.28 + 0.75 * effCur) + colBody * 0.10 * effCur;
+                metalOut += brass * pin * 0.75 * (1.0 - metalAlpha);
+                metalAlpha += pin * 0.75 * (1.0 - metalAlpha);
               }
             }
           }
         }
 
+        // Trace all 7 3D glass tubes along a ray (used for primary rays AND 3D obsidian mirror reflections!)
         vec3 traceGlassTubes(
           vec3 ro, vec3 rd, float maxT,
           vec3 colCore, vec3 colPlasma, vec3 colBody, vec3 colHalo,
@@ -863,78 +852,70 @@
             float cx = tubeCenterX(i);
             float t1, t2;
             vec3 n1, n2;
-            if (intersectGlassTube(ro, rd, cx, t1, t2, n1, n2)) {
-              if (t1 < maxT) {
-                float tExit = min(t2, maxT);
-                vec3 refr = refract(rd, n1, 1.0 / 1.48);
-                vec3 rdIn = length(refr) > 0.01 ? normalize(mix(rd, refr, 0.28)) : rd;
+            if (intersectGlassTube(ro, rd, cx, t1, t2, n1, n2) && t1 < maxT) {
+              float tExit = min(t2, maxT);
+              float segLen = max(0.001, tExit - t1);
 
-                vec3 emitInside, wireCol;
-                float wireA;
-                evalTubeInterior(
-                  ro, rdIn, i, t1, tExit,
-                  colCore, colPlasma, colBody, colHalo,
-                  fullQuality ? 16 : 7, fullQuality,
-                  emitInside, wireA, wireCol
-                );
+              // CRITICAL: Refract starting FROM the glass entry point pEntryWorld (not ro)!
+              vec3 pEntryWorld = ro + rd * t1;
+              vec3 refr = refract(rd, n1, 1.0 / 1.48);
+              // Gentle thin-walled borosilicate bulb refraction (physical curved edge distortion without flipping!)
+              vec3 rdIn = length(refr) > 0.01 ? normalize(mix(rd, refr, 0.18)) : rd;
 
-                vec3 meshCol = vec3(0.0);
-                if (fullQuality) {
-                  vec3 pHit = ro + rd * (t1 + 0.03) - vec3(cx, 0.0, 0.0);
-                  if (pHit.y > 0.74 && pHit.y < 1.56) {
-                    float ang = atan(pHit.z, pHit.x);
-                    vec2 mUv = vec2(ang * 14.0, pHit.y * 36.0);
-                    float hexLine = abs(fract(mUv.x + mUv.y * 0.5) - 0.5);
-                    float hexLine2 = abs(fract(mUv.x - mUv.y * 0.5) - 0.5);
-                    float grid = smoothstep(0.09, 0.02, min(hexLine, hexLine2));
-                    float lum = getF7(uCurA0, uCurA1, i) * getF7(uVolt0, uVolt1, i);
-                    meshCol = (vec3(0.03, 0.04, 0.035) + colBody * 0.14 * lum * uGlow) * grid * 0.26;
-                  }
+              vec3 emitInside, metalCol;
+              float metalA;
+              evalTubeInteriorExact(
+                pEntryWorld, rdIn, segLen, i,
+                colCore, colPlasma, colBody, colHalo,
+                fullQuality,
+                emitInside, metalCol, metalA
+              );
+
+              // Ultra-delicate fine hexagonal anode mesh inside cylinder wall
+              vec3 meshCol = vec3(0.0);
+              if (fullQuality) {
+                vec3 pLocal = pEntryWorld - vec3(cx, 0.0, 0.0);
+                if (pLocal.y > 0.71 && pLocal.y < 1.54) {
+                  vec2 mUv = vec2(atan(pLocal.z, pLocal.x) * 16.0, pLocal.y * 42.0);
+                  float h1 = abs(fract(mUv.x + mUv.y * 0.5) - 0.5);
+                  float h2 = abs(fract(mUv.x - mUv.y * 0.5) - 0.5);
+                  float grid = smoothstep(0.06, 0.015, min(h1, h2));
+                  float lum = getF7(uCurA0, uCurA1, i) * getF7(uVolt0, uVolt1, i);
+                  meshCol = (vec3(0.02, 0.026, 0.023) + colBody * 0.08 * lum * uGlow) * grid * 0.22;
                 }
-
-                // True 3D Schlick Fresnel glass reflection on BOTH front & back curved glass walls!
-                float ndv = max(0.0, dot(-rd, n1));
-                float fresnel = 0.045 + 0.955 * pow(1.0 - ndv, 4.4);
-                vec3 reflDir = reflect(rd, n1);
-                vec3 glassRefl = evalStudioEnv(reflDir, colBody, colHalo);
-
-                float ndvBack = max(0.0, dot(rd, n2));
-                float backRim = pow(1.0 - ndvBack, 3.6) * 0.32;
-
-                float selfLum = getF7(uCurA0, uCurA1, i) * getF7(uVolt0, uVolt1, i);
-                float edgeCaustic = (pow(1.0 - ndv, 3.0) + backRim) * (0.28 + 0.55 * selfLum) * uGlow;
-                glassRefl += colPlasma * edgeCaustic * 0.65;
-
-                vec3 pFront = ro + rd * t1 - vec3(cx, 0.0, 0.0);
-                float pipHighlight = exp(-length(pFront - vec3(-0.02, DOME_CY + TUBE_R, 0.04)) * 22.0) * 0.60;
-
-                vec3 tubeFinal = wireCol * wireA + meshCol + emitInside + glassRefl * fresnel * 1.18 + vec3(pipHighlight);
-                accum += tubeFinal;
               }
+
+              // Crisp 3D Schlick Fresnel glass reflection on front & back curved glass walls
+              float ndv = max(0.0, dot(-rd, n1));
+              float fresnel = 0.038 + 0.962 * pow(1.0 - ndv, 4.6);
+              vec3 glassRefl = evalStudioEnv(reflect(rd, n1), colBody, colHalo);
+
+              float ndvBack = max(0.0, dot(rd, n2));
+              float backRim = pow(1.0 - ndvBack, 4.2) * 0.24;
+
+              // Subtle internal colored glass-edge caustic catching light from the glowing numeral
+              float selfLum = getF7(uCurA0, uCurA1, i) * getF7(uVolt0, uVolt1, i);
+              float edgeCaustic = (pow(1.0 - ndv, 3.4) + backRim) * (0.18 + 0.44 * selfLum) * uGlow;
+              glassRefl += colPlasma * edgeCaustic * 0.48;
+
+              // Tiny sharp blown-glass dome crown highlight
+              vec3 pFront = pEntryWorld - vec3(cx, 0.0, 0.0);
+              float domeGlint = exp(-length(pFront - vec3(-0.04, DOME_CY + TUBE_R * 0.96, 0.06)) * 24.0) * 0.48;
+
+              accum += metalCol * metalA + meshCol + emitInside + glassRefl * fresnel * 1.12 + vec3(domeGlint);
             }
           }
 
-          if (uSepMode.x > 0.5) {
-            vec3 sepPos = vec3(0.5 * TUBE_SPACING, 0.80, 0.05);
-            vec3 oc = ro - sepPos;
-            float b = dot(oc, rd);
-            vec3 closest = ro + rd * max(0.0, -b) - sepPos;
-            float d = length(closest);
-            float g = exp(-d * 34.0) * 2.2 + 0.0012 / (d * d + 0.0005);
-            accum += (colCore * 0.7 + colBody * 1.2) * g * 0.55 * uGlow;
-          }
-          if (uSepMode.y > 0.05) {
+          // Miniature glowing neon colon beads ONLY in Clock mode (clean zero-clutter in Block/BTC/Sats modes!)
+          if (uColonPulse > 0.05) {
             for (int c = 0; c < 2; c++) {
               float sx = (c == 0 ? -0.5 : 1.5) * TUBE_SPACING;
               for (int k = 0; k < 2; k++) {
-                float sy = (k == 0 ? 1.02 : 1.32);
-                vec3 sepPos = vec3(sx, sy, 0.05);
-                vec3 oc = ro - sepPos;
-                float b = dot(oc, rd);
-                vec3 closest = ro + rd * max(0.0, -b) - sepPos;
-                float d = length(closest);
-                float g = exp(-d * 38.0) * 2.0 + 0.001 / (d * d + 0.0005);
-                accum += (colCore * 0.7 + colBody * 1.2) * g * 0.45 * uSepMode.y * uGlow;
+                float sy = (k == 0 ? 0.98 : 1.28);
+                vec3 sepPos = vec3(sx, sy, 0.04);
+                float d = length(ro + rd * max(0.0, -dot(ro - sepPos, rd)) - sepPos);
+                float g = exp(-d * 42.0) * 2.0 + 0.0008 / (d * d + 0.0004);
+                accum += (colCore * 0.7 + colBody * 1.2) * g * 0.42 * uColonPulse * uGlow;
               }
             }
           }
@@ -956,29 +937,22 @@
           return (D * G) / (4.0 * ndl * ndv + 1e-4);
         }
 
-        vec3 shadeSurface(vec3 p, vec3 N, vec3 V, vec3 albedo, float rough, float f0, vec3 colBody, vec3 colPlasma, vec3 colHalo) {
+        vec3 shadeSurface(vec3 p, vec3 N, vec3 V, vec3 albedo, float rough, float f0, vec3 colBody, vec3 colPlasma) {
           vec3 col = vec3(0.0);
 
-          vec3 Lkey = normalize(vec3(-0.35, 0.88, 0.42));
-          float ndlKey = max(0.0, dot(N, Lkey));
-          float spKey = ggxSpec(N, V, Lkey, rough);
-          col += (albedo * ndlKey + vec3(f0) * spKey * 0.75) * vec3(0.55, 0.62, 0.58);
+          vec3 Lkey = normalize(vec3(-0.35, 0.88, 0.45));
+          col += (albedo * max(0.0, dot(N, Lkey)) + vec3(f0) * ggxSpec(N, V, Lkey, rough) * 0.85) * vec3(0.62, 0.68, 0.64);
 
-          vec3 Lrim = normalize(vec3(0.55, 0.65, -0.70));
-          float spRim = ggxSpec(N, V, Lrim, max(0.12, rough));
-          col += vec3(f0) * spRim * vec3(0.28, 0.36, 0.32);
+          vec3 Lrim = normalize(vec3(0.55, 0.62, -0.68));
+          col += vec3(f0) * ggxSpec(N, V, Lrim, max(0.12, rough)) * vec3(0.32, 0.40, 0.36);
 
           for (int i = 0; i < 7; i++) {
             float lum = getF7(uCurA0, uCurA1, i) * getF7(uVolt0, uVolt1, i) * uGlow;
             if (lum < 0.02) continue;
-            vec3 lightPos = vec3(tubeCenterX(i), 1.12, 0.0);
-            vec3 toL = lightPos - p;
-            float dist2 = dot(toL, toL) + 0.18;
+            vec3 toL = vec3(tubeCenterX(i), 1.08, 0.0) - p;
+            float dist2 = dot(toL, toL) + 0.20;
             vec3 L = normalize(toL);
-            float ndl = max(0.0, dot(N, L));
-            float atten = lum / dist2;
-            float sp = ggxSpec(N, V, L, rough);
-            col += (albedo * colBody * ndl * 0.45 + colPlasma * sp * f0 * 0.52) * atten;
+            col += (albedo * colBody * max(0.0, dot(N, L)) * 0.42 + colPlasma * ggxSpec(N, V, L, rough) * f0 * 0.46) * (lum / dist2);
           }
           return col;
         }
@@ -992,61 +966,56 @@
           float aspect = uRes.x / max(uRes.y, 1.0);
 
           vec3 colCore   = mix(vec3(0.95, 1.00, 0.96), vec3(1.00, 0.92, 0.93), uBreach);
-          vec3 colPlasma = mix(vec3(0.45, 1.00, 0.60), vec3(1.00, 0.34, 0.40), uBreach);
+          vec3 colPlasma = mix(vec3(0.42, 1.00, 0.58), vec3(1.00, 0.34, 0.40), uBreach);
           vec3 colBody   = mix(vec3(0.08, 0.92, 0.34), vec3(0.96, 0.10, 0.16), uBreach);
           vec3 colHalo   = mix(vec3(0.05, 0.84, 0.28), vec3(0.92, 0.07, 0.12), uBreach);
 
-          // Aspect-adaptive 3D perspective camera so all 7 tubes & obsidian monolith fit on desktop & mobile!
-          float yaw = uCamAngles.x + sin(uTime * 0.28) * 0.018;
-          float pitch = uCamAngles.y + cos(uTime * 0.21) * 0.008;
-          float camDist = max(4.85, 9.8 / max(aspect, 1.15));
-          vec3 target = vec3(0.0, 0.90, 0.0);
+          // Balanced 3/4 studio camera with clean breathing room around the entire monolith & reflections
+          float yaw = uCamAngles.x + sin(uTime * 0.26) * 0.014;
+          float pitch = uCamAngles.y + cos(uTime * 0.20) * 0.007;
+          float camDist = max(5.65, 11.4 / max(aspect, 1.15));
+          vec3 target = vec3(0.0, 0.80, 0.0);
           vec3 ro = target + vec3(
             sin(yaw) * cos(pitch) * camDist,
             sin(pitch) * camDist,
             cos(yaw) * cos(pitch) * camDist
           );
-          ro.y = max(0.22, ro.y);
+          ro.y = max(0.25, ro.y);
 
           vec3 fwd = normalize(target - ro);
           vec3 right = normalize(cross(fwd, vec3(0.0, 1.0, 0.0)));
           vec3 up = cross(right, fwd);
-          // 45mm cinema prime lens focal length (1.58)
           vec3 rd = normalize(fwd * 1.58 + right * uv.x + up * uv.y);
 
-          // 1. Background studio void + distant Matrix rain
-          vec3 color = evalStudioEnv(rd, colBody, colHalo) * 0.22;
+          vec3 color = evalStudioEnv(rd, colBody, colHalo) * 0.16;
           color += evalMatrixBackdrop(rd, colBody, colPlasma);
 
-          // 2. Raymarch 3D Volcanic Obsidian Monolith Plinth & Machined Sockets (only inside bounding box!)
           float solidT = 1e5;
           float hitMat = 0.0;
 
-          // Analytic ground plane y = 0 intersection
           if (rd.y < -0.001) {
             float tf = -ro.y / rd.y;
-            if (tf > 0.0 && tf < 28.0) {
+            if (tf > 0.0 && tf < 32.0) {
               solidT = tf;
-              hitMat = 3.0; // dark studio surface
+              hitMat = 3.0;
             }
           }
 
-          // Raymarch obsidian plinth + sockets (fast sphere-trace bounded to 48 steps)
-          float t = 0.5;
-          for (int step = 0; step < 52; step++) {
+          // Fast sphere-trace for 3D Volcanic Obsidian Monolith & Machined Sockets
+          float t = 0.8;
+          for (int step = 0; step < 44; step++) {
             vec3 p = ro + rd * t;
-            if (t > solidT || t > 14.0) break;
+            if (t > solidT || t > 16.0) break;
             float m;
             float d = mapSolid(p, m);
-            if (d < 0.0018) {
+            if (d < 0.002) {
               solidT = t;
               hitMat = m;
               break;
             }
-            t += d * 0.92;
+            t += d * 0.94;
           }
 
-          // 3. Shade hit solid surface (Volcanic Obsidian Plinth, Metallic Socket, or Dark Desk)
           if (hitMat > 0.5) {
             vec3 p = ro + rd * solidT;
             vec3 V = -rd;
@@ -1055,71 +1024,58 @@
               vec3 N = calcSolidNormal(p, hitMat);
               float relief = obsidianRelief(p);
 
-              // Volcanic Obsidian vs Dark Brushed Metallic Socket
               bool isObs = hitMat < 1.5;
-              vec3 albedo = isObs ? vec3(0.007, 0.010, 0.009) : vec3(0.032, 0.030, 0.028);
-              float rough = isObs ? mix(0.065, 0.21, relief) : 0.24;
-              float f0 = isObs ? 0.065 : 0.32;
+              vec3 albedo = isObs ? vec3(0.006, 0.009, 0.008) : vec3(0.036, 0.033, 0.030);
+              float rough = isObs ? mix(0.055, 0.19, relief) : 0.24;
+              float f0 = isObs ? 0.072 : 0.36;
 
-              vec3 surfCol = shadeSurface(p, N, V, albedo, rough, f0, colBody, colPlasma, colHalo);
+              vec3 surfCol = shadeSurface(p, N, V, albedo, rough, f0, colBody, colPlasma);
 
-              // TRUE 3D RAYTRACED REFLECTION ON THE GLOSSY VOLCANIC OBSIDIAN STONE!
+              // True 3D raytraced reflection on the glossy volcanic obsidian plinth
               vec3 reflDir = reflect(rd, N);
               float fres = f0 + (1.0 - f0) * pow(1.0 - max(0.0, dot(N, V)), 4.5);
-              vec3 envRefl = evalStudioEnv(reflDir, colBody, colHalo) * 0.45;
+              vec3 envRefl = evalStudioEnv(reflDir, colBody, colHalo) * 0.42;
               vec3 tubeRefl = traceGlassTubes(p + N * 0.006, reflDir, 10.0, colCore, colPlasma, colBody, colHalo, false);
 
-              // Glossy obsidian facets mirror the 7 glowing glass tubes directly across the stone!
-              float reflBoost = isObs ? mix(0.85, 0.35, rough * 3.0) : 0.38;
-              surfCol += (envRefl + tubeRefl * 0.92) * (0.28 + fres * 1.45) * reflBoost;
+              float reflBoost = isObs ? mix(0.90, 0.35, rough * 3.0) : 0.36;
+              surfCol += (envRefl + tubeRefl * 0.88) * (0.28 + fres * 1.45) * reflBoost;
 
-              // Subtle dark contact AO around the base of each socket
               float ao = smoothstep(0.0, 0.16, sdSockets(p));
               surfCol *= mix(0.45, 1.0, ao);
-
               color = surfCol;
             } else {
-              // Dark satin slate studio table plane (y = 0)
+              // Dark satin studio surface beneath the obsidian block
               vec3 N = vec3(0.0, 1.0, 0.0);
-              float grain = noise3(vec3(p.x * 9.0, 0.0, p.z * 9.0));
-              N = normalize(N + vec3(grain - 0.5, 0.0, noise3(vec3(p.x * 9.0 + 7.1, 0.0, p.z * 9.0)) - 0.5) * 0.018);
+              float grain = noise3(vec3(p.x * 8.5, 0.0, p.z * 8.5));
+              N = normalize(N + vec3(grain - 0.5, 0.0, noise3(vec3(p.x * 8.5 + 7.1, 0.0, p.z * 8.5)) - 0.5) * 0.015);
 
-              vec3 surfCol = shadeSurface(p, N, V, vec3(0.012, 0.014, 0.013), 0.22, 0.045, colBody, colPlasma, colHalo);
+              vec3 surfCol = shadeSurface(p, N, V, vec3(0.010, 0.012, 0.011), 0.20, 0.045, colBody, colPlasma);
 
-              // Real 3D reflection of the obsidian monolith & glowing tubes on the dark studio table
               vec3 reflDir = reflect(rd, N);
               float fres = 0.04 + 0.96 * pow(1.0 - max(0.0, dot(N, V)), 5.0);
               vec3 tubeRefl = traceGlassTubes(p + vec3(0.0, 0.005, 0.0), reflDir, 12.0, colCore, colPlasma, colBody, colHalo, false);
-              surfCol += tubeRefl * (0.22 + fres * 0.75) * 0.62;
+              surfCol += tubeRefl * (0.18 + fres * 0.65) * 0.55;
 
-              // Soft physical ambient occlusion shadow cast by the heavy obsidian monolith onto the desk
               float dBase = sdObsidianBase(vec3(p.x, 0.08, p.z));
-              float shadowAO = smoothstep(-0.05, 0.72, dBase);
-              surfCol *= mix(0.08, 1.0, shadowAO);
+              surfCol *= mix(0.06, 1.0, smoothstep(-0.04, 0.72, dBase));
 
-              // Distance studio fog falloff into pure dark background
-              float fog = exp(-solidT * solidT * 0.016);
-              color = mix(vec3(0.004, 0.006, 0.005), surfCol, fog);
+              float fog = exp(-solidT * solidT * 0.014);
+              color = mix(vec3(0.003, 0.005, 0.004), surfCol, fog);
             }
           }
 
-          // 4. Composite all 7 3D Refracting Blown-Glass Tubes & Volumetric Glowing Filaments in front of solidT!
-          vec3 glassAndGlow = traceGlassTubes(ro, rd, solidT, colCore, colPlasma, colBody, colHalo, true);
-          color += glassAndGlow;
+          // Composite all 7 3D Refracting Blown-Glass Tubes & Razor-Sharp Glowing Numerals
+          color += traceGlassTubes(ro, rd, solidT, colCore, colPlasma, colBody, colHalo, true);
 
-          // Subtle volumetric cathode bloom around the entire 7-tube array
-          float arrayGlow = exp(-length((uv - vec2(0.0, 0.05)) * vec2(0.55, 1.15)) * 3.8);
-          color += colHalo * arrayGlow * (0.045 + uSurge * 0.04) * uGlow;
-
-          // 5. ACES Filmic HDR Tone Mapping + Gamma + Subtle Cinema Vignette & Film Grain
-          color = acesFilm(color * 1.12);
+          // ACES Filmic Tone Mapping + Gamma + subtle dithered noise (eliminates dark gradient banding!)
+          color = acesFilm(color * 1.15);
           color = pow(color, vec3(1.0 / 2.2));
 
-          float vig = 1.0 - dot(uv * vec2(0.62, 0.85), uv * vec2(0.62, 0.85)) * 0.55;
-          color *= clamp(vig, 0.42, 1.0);
+          float vig = 1.0 - dot(uv * vec2(0.54, 0.78), uv * vec2(0.54, 0.78)) * 0.48;
+          color *= clamp(vig, 0.48, 1.0);
 
-          float filmGrain = (fract(sin(dot(gl_FragCoord.xy + uTime * 37.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.018;
-          color = clamp(color + filmGrain, 0.0, 1.0);
+          float dither = (fract(sin(dot(gl_FragCoord.xy + uTime * 29.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.014;
+          color = clamp(color + dither, 0.0, 1.0);
 
           gl_FragColor = vec4(color, 1.0);
         }
@@ -1144,7 +1100,6 @@
       }
       gl.useProgram(prog);
 
-      // Fullscreen quad
       const buf = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -1152,10 +1107,8 @@
       gl.enableVertexAttribArray(aPos);
       gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
-      // Upload pre-baked 512x512 glyph SDF atlas
-      const atlasTex = buildGlyphSdfAtlasTexture();
       gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+      gl.bindTexture(gl.TEXTURE_2D, buildGlyphSdfAtlasTexture());
       gl.uniform1i(gl.getUniformLocation(prog, 'uAtlas'), 0);
 
       const U = {
@@ -1176,7 +1129,7 @@
         prevA1: gl.getUniformLocation(prog, 'uPrevA1'),
         volt0: gl.getUniformLocation(prog, 'uVolt0'),
         volt1: gl.getUniformLocation(prog, 'uVolt1'),
-        sepMode: gl.getUniformLocation(prog, 'uSepMode')
+        colonPulse: gl.getUniformLocation(prog, 'uColonPulse')
       };
 
       // ============================================================
@@ -1374,7 +1327,7 @@
         if (ch >= '0' && ch <= '9') return ch.charCodeAt(0) - 48;
         if (ch === '₿') return 10;
         if (ch === '$') return 11;
-        return 12; // blank
+        return 12;
       }
 
       const BAY_COUNT = 7;
@@ -1382,13 +1335,12 @@
       let showRain = true;
       let isBreach = false;
       let breachMix = 0;
-      let glowIntensity = 0.94;
+      let glowIntensity = 0.92;
       let rainSurge = 0;
       let nextFlickerCountdown = 2.4;
 
-      // Hero 3/4 studio camera angles (interactive drag to orbit in real 3D!)
-      const HERO_YAW = -0.24;
-      const HERO_PITCH = 0.22;
+      const HERO_YAW = -0.20;
+      const HERO_PITCH = 0.21;
       let camYaw = HERO_YAW, camPitch = HERO_PITCH;
       let targetYaw = HERO_YAW, targetPitch = HERO_PITCH;
       let dragging = false, lastDragX = 0, lastDragY = 0;
@@ -1425,22 +1377,22 @@
       function getTargetDisplay() {
         if (mode === 'block') {
           const s = String(btcState.height).padStart(6, ' ').slice(-6);
-          return { chars: ['₿', s[0], s[1], s[2], s[3], s[4], s[5]], comma: 1, colons: 0, subtitle: isBreach ? 'SENTINEL BREACH // TIMECHAIN LOCK' : 'BITCOIN BLOCK HEIGHT' };
+          return { chars: ['₿', s[0], s[1], s[2], s[3], s[4], s[5]], colons: 0, subtitle: isBreach ? 'SENTINEL BREACH // TIMECHAIN LOCK' : 'BITCOIN BLOCK HEIGHT' };
         }
         if (mode === 'price') {
           const s = String(Math.round(btcState.priceUsd)).padStart(6, ' ').slice(-6);
-          return { chars: ['$', s[0], s[1], s[2], s[3], s[4], s[5]], comma: 1, colons: 0, subtitle: isBreach ? 'SENTINEL BREACH // FIAT INDEX' : 'BTC / USD SPOT' };
+          return { chars: ['$', s[0], s[1], s[2], s[3], s[4], s[5]], colons: 0, subtitle: isBreach ? 'SENTINEL BREACH // FIAT INDEX' : 'BTC / USD SPOT' };
         }
         if (mode === 'sats') {
           const sats = Math.round(100000000 / Math.max(1, btcState.priceUsd));
           const s = String(sats).padStart(6, ' ').slice(-6);
-          return { chars: ['₿', s[0], s[1], s[2], s[3], s[4], s[5]], comma: sats >= 1000 ? 1 : 0, colons: 0, subtitle: 'MOSCOW TIME · SATS PER $1' };
+          return { chars: ['₿', s[0], s[1], s[2], s[3], s[4], s[5]], colons: 0, subtitle: 'MOSCOW TIME · SATS PER $1' };
         }
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
         const ss = String(now.getSeconds()).padStart(2, '0');
-        return { chars: ['₿', hh[0], hh[1], mm[0], mm[1], ss[0], ss[1]], comma: 0, colons: 1, subtitle: isBreach ? 'ALERT // EMP CHRONO' : 'LOCAL TIME · 24H' };
+        return { chars: ['₿', hh[0], hh[1], mm[0], mm[1], ss[0], ss[1]], colons: 1, subtitle: isBreach ? 'ALERT // EMP CHRONO' : 'LOCAL TIME · 24H' };
       }
 
       function resize() {
@@ -1449,9 +1401,8 @@
         const cssW = Math.max(280, Math.round(isFs ? window.innerWidth : rect.width));
         const cssH = isFs
           ? Math.max(260, window.innerHeight)
-          : Math.round(Math.min(Math.max(cssW * 0.48, 215), Math.min(window.innerHeight * 0.74, 580)));
-        // Cap render scale at 1.5x for crisp 3D raytracing at locked 60fps across retina displays
-        const renderScale = Math.min(window.devicePixelRatio || 1, 1.5);
+          : Math.round(Math.min(Math.max(cssW * 0.48, 215), Math.min(window.innerHeight * 0.74, 560)));
+        const renderScale = Math.min(window.devicePixelRatio || 1, 1.4);
         canvas.width = Math.round(cssW * renderScale);
         canvas.height = Math.round(cssH * renderScale);
         canvas.style.width = `${cssW}px`;
@@ -1510,7 +1461,6 @@
           }
         }
 
-        // Update crisp HTML HUD text ~4x per second
         hudTick += dt;
         if (hudTick > 0.25) {
           hudTick = 0;
@@ -1520,7 +1470,6 @@
           hudRight.textContent = `${btcState.feeFast} SAT/vB · ${Math.floor(elapsedSec / 60)}m${String(elapsedSec % 60).padStart(2, '0')}s · ${tag}`;
         }
 
-        // Upload live uniforms to 3D raytracer
         const tSec = now * 0.001;
         const volts = bayStates.map((st, idx) =>
           Math.max(0.28, (1 - st.voltageDip) * (1 + st.ignition * 0.24 + Math.sin(tSec * 28 + idx * 1.9) * 0.015))
@@ -1545,15 +1494,12 @@
         gl.uniform4f(U.prevA1, bayStates[4].prevA, bayStates[5].prevA, bayStates[6].prevA, 0);
         gl.uniform4f(U.volt0, volts[0], volts[1], volts[2], volts[3]);
         gl.uniform4f(U.volt1, volts[4], volts[5], volts[6], 1);
-        gl.uniform2f(U.sepMode, disp.comma, colonPulse);
+        gl.uniform1f(U.colonPulse, colonPulse);
 
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         requestAnimationFrame(render);
       }
 
-      // ============================================================
-      // 5. CONTROLS, 3D ORBIT DRAG & KEYBOARD SHORTCUTS
-      // ============================================================
       function syncModeButtons() {
         modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
       }
@@ -1582,19 +1528,14 @@
       document.addEventListener('fullscreenchange', () => { fsBtn.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement))); resize(); });
       glowSlider.addEventListener('input', (e) => { glowIntensity = Number(e.target.value) / 100; });
 
-      // Interactive 3D orbit drag
       stageWrap.addEventListener('pointerdown', (e) => {
-        dragging = true;
-        lastDragX = e.clientX;
-        lastDragY = e.clientY;
+        dragging = true; lastDragX = e.clientX; lastDragY = e.clientY;
         stageWrap.setPointerCapture?.(e.pointerId);
       });
       stageWrap.addEventListener('pointermove', (e) => {
         if (!dragging) return;
-        const dx = e.clientX - lastDragX;
-        const dy = e.clientY - lastDragY;
-        lastDragX = e.clientX;
-        lastDragY = e.clientY;
+        const dx = e.clientX - lastDragX, dy = e.clientY - lastDragY;
+        lastDragX = e.clientX; lastDragY = e.clientY;
         targetYaw = Math.max(-1.05, Math.min(1.05, targetYaw - dx * 0.0055));
         targetPitch = Math.max(0.03, Math.min(0.68, targetPitch + dy * 0.0045));
       });
