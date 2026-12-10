@@ -1,27 +1,29 @@
-# Obsidian Matrix Bitcoin BLOCKCLOCK
+# 3D Obsidian Matrix Bitcoin BLOCKCLOCK
 
 **Live Demo:** [https://tnbassfishin.github.io/obsidian-matrix-blockclock/](https://tnbassfishin.github.io/obsidian-matrix-blockclock/)
 
-A minimalist, zero-dependency **Bitcoin BLOCKCLOCK** rendered as **seven free-standing hand-blown domed glass vacuum tubes** resting directly on a seamless black obsidian mirror surface — no synthetic outer case, just raw glowing **Matrix P31 phosphor-green light-tube numerals**, cylindrical glass Fresnel reflections, live Mempool sync, Sentinel Breach red-alert mode, and procedural Web Audio synthesis.
+A zero-dependency, single-file **real-time 3D WebGL raytraced Bitcoin BLOCKCLOCK** crafted in sculpted **volcanic obsidian** with seven refracting blown-glass vacuum light tubes, true 3D obsidian mirror reflections, an interactive drag-to-orbit 3D camera, ACES filmic HDR lighting, live Mempool sync, Sentinel Breach red-alert mode, and procedural Web Audio synthesis.
 
 ## Features
 
-- **Seven naked blown-glass vacuum tubes**: Individually rendered vertical borosilicate glass domes with hand-blown top exhaust tips, cylindrical Fresnel rim highlights, inter-tube optical crosstalk, internal brass stem pins, hexagonal anode wire cages, and parallax-shifted unlit cathode numerals stacked behind each glowing digit.
-- **Seamless black obsidian mirror reflection**: Real-time vertically flipped glass silhouettes and glowing numeral reflections fading naturally into dark studio space.
-- **Red-Alert Sentinel Breach mode (`B`)**: Shifts all seven glass tubes, Matrix rain, and reflections into unstable crimson alert with faster cathode voltage flicker and a rhythmic sonar double-pulse.
-- **Procedural Web Audio synthesizer (`A`)**: Tuned for laptop, desktop, and mobile speakers — mechanical power-on relay clunk, warm analog ballast hum (`110Hz / 220Hz / 330Hz`), electrostatic tube hiss, Geiger/spark clicks on cathode voltage sags, and a left-to-right relay lock cascade + sub-thump on new blocks.
+- **Real-time 3D WebGL raytracer**: Every frame is raytraced on the GPU with true 3D perspective, drag-to-orbit camera controls (double-click to reset), and ACES filmic HDR tone mapping.
+- **Sculpted 3D volcanic obsidian monolith**: Chiseled conchoidal volcanic cleavage normals, physically-based GGX microfacet specular lighting, machined dark metallic tube sockets, and **true 3D raytraced reflections** of all seven glowing tubes rippling across the obsidian surface.
+- **Seven 3D refracting blown-glass vacuum tubes**: Analytic cylinder + hemispherical glass dome intersections with borosilicate refraction (`IOR = 1.48`), Schlick Fresnel front & back wall reflections, volumetric HDR glowing hand-bent light-tube numerals (`0`–`9`, `₿`, `$`), parallax-shifted unlit metallic cathode wires stacked in 3D Z-depth, brass stem pins, ceramic insulator discs, and cylindrical hexagonal anode wire cages.
+- **Red-Alert Sentinel Breach mode (`B`)**: Transitions the 3D scene, lighting, tubes, and reflections into unstable high-voltage crimson alert with faster cathode voltage flicker and a rhythmic sonar double-pulse.
+- **Procedural Web Audio synthesizer (`A`)**: Tuned for laptop, desktop, and mobile speakers — power-on relay clunk, warm analog ballast hum (`110Hz / 220Hz / 330Hz`), electrostatic hiss, Geiger/arc clicks on tube flickers, and a left-to-right relay lock cascade + sub-thump on new blocks.
 - **Live Bitcoin Mainnet sync**: Pulls live block height, tip hash, block age, recommended fees, and BTC/USD spot price from `mempool.space` (no API key required), with an automatic seamless simulator fallback when offline.
-- **Keyboard shortcuts**:
+- **Controls & Keyboard Shortcuts**:
+  - **Drag** — Orbit 3D camera around the obsidian monolith (**Double-click** to reset)
   - `1`–`4` — Switch display mode (**Block**, **BTC/USD**, **Sats/$**, **Clock**)
   - `Space` — Trigger a Matrix new-block hash-lock surge
   - `B` — Toggle Red-Alert **Sentinel Breach** mode
-  - `A` — Toggle procedural Web Audio hum & Geiger sound effects
+  - `A` — Toggle procedural Web Audio hum & Geiger effects
   - `R` — Toggle distant Matrix code rain
   - `F` — Fullscreen desk display mode
 
 ## Run Locally or Deploy on GitHub Pages
 
-No build step or dependencies required — just open `index.html` in any modern browser, or enable **GitHub Pages** (Settings → Pages → Deploy from `main` branch, root `/`).
+No build step or dependencies required — just open `index.html` in any modern browser with WebGL, or deploy via **GitHub Pages** (Settings → Pages → Deploy from `main` branch, root `/`).
 
 ## License
 
