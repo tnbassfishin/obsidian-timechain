@@ -298,7 +298,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     ctx.font = '600 22px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('OBSIDIAN // TIMECHAIN · MK-IV', 256, 49);
+    ctx.fillText('OBSIDIAN TIMECHAIN · MK-IV', 256, 49);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;

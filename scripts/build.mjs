@@ -19,6 +19,10 @@ const result = await esbuild.build({
 
 const bundleCode = fs.readFileSync(bundlePath, 'utf8');
 const bundleHash = crypto.createHash('sha256').update(bundleCode).digest('hex').slice(0, 10);
+const icon64Path = path.join(root, 'assets', 'icon-64.png');
+const iconDataUri = fs.existsSync(icon64Path)
+  ? `data:image/png;base64,${fs.readFileSync(icon64Path).toString('base64')}`
+  : './assets/favicon.png';
 console.log(`Built app.bundle.js (${(bundleCode.length / 1024).toFixed(1)} KB, v=${bundleHash})`);
 
 const standaloneHtml = `<!DOCTYPE html>
@@ -26,9 +30,16 @@ const standaloneHtml = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Obsidian Matrix Bitcoin BLOCKCLOCK</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040806'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='40' font-weight='bold' fill='%2322ea64'%3E%E2%82%BF%3C/text%3E%3C/svg%3E" />
-  <meta name="description" content="Three.js WebGL2 PBR 3D Volcanic Obsidian Matrix Bitcoin BLOCKCLOCK with sculpted chiseled obsidian monolith, real 3D bent tubular cathode stacks, transmissive dispersive blown glass domes, barium getter caps, braided Kevlar cable, rotary HV knob, Breach switch, 3D parallax Matrix Katakana rain, planar wet volcanic basalt reflections, MSAA UnrealBloom & CAS optical sharpening." />
+  <title>Obsidian Timechain</title>
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <meta name="description" content="Obsidian Timechain — 3D Volcanic Obsidian Matrix Bitcoin Blockclock with real 3D bent tubular metal cathodes, blown-glass vacuum tubes, physical hardware controls, wet basalt reflections, and live Bitcoin Mainnet sync." />
+  <meta property="og:title" content="Obsidian Timechain" />
+  <meta property="og:description" content="Interactive 3D Volcanic Obsidian Matrix Bitcoin Blockclock with real 3D bent tubular cathodes, blown-glass vacuum tubes, Sentinel Breach mode, and live Mempool Mainnet sync." />
+  <meta property="og:image" content="https://tnbassfishin.github.io/obsidian-matrix-blockclock/assets/logo.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Obsidian Timechain" />
+  <meta name="twitter:description" content="Interactive 3D Volcanic Obsidian Matrix Bitcoin Blockclock built with Three.js WebGL2 PBR." />
+  <meta name="twitter:image" content="https://tnbassfishin.github.io/obsidian-matrix-blockclock/assets/logo.png" />
   <style>
     :root {
       --bg: #020403;
@@ -70,12 +81,26 @@ const standaloneHtml = `<!DOCTYPE html>
       color: rgba(168, 246, 192, 0.78); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.98);
       gap: 10px; white-space: nowrap;
     }
+    .hud-brand {
+      display: inline-flex; align-items: center; gap: 8px; min-width: 0;
+    }
+    .hud-logo {
+      width: 22px; height: 22px; border-radius: 5px; object-fit: cover;
+      border: 1px solid rgba(56, 224, 114, 0.36); box-shadow: 0 0 10px rgba(34, 234, 100, 0.28);
+      flex-shrink: 0;
+    }
+    .hud-title { color: #d8ffe4; font-weight: 700; letter-spacing: 0.08em; }
+    .hud-sep { opacity: 0.45; }
     .hud-center { display: none; }
-    @media (min-width: 960px) { .hud-center { display: inline; } }
+    @media (min-width: 1040px) { .hud-center { display: inline; } }
     body.breach-active .hud-overlay {
       background: linear-gradient(to bottom, rgba(8, 1, 2, 0.90) 0%, rgba(8, 1, 2, 0.48) 55%, rgba(8, 1, 2, 0) 100%);
       color: rgba(255, 148, 158, 0.86);
     }
+    body.breach-active .hud-logo {
+      border-color: rgba(255, 68, 86, 0.48); box-shadow: 0 0 10px rgba(255, 42, 60, 0.35);
+    }
+    body.breach-active .hud-title { color: #ffe4e8; }
     .controls {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 8px 10px; padding: 8px 12px; border-radius: 8px;
@@ -128,15 +153,20 @@ const standaloneHtml = `<!DOCTYPE html>
 <body>
   <main class="app-shell">
     <div id="stageWrap" class="stage-wrap">
-      <canvas id="glCanvas" aria-label="Three.js WebGL2 PBR 3D Volcanic Obsidian Matrix Bitcoin Blockclock"></canvas>
+      <canvas id="glCanvas" aria-label="Obsidian Timechain — 3D Volcanic Obsidian Matrix Bitcoin Blockclock"></canvas>
       <div id="hud" class="hud-overlay">
-        <span id="hudLeft">BITCOIN BLOCK HEIGHT</span>
+        <span class="hud-brand">
+          <img class="hud-logo" src="${iconDataUri}" alt="Obsidian Timechain" />
+          <span class="hud-title">OBSIDIAN TIMECHAIN</span>
+          <span class="hud-sep">·</span>
+          <span id="hudLeft">BITCOIN BLOCK HEIGHT</span>
+        </span>
         <span class="hud-center">DRAG TO ORBIT 3D · SCROLL ZOOM · DOUBLE-CLICK RESET</span>
         <span id="hudRight">14 SAT/vB · SIM</span>
       </div>
     </div>
 
-    <div class="controls" role="toolbar" aria-label="Blockclock controls">
+    <div class="controls" role="toolbar" aria-label="Obsidian Timechain controls">
       <div class="btn-group" role="group" aria-label="Display mode">
         <button class="ctrl-btn mode-btn" data-mode="block" aria-pressed="true">Block</button>
         <button class="ctrl-btn mode-btn" data-mode="price" aria-pressed="false">BTC/USD</button>
@@ -167,13 +197,13 @@ fs.writeFileSync(path.join(root, 'index.html'), standaloneHtml, 'utf8');
 console.log(`Updated index.html (v=${bundleHash})`);
 
 const inlineTarget = '/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/6a18cc7b-935a-40ba-9f25-c69cdde7adaf/obsidian_3d_blockclock.html';
-const inlineFreshTarget = '/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/6a18cc7b-935a-40ba-9f25-c69cdde7adaf/obsidian_blockclock_steady.html';
+const inlineFreshTarget = '/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/6a18cc7b-935a-40ba-9f25-c69cdde7adaf/obsidian_timechain.html';
 const inlineHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Obsidian Matrix Bitcoin BLOCKCLOCK</title>
+  <title>Obsidian Timechain</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -194,10 +224,19 @@ const inlineHtml = `<!DOCTYPE html>
       color: rgba(168, 246, 192, 0.78); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.98);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace; gap: 8px; white-space: nowrap;
     }
+    .hud-brand { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+    .hud-logo {
+      width: 20px; height: 20px; border-radius: 4px; object-fit: cover;
+      border: 1px solid rgba(56, 224, 114, 0.36); box-shadow: 0 0 8px rgba(34, 234, 100, 0.25); flex-shrink: 0;
+    }
+    .hud-title { color: #d8ffe4; font-weight: 700; letter-spacing: 0.08em; }
+    .hud-sep { opacity: 0.45; }
     .hud-overlay.breach {
       background: linear-gradient(to bottom, rgba(8, 1, 2, 0.90) 0%, rgba(8, 1, 2, 0.48) 55%, rgba(8, 1, 2, 0) 100%);
       color: rgba(255, 148, 158, 0.86);
     }
+    .hud-overlay.breach .hud-title { color: #ffe4e8; }
+    .hud-overlay.breach .hud-logo { border-color: rgba(255, 68, 86, 0.48); box-shadow: 0 0 8px rgba(255, 42, 60, 0.32); }
     .ctrl-btn {
       font-size: 12px; line-height: 1; padding: 5px 8px; border-radius: 5px;
       border: 1px solid var(--card-border); background: transparent; color: var(--muted-foreground);
@@ -223,10 +262,15 @@ const inlineHtml = `<!DOCTYPE html>
 <body data-inline="true" class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
   <div class="inline-shell w-full min-w-0 py-1 space-y-2">
     <div id="stageWrap" class="stage-wrap border border-[var(--card-border)]">
-      <canvas id="glCanvas" aria-label="Three.js WebGL2 PBR 3D Volcanic Obsidian Matrix Bitcoin Blockclock"></canvas>
+      <canvas id="glCanvas" aria-label="Obsidian Timechain — 3D Volcanic Obsidian Matrix Bitcoin Blockclock"></canvas>
       <div id="hud" class="hud-overlay">
-        <span id="hudLeft">BITCOIN BLOCK HEIGHT</span>
-        <span class="hidden md:inline">DRAG TO ORBIT 3D · SCROLL ZOOM · DOUBLE-CLICK RESET</span>
+        <span class="hud-brand">
+          <img class="hud-logo" src="${iconDataUri}" alt="Obsidian Timechain" />
+          <span class="hud-title">OBSIDIAN TIMECHAIN</span>
+          <span class="hud-sep hidden sm:inline">·</span>
+          <span id="hudLeft" class="hidden sm:inline">BITCOIN BLOCK HEIGHT</span>
+        </span>
+        <span class="hidden lg:inline">DRAG TO ORBIT 3D · SCROLL ZOOM · DOUBLE-CLICK RESET</span>
         <span id="hudRight">14 SAT/vB · SIM</span>
       </div>
     </div>

@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Obsidian Matrix Bitcoin BLOCKCLOCK</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040806'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='40' font-weight='bold' fill='%2322ea64'%3E%E2%82%BF%3C/text%3E%3C/svg%3E" />
-  <meta name="description" content="Three.js WebGL2 PBR 3D Volcanic Obsidian Matrix Bitcoin BLOCKCLOCK with sculpted chiseled obsidian monolith, real 3D bent tubular cathode stacks, transmissive dispersive blown glass domes, barium getter caps, braided Kevlar cable, rotary HV knob, Breach switch, 3D parallax Matrix Katakana rain, planar wet volcanic basalt reflections, MSAA UnrealBloom & CAS optical sharpening." />
+  <title>Obsidian Timechain</title>
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <meta name="description" content="Obsidian Timechain — 3D Volcanic Obsidian Matrix Bitcoin Blockclock with real 3D bent tubular metal cathodes, blown-glass vacuum tubes, physical hardware controls, wet basalt reflections, and live Bitcoin Mainnet sync." />
+  <meta property="og:title" content="Obsidian Timechain" />
+  <meta property="og:description" content="Interactive 3D Volcanic Obsidian Matrix Bitcoin Blockclock with real 3D bent tubular cathodes, blown-glass vacuum tubes, Sentinel Breach mode, and live Mempool Mainnet sync." />
+  <meta property="og:image" content="https://tnbassfishin.github.io/obsidian-matrix-blockclock/assets/logo.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Obsidian Timechain" />
+  <meta name="twitter:description" content="Interactive 3D Volcanic Obsidian Matrix Bitcoin Blockclock built with Three.js WebGL2 PBR." />
+  <meta name="twitter:image" content="https://tnbassfishin.github.io/obsidian-matrix-blockclock/assets/logo.png" />
   <style>
     :root {
       --bg: #020403;
@@ -47,12 +54,26 @@
       color: rgba(168, 246, 192, 0.78); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.98);
       gap: 10px; white-space: nowrap;
     }
+    .hud-brand {
+      display: inline-flex; align-items: center; gap: 8px; min-width: 0;
+    }
+    .hud-logo {
+      width: 22px; height: 22px; border-radius: 5px; object-fit: cover;
+      border: 1px solid rgba(56, 224, 114, 0.36); box-shadow: 0 0 10px rgba(34, 234, 100, 0.28);
+      flex-shrink: 0;
+    }
+    .hud-title { color: #d8ffe4; font-weight: 700; letter-spacing: 0.08em; }
+    .hud-sep { opacity: 0.45; }
     .hud-center { display: none; }
-    @media (min-width: 960px) { .hud-center { display: inline; } }
+    @media (min-width: 1040px) { .hud-center { display: inline; } }
     body.breach-active .hud-overlay {
       background: linear-gradient(to bottom, rgba(8, 1, 2, 0.90) 0%, rgba(8, 1, 2, 0.48) 55%, rgba(8, 1, 2, 0) 100%);
       color: rgba(255, 148, 158, 0.86);
     }
+    body.breach-active .hud-logo {
+      border-color: rgba(255, 68, 86, 0.48); box-shadow: 0 0 10px rgba(255, 42, 60, 0.35);
+    }
+    body.breach-active .hud-title { color: #ffe4e8; }
     .controls {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 8px 10px; padding: 8px 12px; border-radius: 8px;
@@ -105,15 +126,20 @@
 <body>
   <main class="app-shell">
     <div id="stageWrap" class="stage-wrap">
-      <canvas id="glCanvas" aria-label="Three.js WebGL2 PBR 3D Volcanic Obsidian Matrix Bitcoin Blockclock"></canvas>
+      <canvas id="glCanvas" aria-label="Obsidian Timechain — 3D Volcanic Obsidian Matrix Bitcoin Blockclock"></canvas>
       <div id="hud" class="hud-overlay">
-        <span id="hudLeft">BITCOIN BLOCK HEIGHT</span>
+        <span class="hud-brand">
+          <img class="hud-logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAR/klEQVR42pVaS5Bkx1W9NzPfe1XVXdW/mZ7u6ZlRz/8nLGk8oxkJGSMphBxhAmGDCRnjDSuCCDawgiDYsDSsWLAgTAByECgUgjAOY0wgJPS1xvp/LWlmJHl+/e/prs/7Zd7L4v0yX1UPUNGL6lfv5buZee65596bKKQABkAAgOwLMyACAwAA5tfq/+YfLr5g/ULtg0M/4cj7GBiLXxkY3Tey8yQCokCJAp3BcKexh2xiAAD+P9+/0yCMO0wLqwvZbej+ioAAKOylYwQGQM6Nsw11LnJ1/04Tw53X2Pnvf5s827fZs83HYWXfi7W1sRagMg6LKZT7OzQZe12zcfLl5BEww1HAQxtOQ6tp75Wy55pBH4uXIForbWO/MJ1HbT2jcyMiADAPIbi2xiOmgfVdKlfKHkPUJm0PyWC5FI4CgnVn+Q7bFCJjyFRbhzvNwrEea3ZbS8NYQTh7RKJA17XdeWcGYR1Cwwufgb7cdEREgIOHDnY6ne2t7Xwn0AEY5ndWDlOOf3tqyLZCIAKCGMl9lR0wCn+uT4/8TmTGx9tze+ba7fHxdpuIAAAoNzEzHdhmBNf7ufLJbEzHD6EiegFWDCi90zaXi/eVO4gWDkpsOAQn8v2478L5hx56kJiw8IaSA0pjK4vRNQUdRNf5qjCvgFC52OXylBzPdR/ADM2WeziOhSCkYOLHHvs1Zrpxc2nxjsWPP/oYpcgQw9YgYPOj7W/Cwi1Wi4UWvLCEkBUwnJhQvQKtXS7eXw7HNgoFohACBTMfXFz8+NIn77zz9vz8HmZGREQB1pjVuAIQsUayw+GonCTnjzIAyGwe+Zax5Zkj0VKjWptVGAARBRptjDYL+/Z2Ou3jJ08cWjy4trq63e3e2rzFTFJIriHBGhBr7y0QAfarC15BAETMJ1D+UEGCd+AbBAsEBYw5wz2TNlPTU6dPHn/0kQfb4y02qUQebzVPnTxOzFEU9/t9FJj7Q26dxeDo0ChiPXI5E0NEQKzEnO06NdxbP1kOV6EnGwoR77/3zJ0nj/kNX0hvZmpqdnaWgZeXl9fXN8joNE3eff+jn7z2FlEGl0w2cs1rHbIe+erSOxBRiMoNXDw4QacewrHEHAICIhhtzn3xC+Ot4N33P/z2N7/xO9/6lu/5vu8hQprowWDw909878l/+f6JY4e3u9Hb73wolWRwUM/FIqL91pKdeEgIYzYBKRwsuuw5ItaCO0+BiGhS/c3Hv3H92mea4ODi4s8/vXzuzN1RFG+ubwBwu9NpNIIXXnklNbyxuXXo4OL8/MJTT39feoqJc6Gxs9pFqCu50jMRUYGr+B0Hs3hmNBYREdFovW//vntOHw17W3/yp3+2e3rqO3/xnb954h8n90x6swEyDN4NBxuDo4sHHvnlC1J5L7zy8tm7T/3k4utXr12TUjHzCLnPruyyFt/iFQQACZaUqCaN4LCkhRwGi4wRhRBk6PyFs8vLN+cX9p+5+64PPnjvqaf/uW8SNealHhIBeFIKmfaTRrPpNxrXb65sd3tT0zOXLl1RSvJO1uMoWq/lNNkO4BDGbSurZ7BYjCF9FwRBmMYbW70XXrl46fInm72+BKE342SNQIACFEKCLzd6g/DaUj9Oe1GqlG/FnyJeDptu+UB9klgkNGVg55KCuIi1jmhm5mHVl2kcCIJGo9FAEIHfkNLr9kPNMIgjYjbEm7e2Jzqdg3cszu3e3Rkfb7WaWPoeVFGIbewUoZ4BmBEdpqlIStXQ70QuqlMYcp1/sh0x2nQm2/MLcyIQwXhw8tzJme4eKYQKFDEPugOjddtv9Smcandm52eVUHEaAwBjxT3Fe5gB0OLWKqGoUMQlVyo7o7fJF3mHvKP0KmHthMDt7e2NW5ut8bFr1699cunSyvZ6a7yplB+GoU61L/3Qa6lUNrzGIIw8qTjfOnbSVOQRaRffLufMxUmVm6Ol+9DJwhxoYt2ZDHEUhQKxETT7/XDi4NzZrz20Rr1fePTC3rsOra2u+cI/ML/QHhtjpirTRORSRouh17nZBrIrWmsp5fB9lUexLcG4cGhg4EwqEjACCyk1UqjjW9j96tcfu/fL96kJ764v3bdy/ca7r7/tNZUBBgQhC+YRQ6kYOxWBiscdLimuA2Y60I1fVp4xVGtBICtFt5iaSBti5XvGo7k7D/z673/7wLHF1959/dwDD7z15huNsfGv/O5vphMiTGMZeCgEEVGlvXaoInG+TSWXOBxTqBjHB+qmsRuSmUeWbgAyNtOxjsfnJo6fPfni+68+96Nnrly5HP5KePmTS599dOXCuQvn77/30++/oSWhQtZcqcWSRpidmMoul+xQmFH5Zg1lYY6ardcUeDgdJmZm6t/qf/beJ7v37P7s8qd3nb7z6KEjd+w/QGn6D0/83aMPf+X8w+ffeuZllIJAE4+sZNVCzWhdbT8onHIQ5t6MZSgo9wprEcTyYwRDmogQpe4l//nkD81mfOjooX1HF1998aW//KM/vrZ04ze++vW3XnxVdRoqUMxMnO8AOlmSBYOduMTKE3MtNjL9qYlTxjIS1+J26XvMwEQaiBvSD5MwSdK4Gy8eOnjPI18+eujI1ZUbZx+8v7u0YVLDRJA9YSUUtf3NvJaLUkoVUq0CY/ZVVEoTraRxOIdkKDy4mARbqpSBmI0hZjLaaKObQfP5Hz8r2o3Hfvvxixcvvvz8i2fOnL15c4mYGIGYicoYwGyHgsy3qXDWzGvJ9YF8+dmpSkBtJ9lSrbVFZ7a8gwHAGMNMAEDEBCxQaDb7jh9oSH91Zfnc2XMnDh9/6rvf+8J9ZzrzM4aJiIh5RBkOHWHMQ27gSpvCB0YxplMJq7ICHHKjjOCYmZmYmBkFAEJK6YnTp6688eHf/vlf/ce//9tjv/W11as3P790+cCpw0mScMY4tRQrq3K5ZoycmI074aRwpZ6zihlWGEbcofif7wAzMaUmbTYbwgBp40825VSDDHt+gEqlnMZpDAhMZLQpXa1yt5JJER3XcC2x60XKKa9bpMuWP0DhVS6QrKqOYWbWRND2Hn78V/uKLv3s4wD9Oy+c+b0//ANB+MSTT4zv6Rw5fOziM88joDYpAWdbl43OLoY5u5S3Bay8eUhxKtipeOjiHkemfpwDkMiQoSRJmhOtO44ffv79V+88f88Hb7/XXpi+eu3zRqNx4fwD++f2vPSj55KVLSRIopRVoRbYCaWc5djk0EWV09ymvH67evFIeWj5QBqnzEYwrl2+sXRjdXssPnf2i0eOHzt1+NhbP3t3/979P33ulRe/+68LODM7vyuNU21SoxkIQLoQscRzPS8fsg5r5XW4LeCqpMyqxGKRv5HRZCgeRKab3njj0g//+snPPr5yz913P//yfx88cvhWv/vMP/0gvLIpGU2YplGsU21SkzGkXSVxkjKBTs3UdYly9dSInsJwlaZiNLfuUVIyARPFg0gQSMBJHPvpD16IN/rP/fi/+p9uLt280QyVVrrX7U50xthwEsUo5ZCwYSB7pdjJOSv/LtUoYH0CPKKFUUkH3rFhGA5CZkPGhP1wa3OLErP25tWLVzaFSV97+tmWbKoIscVplPS2e8AQRVEOcrKqJXZCXJhbJH5sx6gqMbyND+QZR6Y2eLjdmW8+MgJAv98/efzosRPHWp2xYDyYPDDZDcO9k81Pl9b9QO2fnri+Hk63J3ZPzRitJzptX8qPL10Bu3bI7Ohip2bKO7TTmAHV7XqgQz0YdwgumVtKsd3r3rh2Y6w9lmq9vb09MHFfgu7HaS9aTc3mZjRY6w42+4HvrdxY6nX7SqkitWAbLXZyMlJ+1rZfjSCWWpPZCsMOi2G19crz1tc3lm6uzM3turW1rbUm0mufBsura0w0M93pR3HgBZvj6+PjreXl9bFWK/CD3G52apV29pfXvHCE4VjlAy7uh4v0VUmeay/LgCQAQUk1NdEJ41gIdceBBZMmS+sbDV9u6abfDKYarf71tRPHDi8s7L98+bNGozGza3pjY3N0r7VyU2cy5S7VqryjA5njqWyVt6oh2E4SjDbT01O9fs+T5si8PwjNzeXkwpkDz15Ox5rNk5NtieLALCS9zxXq2dnZVtNf0TpXuGU1vSQXV9szF+w33MzOGxz/j6MBTjMqU0cMCEytZtDt94iACRJtUpRplLBQDeUNNvt+czxN0tW1kNFLkoiM+fnVm2EUC+G2rrI/t1PplAbLnATz9kDRI4Pb1TPyh0UxusBqLAApxenTp+fn90ZR1G5PahbCk832hO831exUe3aXlyCh56sGg98dxGTMwr79QngrqysVR9tHIdCaTPkn0P4J8zmAgqxRNrIBXFOwdnpQ7AIxK6U8T25tbQdBS0kVJ/FgUzcCGTIMljcRAZm73V6cxMyUJBqYe70BEXmeSpI077eV7sbsVJKdXkuB5kwwASKAKhvdhTCzOjxV+ckawoVc2duKk4SJelpHUTTo9+Mk1SZN4lhrg4hZMSsIfKU8ZhoMwkYzcCtNpdlo5UzgTspthyMgopSy6Bxyvlv5L4xVJ6rMXhFrCYJAJGYpcKzlI0IcxwJRSEFEQgjP86VQQgilpJQCi65U4KswjPv9gSh6Uxawi0u4Q1qT5yr5R41Qzlg/w4Rloo156C1v0IakwH5v66ZJDMu53TPGmO2trW6vB8BMbCj7sFSq2Whq4EE/nJ6QpBMAMMyZZkPEoWMsrgVYOw/l1IXQPr6RJRBW9QRrXcqilIxK4Pyu9sxE6+ShPRvbYacztWd+78ZW79IVYEq11nGaoACBEgGbjcbUVKcZqDRqKKkW9sx/cOX6rW50qxtrTQX954hlLJU1W/kkVjtQ7JKyLGKn47vDqZ7iWTCapibbD5w5cqs3CPzGwoy65/TCgb1Tq+uyA5tXx3SamiRJtCFDQACBwn27g8BXUYi9BHxPTYy3Th9aeOHNKyubPU+Jos5iORxXHjjkjbldUmSy1qbh0byaAy/rpiDgrl27JyY6DU/oNDm0b/rMXUd8JfphcnNla3W9S0S+J5uB1wx8JaUU+fp4UoKQ401/7db2xnYklR+RFNKLo7g6R2bFLCwlht3fL0riAhG9wGPeWczliVwljBAFEU1PTf/Sl35xZmby/fc+WFpeHmuomU4wNTFmNK1udqNEJ1prTdoYJi7lsBTYCrxUmzBKE81+0Ni3b9+pUyc2Njaff+Gl9fV1Icreq3tEiu0eVwkkFALRC3ywylQjvcilOCRDu3fPzM3tIWKjSUiFAlNNTNxoNmamJzvtdhD4OUcRM7DWOoqibre7tr7R7W4nccLAArHZCBqNpu+rldXVpaXVrOfLpTh10iesVWVF5gX5BIbTGRw6Y1CMYoyemZ4RiFvd7uTk5GRnwvMVAoZhFEYRAKBAKUURapiJiThJ4zTVRmsAFigYiIi0Nv1BtHtmUkq5vLoupczikRUMwKJux6ysTa/qQYmd03v2jO1djeKoGTQC30dEbYyJSKdpGIX9cBBHsTE5eYIlwgABhZBS+p5SUqIQmRGB7zPDIIxKRVlE1oqKah0htLSHQkQbPlieCOMdj+chIhOEYZikKRHpJPU8H0Um31FJKYQgMrnaz5uPlFdmUQAjEZAxnFVjiKI4kVLIXNmhdaAHwDl9WBwTArfFVCbQYBMB11VDGRQZUCnp+57pM6IgpjAKiUyqtU41cwZ7zjcN7eoto+GUKT+lgSikFFKOtZpa64IAbVHHZSZQp6DiT1WzrRdJcUQcwAzhkOoUgKUQnlLNRlNKwcxJmoRhlOiUmO1jUDY/CIFKKiGwjFOGTJykWutRwh6LmgLXY2lxs6p8vegX1g5Ll+kMWgRMxNqQQASgNI0ZpFTC84WUgTYqMUREjJxlLHniArnwlRl7MAIDMRhCbbQhKhUAjC5b26ZzqYYUVE6A1unXfEbDyXzBD0xEKCUDMxCAkAKlVFIqbSjUlGYYZ5ZZM4MBgQWjKI4gEjMZBmIEIOLChGJhi6NEbJ+vYuegSgYilYcpK2oP4Q3QKlXbG80ABExFp10qlFKwEspjIsFMRfWUgVEwIwEyCGLWBJoIiZAJgakamW3uRER2au6FWK5SLFWuO+anB+prMYy8TFCQpVIJgREZkYRAiYJIMoLgwiBkzrCCwIyGgBGJkTLlQmBLt7rXWYBnhCJElIfW/gewJj+XlGIsDAAAAABJRU5ErkJggg==" alt="Obsidian Timechain" />
+          <span class="hud-title">OBSIDIAN TIMECHAIN</span>
+          <span class="hud-sep">·</span>
+          <span id="hudLeft">BITCOIN BLOCK HEIGHT</span>
+        </span>
         <span class="hud-center">DRAG TO ORBIT 3D · SCROLL ZOOM · DOUBLE-CLICK RESET</span>
         <span id="hudRight">14 SAT/vB · SIM</span>
       </div>
     </div>
 
-    <div class="controls" role="toolbar" aria-label="Blockclock controls">
+    <div class="controls" role="toolbar" aria-label="Obsidian Timechain controls">
       <div class="btn-group" role="group" aria-label="Display mode">
         <button class="ctrl-btn mode-btn" data-mode="block" aria-pressed="true">Block</button>
         <button class="ctrl-btn mode-btn" data-mode="price" aria-pressed="false">BTC/USD</button>
@@ -135,6 +161,6 @@
     </div>
   </main>
 
-  <script src="./app.bundle.js?v=54c19c974c"></script>
+  <script src="./app.bundle.js?v=5bad62b099"></script>
 </body>
 </html>

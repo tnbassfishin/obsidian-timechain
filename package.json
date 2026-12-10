@@ -1,10 +1,10 @@
 {
-  "name": "obsidian-matrix-blockclock",
+  "name": "obsidian-timechain",
   "version": "1.0.0",
-  "description": "**Live Demo:** [https://tnbassfishin.github.io/obsidian-matrix-blockclock/](https://tnbassfishin.github.io/obsidian-matrix-blockclock/)",
-  "main": "index.js",
+  "description": "Obsidian Timechain — 3D Volcanic Obsidian Matrix Bitcoin Blockclock built with Three.js WebGL2 PBR.",
+  "main": "src/main.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "node scripts/build.mjs"
   },
   "repository": {
     "type": "git",
