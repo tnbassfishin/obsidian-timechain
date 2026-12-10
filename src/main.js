@@ -1544,9 +1544,11 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     hashHex: '00000000000000000002a7f9c4e18b3d00000000000000000000000000000000'
   };
   function randomBlockHash() {
-    const hex = '0123456789abcdef'; let out = '0000000000000000000';
-    for (let i = 0; i < 45; i++) out += hex[Math.floor(Math.random() * 16)];
-    return out;
+    const bytes = new Uint8Array(23);
+    crypto.getRandomValues(bytes);
+    let out = '0000000000000000000';
+    for (let i = 0; i < bytes.length; i++) out += bytes[i].toString(16).padStart(2, '0');
+    return out.slice(0, 64);
   }
   async function timeoutFetch(url, ms = 4500) {
     const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);

@@ -1,0 +1,8 @@
+name: "CodeQL config"
+
+queries:
+  - uses: security-extended
+
+paths-ignore:
+  # Generated minified bundle (src/main.js is scanned directly; three is monitored by Dependabot & npm audit)
+  - app.bundle.js
