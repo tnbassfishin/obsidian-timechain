@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Obsidian Matrix Bitcoin BLOCKCLOCK</title>
-  <meta name="description" content="A Matrix-inspired Obsidian Bitcoin BLOCKCLOCK with hand-bent glowing phosphor-green glass light-tube numerals, live Mempool sync, and real-time optical reflections." />
+  <meta name="description" content="A dystopian Matrix-inspired volcanic Obsidian Bitcoin BLOCKCLOCK with hand-bent glowing phosphor-green glass light-tube numerals, cathode flicker, live Mempool sync, and weathered console reflections." />
   <style>
     :root {
-      --bg: #030605;
-      --panel: rgba(10, 17, 13, 0.84);
-      --border: rgba(64, 214, 114, 0.2);
-      --border-active: rgba(116, 255, 162, 0.72);
-      --text: #d8f5e2;
-      --muted: rgba(164, 214, 182, 0.62);
-      --accent: #22e864;
+      --bg: #020403;
+      --panel: rgba(6, 11, 8, 0.88);
+      --border: rgba(52, 185, 96, 0.22);
+      --border-active: rgba(112, 255, 158, 0.78);
+      --text: #cbeed7;
+      --muted: rgba(132, 188, 152, 0.6);
+      --accent: #1ee660;
     }
 
     * {
@@ -25,7 +25,7 @@
       padding: 0;
       width: 100%;
       min-height: 100%;
-      background: radial-gradient(ellipse at 50% 38%, #0a1610 0%, #040806 58%, #020403 100%);
+      background: radial-gradient(ellipse at 50% 35%, #07120c 0%, #030705 56%, #010202 100%);
       color: var(--text);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       -webkit-font-smoothing: antialiased;
@@ -44,21 +44,22 @@
 
     .app-shell {
       width: 100%;
-      max-width: 1180px;
+      max-width: 1200px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .stage-wrap {
       position: relative;
       width: 100%;
-      border-radius: 16px;
+      border-radius: 10px;
       overflow: hidden;
-      border: 1px solid rgba(90, 220, 136, 0.14);
+      border: 1px solid rgba(72, 198, 114, 0.16);
       box-shadow:
-        0 28px 80px rgba(0, 0, 0, 0.85),
-        0 0 60px rgba(18, 218, 82, 0.08);
+        0 32px 95px rgba(0, 0, 0, 0.94),
+        0 0 70px rgba(16, 200, 72, 0.08),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.8);
       user-select: none;
       -webkit-user-select: none;
       touch-action: manipulation;
@@ -76,12 +77,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px 14px;
-      padding: 10px 14px;
-      border-radius: 12px;
+      padding: 9px 13px;
+      border-radius: 8px;
       background: var(--panel);
       border: 1px solid var(--border);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      box-shadow: inset 0 1px 0 rgba(130, 255, 170, 0.06);
       font-size: 12px;
     }
 
@@ -94,12 +94,14 @@
 
     .ctrl-btn {
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11.5px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
       line-height: 1;
-      padding: 7px 11px;
-      border-radius: 7px;
+      padding: 7px 10px;
+      border-radius: 4px;
       border: 1px solid var(--border);
-      background: rgba(8, 16, 12, 0.65);
+      background: rgba(5, 11, 8, 0.78);
       color: var(--muted);
       cursor: pointer;
       transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
@@ -107,34 +109,37 @@
     }
 
     .ctrl-btn:hover {
-      background: rgba(24, 52, 34, 0.55);
+      background: rgba(18, 46, 28, 0.65);
       color: var(--text);
-      border-color: rgba(96, 236, 142, 0.42);
+      border-color: rgba(88, 230, 134, 0.45);
     }
 
     .ctrl-btn[aria-pressed="true"] {
-      background: rgba(24, 72, 42, 0.55);
-      color: #eafff1;
+      background: rgba(18, 62, 34, 0.62);
+      color: #e8fff0;
       border-color: var(--border-active);
-      box-shadow: 0 0 14px rgba(34, 232, 100, 0.18);
+      box-shadow: 0 0 14px rgba(30, 230, 96, 0.22);
     }
 
     .mine-btn {
-      color: #c8ffda;
-      border-color: rgba(74, 234, 128, 0.35);
+      color: #c2ffd6;
+      border-color: rgba(74, 234, 128, 0.36);
     }
 
     .slider-label {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
       padding-left: 4px;
       user-select: none;
     }
 
     input[type="range"].dimmer-slider {
-      width: 82px;
+      width: 78px;
       height: 4px;
       cursor: pointer;
       accent-color: var(--accent);
@@ -147,27 +152,22 @@
       gap: 12px;
       padding: 0 4px;
       font-size: 11px;
-      color: rgba(140, 194, 160, 0.42);
+      color: rgba(126, 178, 144, 0.44);
       flex-wrap: wrap;
     }
 
     .hint-bar kbd {
       font-family: inherit;
       padding: 1px 5px;
-      border-radius: 4px;
-      border: 1px solid rgba(90, 210, 132, 0.2);
-      background: rgba(12, 24, 17, 0.7);
-      color: rgba(176, 232, 196, 0.72);
+      border-radius: 3px;
+      border: 1px solid rgba(84, 204, 126, 0.22);
+      background: rgba(8, 18, 12, 0.78);
+      color: rgba(164, 224, 186, 0.74);
     }
 
     :fullscreen .controls,
     :fullscreen .hint-bar {
       display: none;
-    }
-
-    :fullscreen body,
-    body.is-fs {
-      padding: 0;
     }
 
     :fullscreen .app-shell {
@@ -187,7 +187,7 @@
 <body>
   <main class="app-shell">
     <div id="stageWrap" class="stage-wrap">
-      <canvas id="clockCanvas" aria-label="Obsidian Matrix Bitcoin Blockclock with realistic glowing green glass light-tube numerals"></canvas>
+      <canvas id="clockCanvas" aria-label="Dystopian Obsidian Matrix Bitcoin Blockclock with hand-bent glowing green glass light-tube numerals"></canvas>
     </div>
 
     <div class="controls" role="toolbar" aria-label="Blockclock controls">
@@ -199,19 +199,19 @@
       </div>
 
       <div class="btn-group">
-        <button id="mineBtn" class="ctrl-btn mine-btn" title="Trigger a Matrix new-block cascade (Space)">Mine Block</button>
-        <button id="rainBtn" class="ctrl-btn" aria-pressed="true" title="Toggle Matrix rain inside chambers (R)">Rain</button>
+        <button id="mineBtn" class="ctrl-btn mine-btn" title="Trigger a Matrix new-block hash surge (Space)">Mine Block</button>
+        <button id="rainBtn" class="ctrl-btn" aria-pressed="true" title="Toggle Matrix code rain (R)">Rain</button>
         <button id="fsBtn" class="ctrl-btn" title="Toggle fullscreen display (F)">Fullscreen</button>
         <label class="slider-label">
-          <span>Glow</span>
-          <input id="glowSlider" class="dimmer-slider" type="range" min="35" max="100" value="92" aria-label="Tube brightness" />
+          <span>Voltage</span>
+          <input id="glowSlider" class="dimmer-slider" type="range" min="35" max="100" value="92" aria-label="Cathode voltage brightness" />
         </label>
       </div>
     </div>
 
     <div class="hint-bar">
-      <span>Live data via mempool.space (auto-falls back to local simulation if offline)</span>
-      <span><kbd>1</kbd>–<kbd>4</kbd> Modes · <kbd>Space</kbd> Mine Block · <kbd>R</kbd> Rain · <kbd>F</kbd> Fullscreen</span>
+      <span>UNIT // 0x15-NEB · LIVE MEMPOOL.SPACE UPLINK (AUTO-SIM FALLBACK)</span>
+      <span><kbd>1</kbd>–<kbd>4</kbd> Mode · <kbd>Space</kbd> Mine Surge · <kbd>R</kbd> Rain · <kbd>F</kbd> Fullscreen</span>
     </div>
   </main>
 
@@ -231,16 +231,17 @@
       const texCache = {};
 
       // ============================================================
-      // MATRIX PHOSPHOR P31 COLOR PALETTE (1999 cinema grade)
+      // MATRIX P31 PHOSPHOR + DYSTOPIAN SICKLY GREEN-SLATE GRADE
       // ============================================================
       const P31 = {
-        core:   [240, 255, 245], // incandescent white-mint filament spine
-        plasma: [122, 255, 162], // hot inner gas sheath
-        body:   [26,  234, 92],  // primary Matrix phosphor green
-        edge:   [6,   118, 44],  // curved glass Fresnel rim
-        halo:   [18,  218, 82],  // atmospheric lens bloom
-        deep:   [4,   58,  22],  // chamber bounce & unlit glass tint
-        rain:   [38,  238, 108]  // subtle digital rain inside glass bays
+        core:   [238, 255, 242], // blinding white-mint filament core
+        plasma: [110, 255, 148], // high-voltage ionized sheath
+        body:   [22,  228, 84],  // authentic P31 CRT phosphor green
+        edge:   [5,   108, 38],  // dark emerald glass wall Fresnel
+        halo:   [16,  212, 74],  // atmospheric cathode bloom
+        deep:   [3,   50,  18],  // recessed cavity bounce
+        rain:   [34,  232, 98],  // cascading matrix glyphs
+        amber:  [255, 142, 32]   // tiny industrial warning beacon LED
       };
 
       const rgba = (rgb, a) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.max(0, Math.min(1, a)).toFixed(4)})`;
@@ -411,7 +412,7 @@
       }
 
       // ============================================================
-      // PROCEDURAL OBSIDIAN & CATHODE MESH TEXTURES
+      // PROCEDURAL DYSTOPIAN VOLCANIC OBSIDIAN, SCRATCH, MESH & FILM GRAIN
       // ============================================================
       function getTexture(kind) {
         if (texCache[kind]) return texCache[kind];
@@ -419,36 +420,105 @@
         const g = c.getContext('2d');
 
         if (kind === 'obsidian') {
-          c.width = 220;
-          c.height = 160;
-          g.fillStyle = '#0c0f0e';
-          g.fillRect(0, 0, 220, 160);
+          // Fractured dark volcanic obsidian with conchoidal cleavage facets & pitted micro-wear
+          c.width = 320;
+          c.height = 200;
+          g.fillStyle = '#070a09';
+          g.fillRect(0, 0, 320, 200);
 
-          for (let y = 0; y < 160; y++) {
-            const v = Math.sin(y * 0.09) * 0.5 + Math.sin(y * 0.27 + 1.3) * 0.5;
-            g.fillStyle = v > 0
-              ? `rgba(42, 66, 54, ${(v * 0.032).toFixed(4)})`
-              : `rgba(0, 0, 0, ${(-v * 0.08).toFixed(4)})`;
-            g.fillRect(0, y, 220, 1);
+          // Conchoidal glassy cleavage arcs (signature of real volcanic obsidian)
+          for (let i = 0; i < 24; i++) {
+            const cx = ((i * 71 + 19) % 320);
+            const cy = ((i * 47 + 31) % 200);
+            const rad = 26 + (i % 5) * 18;
+            const gr = g.createRadialGradient(cx, cy, rad * 0.25, cx, cy, rad);
+            gr.addColorStop(0, 'rgba(38, 62, 48, 0.08)');
+            gr.addColorStop(0.7, 'rgba(18, 30, 24, 0.04)');
+            gr.addColorStop(0.92, 'rgba(130, 225, 165, 0.055)');
+            gr.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            g.fillStyle = gr;
+            g.beginPath();
+            g.arc(cx, cy, rad, 0, Math.PI * 2);
+            g.fill();
           }
-          for (let i = 0; i < 720; i++) {
-            const px = (i * 89 + (i * i) % 37) % 220;
-            const py = (i * 53 + (i * 7) % 29) % 160;
-            const bright = (i % 19) === 0;
+
+          // Angular volcanic mineral fractures & micro-scratches
+          for (let i = 0; i < 42; i++) {
+            const x1 = (i * 83 + 11) % 320;
+            const y1 = (i * 43 + 7) % 200;
+            const len = 14 + (i % 6) * 9;
+            const ang = ((i * 37) % 314) / 100;
+            g.strokeStyle = i % 3 === 0 ? 'rgba(0, 0, 0, 0.58)' : 'rgba(145, 220, 175, 0.05)';
+            g.lineWidth = i % 5 === 0 ? 1.1 : 0.6;
+            g.beginPath();
+            g.moveTo(x1, y1);
+            g.lineTo(x1 + Math.cos(ang) * len, y1 + Math.sin(ang) * len);
+            g.stroke();
+          }
+
+          // Mineral flecks & pitted grit
+          for (let i = 0; i < 1100; i++) {
+            const px = (i * 97 + (i * i) % 41) % 320;
+            const py = (i * 59 + (i * 11) % 31) % 200;
+            const bright = (i % 23) === 0;
             g.fillStyle = bright
-              ? 'rgba(130, 230, 165, 0.045)'
-              : 'rgba(255, 255, 255, 0.018)';
+              ? 'rgba(135, 235, 170, 0.065)'
+              : (i % 2 === 0 ? 'rgba(255, 255, 255, 0.022)' : 'rgba(0, 0, 0, 0.25)');
             g.fillRect(px, py, bright ? 2 : 1, 1);
           }
         } else if (kind === 'mesh') {
+          // Heavy industrial hexagonal Nixie cathode mesh
           c.width = 10;
           c.height = 10;
           g.clearRect(0, 0, 10, 10);
-          g.strokeStyle = 'rgba(110, 220, 150, 0.075)';
-          g.lineWidth = 0.65;
+          g.strokeStyle = 'rgba(90, 200, 128, 0.11)';
+          g.lineWidth = 0.75;
           g.beginPath();
           g.moveTo(0, 5); g.lineTo(5, 0); g.lineTo(10, 5); g.lineTo(5, 10); g.closePath();
           g.stroke();
+        } else if (kind === 'scratches') {
+          // Hairline salvaged borosilicate glass scratches & fine dust specks
+          c.width = 220;
+          c.height = 220;
+          g.clearRect(0, 0, 220, 220);
+          for (let i = 0; i < 28; i++) {
+            const x = (i * 79 + 13) % 220;
+            const y = (i * 53 + 29) % 220;
+            const len = 8 + (i % 7) * 5;
+            const a = ((i * 41) % 314) / 100;
+            g.strokeStyle = 'rgba(200, 255, 220, 0.048)';
+            g.lineWidth = 0.6;
+            g.beginPath();
+            g.moveTo(x, y);
+            g.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+            g.stroke();
+          }
+          for (let i = 0; i < 60; i++) {
+            g.fillStyle = 'rgba(180, 240, 200, 0.05)';
+            g.fillRect((i * 67) % 220, (i * 91) % 220, 1, 1);
+          }
+        } else if (kind === 'scanlines') {
+          c.width = 4;
+          c.height = 3;
+          g.clearRect(0, 0, 4, 3);
+          g.fillStyle = 'rgba(0, 0, 0, 0.24)';
+          g.fillRect(0, 0, 4, 1);
+        } else if (kind === 'grain') {
+          // 35mm cinema film grain tile (Matrix 1999 aesthetic)
+          c.width = 140;
+          c.height = 140;
+          const img = g.createImageData(140, 140);
+          const d = img.data;
+          let seed = 1337;
+          for (let i = 0; i < d.length; i += 4) {
+            seed = (seed * 16807) % 2147483647;
+            const v = (seed & 255);
+            d[i] = Math.round(v * 0.72);
+            d[i + 1] = v;
+            d[i + 2] = Math.round(v * 0.78);
+            d[i + 3] = 16;
+          }
+          g.putImageData(img, 0, 0);
         }
 
         const pat = ctx.createPattern(c, 'repeat');
@@ -467,20 +537,54 @@
         c.closePath();
       }
 
+      // Draw jagged volcanic fracture crack line across obsidian stone (catches faint emerald rim light)
+      function drawObsidianCrack(c, pts, glowAlpha) {
+        if (pts.length < 2) return;
+        c.save();
+        // Faint internal phosphor/specular edge along crack lip
+        c.strokeStyle = `rgba(92, 235, 138, ${glowAlpha.toFixed(4)})`;
+        c.lineWidth = 1.1;
+        c.beginPath();
+        c.moveTo(pts[0][0] + 0.7, pts[0][1] + 0.7);
+        for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0] + 0.7, pts[i][1] + 0.7);
+        c.stroke();
+
+        // Deep dark fissure core
+        c.strokeStyle = 'rgba(0, 0, 0, 0.88)';
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+        c.stroke();
+        c.restore();
+      }
+
       // ============================================================
-      // MATRIX DIGITAL RAIN ENGINE
+      // MATRIX DIGITAL RAIN (FOREGROUND BAYS + DISTANT BUNKER MIST)
       // ============================================================
       const MATRIX_GLYPHS = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789ABCDEF';
       const BAY_COUNT = 7;
       const COLS_PER_BAY = 4;
-      const rainDrops = Array.from({ length: BAY_COUNT }, () =>
+
+      const bayRain = Array.from({ length: BAY_COUNT }, () =>
         Array.from({ length: COLS_PER_BAY }, (_, idx) => ({
           y: Math.random() * 1.4 - 0.2,
-          speed: 0.28 + Math.random() * 0.42,
+          speed: 0.30 + Math.random() * 0.45,
           seed: Math.floor(Math.random() * 1000) + idx * 17,
-          len: 4 + Math.floor(Math.random() * 4)
+          len: 4 + Math.floor(Math.random() * 5)
         }))
       );
+
+      // Distant out-of-focus Matrix rain drifting in the dark subterranean server room behind the monolith
+      const BG_COLS = 30;
+      const bgRain = Array.from({ length: BG_COLS }, (_, idx) => ({
+        xNorm: (idx + 0.5) / BG_COLS,
+        y: Math.random() * 1.3 - 0.3,
+        speed: 0.12 + Math.random() * 0.22,
+        seed: Math.floor(Math.random() * 3000) + idx * 31,
+        len: 5 + Math.floor(Math.random() * 6),
+        alpha: 0.05 + Math.random() * 0.08
+      }));
 
       // ============================================================
       // LIVE BITCOIN MEMPOOL SYNC + SEAMLESS FALLBACK SIMULATOR
@@ -520,7 +624,6 @@
             timeoutFetch('https://mempool.space/api/v1/prices'),
             timeoutFetch('https://mempool.space/api/v1/fees/recommended')
           ]);
-
           const blocks = JSON.parse(blocksText);
           const prices = JSON.parse(priceText);
           const fees = JSON.parse(feesText);
@@ -537,7 +640,7 @@
             if (changed) triggerBlockCascade();
           }
         } catch (_) {
-          // Offline or restricted environment: stay smoothly in local simulator mode
+          // Offline fallback
         }
       }
 
@@ -552,7 +655,7 @@
       }, 4500);
 
       // ============================================================
-      // INTERACTIVE STATE & PER-BAY THERMAL PHOSPHOR TRANSITIONS
+      // INTERACTIVE STATE, VOLTAGE SAG FLICKER & THERMAL PHOSPHOR
       // ============================================================
       let mode = 'block';
       let showRain = true;
@@ -566,9 +669,13 @@
         ignition: 0,
         scrambleTimer: 0,
         scrambleChar: '0',
-        scrambleTick: 0
+        scrambleTick: 0,
+        voltageDip: 0,       // organic high-voltage cathode sag (0 = steady, >0 = dipping)
+        dipTimer: 0,
+        jitterX: 0
       }));
 
+      let nextFlickerCountdown = 2.4;
       let rainSurge = 0;
       let targetPointerX = 0;
       let targetPointerY = 0;
@@ -578,7 +685,7 @@
       function triggerBlockCascade() {
         rainSurge = 1.0;
         for (let i = 0; i < BAY_COUNT; i++) {
-          bayStates[i].scrambleTimer = 0.34 + i * 0.11;
+          bayStates[i].scrambleTimer = 0.36 + i * 0.11;
           bayStates[i].scrambleTick = 0;
         }
       }
@@ -602,7 +709,7 @@
             chars: ['₿', s[0], s[1], s[2], s[3], s[4], s[5]],
             commaAfter: [3],
             colonsAfter: [],
-            subtitle: 'BITCOIN BLOCK HEIGHT'
+            subtitle: 'TIMECHAIN // BLOCK HEIGHT'
           };
         }
         if (mode === 'price') {
@@ -611,7 +718,7 @@
             chars: ['$', s[0], s[1], s[2], s[3], s[4], s[5]],
             commaAfter: [3],
             colonsAfter: [],
-            subtitle: 'BTC / USD SPOT'
+            subtitle: 'FIAT INDEX // BTC·USD'
           };
         }
         if (mode === 'sats') {
@@ -621,7 +728,7 @@
             chars: ['₿', s[0], s[1], s[2], s[3], s[4], s[5]],
             commaAfter: satsPerUsd >= 1000 ? [3] : [],
             colonsAfter: [],
-            subtitle: 'SATS PER $1 · MOSCOW TIME'
+            subtitle: 'MOSCOW TIME // SATS PER $1'
           };
         }
         const now = new Date();
@@ -632,14 +739,14 @@
           chars: ['₿', hh[0], hh[1], mm[0], mm[1], ss[0], ss[1]],
           commaAfter: [],
           colonsAfter: [2, 4],
-          subtitle: 'LOCAL TIME · 24H MATRIX'
+          subtitle: 'LOCAL CHRONO // 24H'
         };
       }
 
       // ============================================================
-      // RENDERING A CURVED HAND-BENT GLASS LIGHT TUBE GLYPH
+      // CURVED HAND-BENT GLASS LIGHT-TUBE RENDERER
       // ============================================================
-      function drawCurvedLightTube(c, bc, ch, bx, by, bw, bh, alpha, ignition, isGhost, bloomScale, shimmer) {
+      function drawCurvedLightTube(c, bc, ch, bx, by, bw, bh, alpha, ignition, isGhost, bloomScale, shimmer, voltageMult) {
         if (!ch || ch === ' ' || alpha <= 0.008) return;
 
         const padX = bw * 0.14;
@@ -658,51 +765,51 @@
           c.save();
           c.lineCap = 'round';
           c.lineJoin = 'round';
-          c.strokeStyle = `rgba(18, 46, 28, ${(0.34 * alpha).toFixed(4)})`;
+          c.strokeStyle = `rgba(14, 38, 22, ${(0.38 * alpha).toFixed(4)})`;
           c.lineWidth = tubeD * 0.85;
           for (const p of glyph.strokes) c.stroke(p);
 
           c.translate(-tubeD * 0.15, -tubeD * 0.15);
-          c.strokeStyle = `rgba(130, 255, 170, ${(0.085 * alpha * glowIntensity).toFixed(4)})`;
+          c.strokeStyle = `rgba(115, 245, 155, ${(0.095 * alpha * glowIntensity).toFixed(4)})`;
           c.lineWidth = Math.max(0.6, tubeD * 0.16);
           for (const p of glyph.strokes) c.stroke(p);
           c.restore();
           return;
         }
 
-        const eff = Math.min(1.18, alpha * glowIntensity * (1 + ignition * 0.24 + shimmer));
+        const eff = Math.min(1.22, alpha * glowIntensity * voltageMult * (1 + ignition * 0.28 + shimmer));
 
         c.save();
         c.lineCap = 'round';
         c.lineJoin = 'round';
 
-        // 1. Floating shadow on cathode mesh behind tube
+        // 1. Floating shadow onto hexagonal anode mesh
         c.save();
-        c.translate(tubeD * 0.42, tubeD * 0.65);
-        c.strokeStyle = `rgba(0, 0, 0, ${(0.68 * alpha).toFixed(4)})`;
-        c.lineWidth = tubeD * 1.18;
+        c.translate(tubeD * 0.44, tubeD * 0.68);
+        c.strokeStyle = `rgba(0, 0, 0, ${(0.76 * alpha).toFixed(4)})`;
+        c.lineWidth = tubeD * 1.22;
         for (const p of glyph.strokes) c.stroke(p);
         c.restore();
 
-        // 2. Outer cylindrical glass wall envelope
-        c.strokeStyle = `rgba(4, 34, 15, ${(0.92 * alpha).toFixed(4)})`;
-        c.lineWidth = tubeD * 1.24;
+        // 2. Dark smoked glass cylinder wall envelope
+        c.strokeStyle = `rgba(3, 28, 12, ${(0.95 * alpha).toFixed(4)})`;
+        c.lineWidth = tubeD * 1.26;
         for (const p of glyph.strokes) c.stroke(p);
 
-        // 3. Saturated outer gas envelope
-        c.strokeStyle = rgba(P31.edge, 0.95 * Math.min(1, eff * 1.1));
+        // 3. Saturated outer emerald discharge wall
+        c.strokeStyle = rgba(P31.edge, 0.96 * Math.min(1, eff * 1.12));
         c.lineWidth = tubeD * 1.02;
         for (const p of glyph.strokes) c.stroke(p);
 
-        // 4. Primary glowing Matrix phosphor body
+        // 4. Primary glowing P31 phosphor gas body
         c.strokeStyle = rgba(P31.body, 0.98 * Math.min(1, eff));
         c.lineWidth = tubeD * 0.80;
         for (const p of glyph.strokes) c.stroke(p);
 
-        // 5. Additive luminous plasma sheath & white-hot inner filament spine
+        // 5. High-voltage plasma sheath + blinding white-mint inner filament spine
         c.save();
         c.globalCompositeOperation = 'lighter';
-        c.strokeStyle = rgba(P31.plasma, 0.62 * Math.min(1, eff));
+        c.strokeStyle = rgba(P31.plasma, 0.66 * Math.min(1, eff));
         c.lineWidth = tubeD * 0.56;
         for (const p of glyph.strokes) c.stroke(p);
 
@@ -711,49 +818,60 @@
         for (const p of glyph.strokes) c.stroke(p);
         c.restore();
 
-        // 6. Curved cylindrical glass specular highlight along upper-left ridge
+        // 6. Offset cylindrical glass specular highlight along upper-left ridge
         c.save();
         c.translate(-tubeD * 0.22, -tubeD * 0.24);
-        c.strokeStyle = `rgba(255, 255, 255, ${(0.56 * alpha).toFixed(4)})`;
+        c.strokeStyle = `rgba(255, 255, 255, ${(0.58 * alpha).toFixed(4)})`;
         c.lineWidth = Math.max(0.65, tubeD * 0.13);
         for (const p of glyph.strokes) c.stroke(p);
         c.restore();
 
-        // 7. Miniature dark-metal electrode collars & wire sockets at glass tube ends
-        const capR = tubeD * 0.56;
+        // 7. Oxidized dark-metal cathode collars + tiny ionization corona at glass tube ends
+        const capR = tubeD * 0.60;
         for (const [cx, cy] of glyph.caps) {
-          c.fillStyle = '#090c0b';
+          // Subtle high-voltage cathode corona halo
+          if (eff > 0.25) {
+            const cor = c.createRadialGradient(cx, cy, 0, cx, cy, capR * 2.2);
+            cor.addColorStop(0, rgba(P31.plasma, 0.30 * Math.min(1, eff)));
+            cor.addColorStop(1, 'rgba(0,0,0,0)');
+            c.fillStyle = cor;
+            c.beginPath();
+            c.arc(cx, cy, capR * 2.2, 0, Math.PI * 2);
+            c.fill();
+          }
+
+          c.fillStyle = '#070a09';
           c.beginPath();
           c.arc(cx, cy, capR, 0, Math.PI * 2);
           c.fill();
 
-          c.strokeStyle = 'rgba(130, 175, 145, 0.42)';
+          c.strokeStyle = 'rgba(130, 180, 145, 0.45)';
           c.lineWidth = Math.max(0.6, tubeD * 0.12);
           c.beginPath();
-          c.arc(cx, cy, capR * 0.78, -Math.PI * 0.85, Math.PI * 0.15);
+          c.arc(cx, cy, capR * 0.80, -Math.PI * 0.85, Math.PI * 0.15);
           c.stroke();
 
-          c.fillStyle = rgba(P31.plasma, 0.48 * Math.min(1, eff));
+          c.fillStyle = rgba(P31.plasma, 0.52 * Math.min(1, eff));
           c.beginPath();
-          c.arc(cx, cy, capR * 0.36, 0, Math.PI * 2);
+          c.arc(cx, cy, capR * 0.34, 0, Math.PI * 2);
           c.fill();
         }
 
         c.restore();
 
-        // 8. Emissive bloom buffer contribution
+        // 8. Offscreen bloom buffer contribution
         if (bc && eff > 0.03) {
           bc.save();
           bc.scale(bloomScale, bloomScale);
           bc.lineCap = 'round';
           bc.lineJoin = 'round';
 
-          bc.strokeStyle = rgba(P31.halo, 0.52 * eff);
-          bc.lineWidth = tubeD * 3.1;
+          bc.strokeStyle = rgba(P31.halo, 0.56 * eff);
+          bc.lineWidth = tubeD * 3.2;
           for (const p of glyph.strokes) bc.stroke(p);
 
-          bc.strokeStyle = rgba(P31.body, 0.82 * eff);
-          bc.lineWidth = tubeD * 1.45;
+          bc.strokeStyle = rgba(P31.body, 0.85 * eff);
+          bc.lineWidth = tubeD * 1.48;
           for (const p of glyph.strokes) bc.stroke(p);
 
           bc.restore();
@@ -763,22 +881,22 @@
       function drawSeparatorLight(c, bc, x, y, r, isComma, level, bloomScale) {
         const eff = Math.min(1.1, level * glowIntensity);
         c.save();
-        c.fillStyle = '#050807';
+        c.fillStyle = '#040705';
         c.beginPath();
-        c.arc(x, y, r * 1.45, 0, Math.PI * 2);
+        c.arc(x, y, r * 1.5, 0, Math.PI * 2);
         c.fill();
 
         const g = c.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.1, x, y, r);
         g.addColorStop(0, rgba(P31.core, Math.min(1, eff * 1.1)));
         g.addColorStop(0.5, rgba(P31.body, Math.min(1, eff)));
-        g.addColorStop(1, rgba(P31.edge, 0.8 * eff));
+        g.addColorStop(1, rgba(P31.edge, 0.85 * eff));
         c.fillStyle = g;
 
         if (isComma) {
           c.beginPath();
           c.arc(x, y, r * 0.85, 0, Math.PI * 2);
           c.fill();
-          c.strokeStyle = rgba(P31.body, 0.9 * eff);
+          c.strokeStyle = rgba(P31.body, 0.92 * eff);
           c.lineWidth = Math.max(1.2, r * 0.72);
           c.lineCap = 'round';
           c.beginPath();
@@ -794,39 +912,40 @@
 
         if (bc && eff > 0.05) {
           bc.save();
-          bc.fillStyle = rgba(P31.halo, 0.72 * eff);
+          bc.fillStyle = rgba(P31.halo, 0.76 * eff);
           bc.beginPath();
-          bc.arc(x * bloomScale, y * bloomScale, r * 2.6 * bloomScale, 0, Math.PI * 2);
+          bc.arc(x * bloomScale, y * bloomScale, r * 2.8 * bloomScale, 0, Math.PI * 2);
           bc.fill();
           bc.restore();
         }
       }
 
-      function drawCornerScrew(c, x, y, r) {
+      // Heavy recessed industrial armor bolt (weathered dark gunmetal)
+      function drawArmorBolt(c, x, y, r) {
         c.save();
-        const outer = c.createLinearGradient(x - r, y - r, x + r, y + r);
-        outer.addColorStop(0, 'rgba(0,0,0,0.92)');
-        outer.addColorStop(1, 'rgba(130, 180, 148, 0.22)');
-        c.fillStyle = outer;
+        const recess = c.createLinearGradient(x - r * 1.4, y - r * 1.4, x + r * 1.4, y + r * 1.4);
+        recess.addColorStop(0, 'rgba(0,0,0,0.96)');
+        recess.addColorStop(1, 'rgba(110, 175, 130, 0.24)');
+        c.fillStyle = recess;
         c.beginPath();
-        c.arc(x, y, r * 1.25, 0, Math.PI * 2);
+        c.arc(x, y, r * 1.38, 0, Math.PI * 2);
         c.fill();
 
         const head = c.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
-        head.addColorStop(0, '#2a332e');
-        head.addColorStop(0.65, '#121614');
-        head.addColorStop(1, '#060807');
+        head.addColorStop(0, '#323d37');
+        head.addColorStop(0.55, '#141a17');
+        head.addColorStop(1, '#050807');
         c.fillStyle = head;
         c.beginPath();
         c.arc(x, y, r, 0, Math.PI * 2);
         c.fill();
 
-        c.fillStyle = '#030504';
+        c.fillStyle = '#020403';
         c.beginPath();
         for (let i = 0; i < 6; i++) {
-          const a = (i * Math.PI) / 3;
-          const sx = x + Math.cos(a) * r * 0.48;
-          const sy = y + Math.sin(a) * r * 0.48;
+          const a = (i * Math.PI) / 3 + 0.25;
+          const sx = x + Math.cos(a) * r * 0.50;
+          const sy = y + Math.sin(a) * r * 0.50;
           if (i === 0) c.moveTo(sx, sy); else c.lineTo(sx, sy);
         }
         c.closePath();
@@ -847,7 +966,7 @@
         cssWidth = Math.max(280, Math.round(isFs ? window.innerWidth : rect.width));
         cssHeight = isFs
           ? Math.max(260, window.innerHeight)
-          : Math.round(Math.min(Math.max(cssWidth * 0.47, 210), Math.min(window.innerHeight * 0.74, 560)));
+          : Math.round(Math.min(Math.max(cssWidth * 0.48, 210), Math.min(window.innerHeight * 0.74, 570)));
         dpr = Math.min(window.devicePixelRatio || 1, 2.5);
 
         canvas.width = Math.round(cssWidth * dpr);
@@ -864,38 +983,63 @@
       // MAIN 60FPS ANIMATION LOOP
       // ============================================================
       let lastTime = performance.now();
+      let frameCount = 0;
 
       function render(now) {
         const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
         lastTime = now;
+        frameCount++;
 
         pointerX += (targetPointerX - pointerX) * Math.min(1, dt * 6);
         pointerY += (targetPointerY - pointerY) * Math.min(1, dt * 6);
-        rainSurge *= Math.exp(-dt * 1.45);
+        rainSurge *= Math.exp(-dt * 1.4);
+
+        // Organic dystopian high-voltage cathode flicker (one random tube briefly sags every few seconds)
+        nextFlickerCountdown -= dt;
+        if (nextFlickerCountdown <= 0) {
+          nextFlickerCountdown = 2.6 + Math.random() * 5.2;
+          const idx = Math.floor(Math.random() * BAY_COUNT);
+          bayStates[idx].dipTimer = 0.065 + Math.random() * 0.085;
+          bayStates[idx].voltageDip = 0.26 + Math.random() * 0.24;
+        }
 
         const disp = getTargetDisplay();
         for (let i = 0; i < BAY_COUNT; i++) {
           const st = bayStates[i];
           const targetCh = disp.chars[i] || ' ';
 
+          if (st.dipTimer > 0) {
+            st.dipTimer = Math.max(0, st.dipTimer - dt);
+            st.jitterX = (Math.random() - 0.5) * 1.4;
+            if (st.dipTimer === 0) {
+              st.voltageDip = 0;
+              st.jitterX = 0;
+              st.ignition = Math.max(st.ignition, 0.35);
+            }
+          } else {
+            st.jitterX = 0;
+          }
+
           if (st.scrambleTimer > 0) {
             st.scrambleTimer = Math.max(0, st.scrambleTimer - dt);
             st.scrambleTick -= dt;
             if (st.scrambleTick <= 0) {
-              st.scrambleTick = 0.048;
+              st.scrambleTick = 0.045;
               st.scrambleChar = i === 0 && (targetCh === '₿' || targetCh === '$')
                 ? targetCh
                 : String(Math.floor(Math.random() * 10));
             }
             st.cur = st.scrambleChar;
-            st.curAlpha = 0.92;
+            st.curAlpha = 0.94;
             st.prevAlpha = 0;
+            st.jitterX = (Math.random() - 0.5) * 2.2;
             if (st.scrambleTimer === 0) {
               st.prev = st.cur;
               st.cur = targetCh;
               st.prevAlpha = 0.45;
               st.curAlpha = 0.25;
               st.ignition = 1.0;
+              st.jitterX = 0;
             }
           } else {
             if (targetCh !== st.cur) {
@@ -906,20 +1050,29 @@
               st.ignition = 0.85;
             }
             st.curAlpha += (1 - st.curAlpha) * (1 - Math.exp(-dt * 20));
-            st.prevAlpha *= Math.exp(-dt * 7.8);
-            st.ignition *= Math.exp(-dt * 10);
+            st.prevAlpha *= Math.exp(-dt * 7.4);
+            st.ignition *= Math.exp(-dt * 9.5);
           }
         }
 
-        const rainBoost = 1 + rainSurge * 2.8;
+        // Advance foreground chamber Matrix rain & distant bunker Matrix rain
+        const rainBoost = 1 + rainSurge * 3.0;
         for (let b = 0; b < BAY_COUNT; b++) {
           for (let col = 0; col < COLS_PER_BAY; col++) {
-            const drop = rainDrops[b][col];
+            const drop = bayRain[b][col];
             drop.y += drop.speed * rainBoost * dt;
             if (drop.y > 1.55) {
               drop.y = -0.25 - Math.random() * 0.4;
               drop.seed = Math.floor(Math.random() * 2000);
             }
+          }
+        }
+        for (let cIdx = 0; cIdx < BG_COLS; cIdx++) {
+          const d = bgRain[cIdx];
+          d.y += d.speed * (1 + rainSurge * 2.2) * dt;
+          if (d.y > 1.35) {
+            d.y = -0.2 - Math.random() * 0.4;
+            d.seed = Math.floor(Math.random() * 3000);
           }
         }
 
@@ -930,98 +1083,164 @@
         ctx.save();
         ctx.scale(dpr, dpr);
 
-        // 1. Studio backdrop & dark console desk
-        const deskY = H * 0.785;
+        // ============================================================
+        // 1. DYSTOPIAN SUBTERRANEAN BUNKER BACKDROP + DISTANT CODE RAIN
+        // ============================================================
+        const deskY = H * 0.78;
         const wallGrad = ctx.createRadialGradient(
-          W * 0.5 + pointerX * 26, H * 0.38, W * 0.03,
-          W * 0.5, H * 0.45, W * 0.78
+          W * 0.5 + pointerX * 26, H * 0.34, W * 0.02,
+          W * 0.5, H * 0.44, W * 0.78
         );
-        wallGrad.addColorStop(0, '#0a1610');
-        wallGrad.addColorStop(0.55, '#050a07');
-        wallGrad.addColorStop(1, '#020403');
+        wallGrad.addColorStop(0, '#09150d');
+        wallGrad.addColorStop(0.50, '#040806');
+        wallGrad.addColorStop(1, '#010202');
         ctx.fillStyle = wallGrad;
         ctx.fillRect(0, 0, W, H);
 
+        // Subtle industrial vertical bulkhead ribs in background shadows
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+        const ribStep = Math.max(38, W / 14);
+        for (let rx = ribStep * 0.5; rx < W; rx += ribStep) {
+          ctx.fillRect(rx, 0, 3, deskY);
+          ctx.fillStyle = 'rgba(54, 150, 88, 0.028)';
+          ctx.fillRect(rx + 3, 0, 1, deskY);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+        }
+
+        // Distant atmospheric Matrix rain mist behind the monolith
+        if (showRain || rainSurge > 0.05) {
+          const bgFont = Math.max(9, Math.round(W * 0.0115));
+          ctx.font = `600 ${bgFont}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const bgBoost = (showRain ? 1 : 0) + rainSurge * 1.8;
+
+          for (let cIdx = 0; cIdx < BG_COLS; cIdx++) {
+            const drop = bgRain[cIdx];
+            const rx = drop.xNorm * W;
+            const headY = drop.y * deskY;
+            for (let k = 0; k < drop.len; k++) {
+              const gy = headY - k * (bgFont * 1.25);
+              if (gy < -bgFont || gy > deskY - 2) continue;
+              const gIdx = (drop.seed + k * 17 + Math.floor(now * 0.003)) % MATRIX_GLYPHS.length;
+              const fade = Math.pow(1 - k / drop.len, 1.5);
+              ctx.fillStyle = k === 0
+                ? rgba(P31.plasma, drop.alpha * 1.6 * bgBoost * glowIntensity)
+                : rgba(P31.rain, drop.alpha * fade * bgBoost * glowIntensity);
+              ctx.fillText(MATRIX_GLYPHS[gIdx], rx, gy);
+            }
+          }
+        }
+
+        // Volumetric green cathode haze behind the monolith
         const wallAura = ctx.createRadialGradient(
-          W * 0.5, H * 0.48, W * 0.04,
-          W * 0.5, H * 0.48, W * 0.54
+          W * 0.5, H * 0.46, W * 0.04,
+          W * 0.5, H * 0.46, W * 0.58
         );
-        wallAura.addColorStop(0, rgba(P31.halo, (0.14 + rainSurge * 0.08) * glowIntensity));
-        wallAura.addColorStop(0.6, rgba(P31.deep, 0.08 * glowIntensity));
+        wallAura.addColorStop(0, rgba(P31.halo, (0.16 + rainSurge * 0.12) * glowIntensity));
+        wallAura.addColorStop(0.55, rgba(P31.deep, 0.11 * glowIntensity));
         wallAura.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = wallAura;
         ctx.fillRect(0, 0, W, deskY + 8);
 
+        // Dark rain-dampened steel bunker console surface
         const deskGrad = ctx.createLinearGradient(0, deskY, 0, H);
-        deskGrad.addColorStop(0, '#0c120f');
-        deskGrad.addColorStop(0.24, '#070b09');
-        deskGrad.addColorStop(1, '#030504');
+        deskGrad.addColorStop(0, '#0a100c');
+        deskGrad.addColorStop(0.22, '#050806');
+        deskGrad.addColorStop(1, '#020303');
         ctx.fillStyle = deskGrad;
         ctx.fillRect(0, deskY, W, H - deskY);
 
-        ctx.fillStyle = 'rgba(90, 220, 140, 0.065)';
-        ctx.fillRect(0, deskY, W, 1);
+        // Console seam lines receding into perspective
+        ctx.strokeStyle = 'rgba(72, 185, 110, 0.05)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, deskY + 0.5); ctx.lineTo(W, deskY + 0.5);
+        ctx.moveTo(W * 0.22, deskY); ctx.lineTo(W * 0.08, H);
+        ctx.moveTo(W * 0.78, deskY); ctx.lineTo(W * 0.92, H);
+        ctx.stroke();
 
-        // 2. Chiseled obsidian monolith block chassis
-        const padX = Math.max(14, W * 0.048);
+        // ============================================================
+        // 2. BRUTALIST VOLCANIC OBSIDIAN MONOLITH + ARMOR FLANGES
+        // ============================================================
+        const padX = Math.max(16, W * 0.055);
         const maxBlockW = W - padX * 2;
         const maxBlockH = H * 0.69;
         let blockW = maxBlockW;
-        let blockH = blockW / 2.72;
+        let blockH = blockW / 2.70;
         if (blockH > maxBlockH) {
           blockH = maxBlockH;
-          blockW = Math.min(maxBlockW, blockH * 2.72);
+          blockW = Math.min(maxBlockW, blockH * 2.70);
         }
 
         const bx = (W - blockW) * 0.5;
         const by = deskY - blockH + blockH * 0.04;
-        const chamfer = Math.max(6, blockH * 0.055);
+        const chamfer = Math.max(8, blockH * 0.072);
 
-        // Contact ambient occlusion shadow
+        // Deep heavy ambient occlusion shadow under the monolith
         const aoShadow = ctx.createRadialGradient(
           W * 0.5, by + blockH + blockH * 0.025, blockW * 0.08,
-          W * 0.5, by + blockH + blockH * 0.03, blockW * 0.58
+          W * 0.5, by + blockH + blockH * 0.03, blockW * 0.60
         );
-        aoShadow.addColorStop(0, 'rgba(0,0,0,0.92)');
-        aoShadow.addColorStop(0.72, 'rgba(0,0,0,0.56)');
+        aoShadow.addColorStop(0, 'rgba(0,0,0,0.96)');
+        aoShadow.addColorStop(0.70, 'rgba(0,0,0,0.64)');
         aoShadow.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = aoShadow;
         ctx.beginPath();
-        ctx.ellipse(W * 0.5, by + blockH + blockH * 0.028, blockW * 0.54, blockH * 0.14, 0, 0, Math.PI * 2);
+        ctx.ellipse(W * 0.5, by + blockH + blockH * 0.03, blockW * 0.56, blockH * 0.15, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Rubber isolation feet
-        const footW = blockW * 0.064;
-        const footH = Math.max(2.5, blockH * 0.024);
-        ctx.fillStyle = '#040605';
-        roundedRectPath(ctx, bx + blockW * 0.07, by + blockH - 1, footW, footH, 2);
+        // Bolted dark-iron side rack-mount armor flanges (left & right ears)
+        const earW = Math.max(7, blockW * 0.016);
+        const earH = blockH * 0.68;
+        const earY = by + (blockH - earH) * 0.5;
+        const earGrad = ctx.createLinearGradient(0, earY, 0, earY + earH);
+        earGrad.addColorStop(0, '#1e2722');
+        earGrad.addColorStop(0.5, '#0e1310');
+        earGrad.addColorStop(1, '#060908');
+        ctx.fillStyle = earGrad;
+        roundedRectPath(ctx, bx - earW + 2, earY, earW, earH, 2.5);
         ctx.fill();
-        roundedRectPath(ctx, bx + blockW - blockW * 0.07 - footW, by + blockH - 1, footW, footH, 2);
+        roundedRectPath(ctx, bx + blockW - 2, earY, earW, earH, 2.5);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(130, 225, 160, 0.16)';
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(bx - earW + 2.5, earY + 0.5, earW - 1, earH - 1);
+        ctx.strokeRect(bx + blockW - 1.5, earY + 0.5, earW - 1, earH - 1);
+
+        // Exposed ribbed heavy conduit feet beneath the obsidian block
+        const footW = blockW * 0.085;
+        const footH = Math.max(3, blockH * 0.032);
+        ctx.fillStyle = '#050806';
+        roundedRectPath(ctx, bx + blockW * 0.06, by + blockH - 1, footW, footH, 2);
+        ctx.fill();
+        roundedRectPath(ctx, bx + blockW - blockW * 0.06 - footW, by + blockH - 1, footW, footH, 2);
         ctx.fill();
 
-        // Foreshortened obsidian top slab
-        const topDepth = Math.max(5, blockH * 0.058);
+        // 3D foreshortened fractured volcanic obsidian top slab
+        const topDepth = Math.max(6, blockH * 0.066);
         const topPoly = new Path2D();
-        topPoly.moveTo(bx + chamfer * 0.9, by);
-        topPoly.lineTo(bx + blockW - chamfer * 0.9, by);
-        topPoly.lineTo(bx + blockW - chamfer * 1.75, by - topDepth);
-        topPoly.lineTo(bx + chamfer * 1.75, by - topDepth);
+        topPoly.moveTo(bx + chamfer * 0.85, by);
+        topPoly.lineTo(bx + blockW - chamfer * 0.85, by);
+        topPoly.lineTo(bx + blockW - chamfer * 1.85, by - topDepth);
+        topPoly.lineTo(bx + chamfer * 1.85, by - topDepth);
         topPoly.closePath();
 
         const topGrad = ctx.createLinearGradient(0, by - topDepth, 0, by + 2);
-        topGrad.addColorStop(0, '#0a0e0c');
-        topGrad.addColorStop(0.65, '#17221c');
-        topGrad.addColorStop(1, '#26382f');
+        topGrad.addColorStop(0, '#060907');
+        topGrad.addColorStop(0.55, '#121c16');
+        topGrad.addColorStop(1, '#25382c');
         ctx.fillStyle = topGrad;
         ctx.fill(topPoly);
 
-        const topSpec = ctx.createLinearGradient(bx + blockW * (0.2 + pointerX * 0.12), by - topDepth, bx + blockW * (0.7 + pointerX * 0.12), by);
-        topSpec.addColorStop(0, 'rgba(120, 255, 165, 0)');
-        topSpec.addColorStop(0.5, 'rgba(130, 255, 175, 0.12)');
-        topSpec.addColorStop(1, 'rgba(120, 255, 165, 0)');
+        const topSpec = ctx.createLinearGradient(bx + blockW * (0.18 + pointerX * 0.14), by - topDepth, bx + blockW * (0.68 + pointerX * 0.14), by);
+        topSpec.addColorStop(0, 'rgba(110, 255, 155, 0)');
+        topSpec.addColorStop(0.48, 'rgba(120, 255, 165, 0.16)');
+        topSpec.addColorStop(1, 'rgba(110, 255, 155, 0)');
         ctx.fillStyle = topSpec;
         ctx.fill(topPoly);
 
+        // Brutalist chamfered obsidian monolith faceplate path (with subtle top-center telemetry notch)
         function obsidianFacePath(c, x, y, w, h, ch) {
           c.beginPath();
           c.moveTo(x + ch, y);
@@ -1036,64 +1255,114 @@
         }
 
         const bodyGrad = ctx.createLinearGradient(bx, by, bx, by + blockH);
-        bodyGrad.addColorStop(0.0, '#19201d');
-        bodyGrad.addColorStop(0.14, '#101513');
-        bodyGrad.addColorStop(0.65, '#0a0e0c');
-        bodyGrad.addColorStop(1.0, '#060908');
+        bodyGrad.addColorStop(0.0, '#171f1a');
+        bodyGrad.addColorStop(0.12, '#0d120f');
+        bodyGrad.addColorStop(0.60, '#070a08');
+        bodyGrad.addColorStop(1.0, '#040605');
         obsidianFacePath(ctx, bx, by, blockW, blockH, chamfer);
         ctx.fillStyle = bodyGrad;
         ctx.fill();
 
+        // Fractured volcanic obsidian texture + conchoidal specular sheen + hairline obsidian fissures
         ctx.save();
         obsidianFacePath(ctx, bx, by, blockW, blockH, chamfer);
         ctx.clip();
         ctx.fillStyle = getTexture('obsidian');
-        ctx.globalAlpha = 0.78;
+        ctx.globalAlpha = 0.92;
         ctx.fillRect(bx, by, blockW, blockH);
         ctx.globalAlpha = 1;
 
-        const sheenPos = bx + blockW * (0.34 + pointerX * 0.16);
-        const sheen = ctx.createLinearGradient(sheenPos - blockW * 0.28, by, sheenPos + blockW * 0.28, by + blockH);
-        sheen.addColorStop(0.0, 'rgba(140, 255, 180, 0)');
-        sheen.addColorStop(0.46, 'rgba(140, 255, 180, 0.048)');
-        sheen.addColorStop(0.50, 'rgba(220, 255, 232, 0.072)');
-        sheen.addColorStop(0.54, 'rgba(140, 255, 180, 0.028)');
-        sheen.addColorStop(1.0, 'rgba(140, 255, 180, 0)');
+        // Sharp volcanic glassy obsidian light plane sweeping diagonally
+        const sheenPos = bx + blockW * (0.30 + pointerX * 0.18);
+        const sheen = ctx.createLinearGradient(sheenPos - blockW * 0.24, by, sheenPos + blockW * 0.24, by + blockH);
+        sheen.addColorStop(0.0, 'rgba(120, 255, 165, 0)');
+        sheen.addColorStop(0.47, 'rgba(120, 255, 165, 0.05)');
+        sheen.addColorStop(0.50, 'rgba(210, 255, 224, 0.095)');
+        sheen.addColorStop(0.52, 'rgba(120, 255, 165, 0.025)');
+        sheen.addColorStop(1.0, 'rgba(120, 255, 165, 0)');
         ctx.fillStyle = sheen;
         ctx.fillRect(bx, by, blockW, blockH);
+
+        // Chiseled volcanic obsidian hairline fractures near outer corners (catching faint emerald glow!)
+        const crackGlow = (0.14 + rainSurge * 0.16) * glowIntensity;
+        drawObsidianCrack(ctx, [
+          [bx + blockW * 0.015, by + blockH * 0.26],
+          [bx + blockW * 0.034, by + blockH * 0.31],
+          [bx + blockW * 0.028, by + blockH * 0.38],
+          [bx + blockW * 0.047, by + blockH * 0.43]
+        ], crackGlow);
+        drawObsidianCrack(ctx, [
+          [bx + blockW * 0.985, by + blockH * 0.68],
+          [bx + blockW * 0.962, by + blockH * 0.63],
+          [bx + blockW * 0.971, by + blockH * 0.56],
+          [bx + blockW * 0.952, by + blockH * 0.52]
+        ], crackGlow);
+        drawObsidianCrack(ctx, [
+          [bx + blockW * 0.32, by + 1],
+          [bx + blockW * 0.332, by + blockH * 0.055],
+          [bx + blockW * 0.326, by + blockH * 0.095]
+        ], crackGlow * 0.85);
+        drawObsidianCrack(ctx, [
+          [bx + blockW * 0.74, by + blockH - 1],
+          [bx + blockW * 0.728, by + blockH * 0.935],
+          [bx + blockW * 0.736, by + blockH * 0.885]
+        ], crackGlow * 0.85);
+
         ctx.restore();
 
+        // Razor-sharp weathered obsidian bevel edges
         ctx.save();
         obsidianFacePath(ctx, bx + 0.5, by + 0.5, blockW - 1, blockH - 1, chamfer);
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.92)';
+        ctx.lineWidth = 1.6;
         ctx.stroke();
 
+        // Top worn obsidian chamfer highlight
         ctx.beginPath();
         ctx.moveTo(bx + chamfer, by + 1);
         ctx.lineTo(bx + blockW - chamfer, by + 1);
-        ctx.strokeStyle = 'rgba(175, 255, 200, 0.28)';
-        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = 'rgba(170, 255, 195, 0.32)';
+        ctx.lineWidth = 1.3;
         ctx.stroke();
 
+        // Left chamfer edge rim
         ctx.beginPath();
         ctx.moveTo(bx + 1, by + chamfer);
         ctx.lineTo(bx + 1, by + blockH - chamfer);
-        ctx.strokeStyle = 'rgba(140, 235, 170, 0.11)';
+        ctx.strokeStyle = 'rgba(120, 225, 155, 0.13)';
         ctx.lineWidth = 1.0;
         ctx.stroke();
         ctx.restore();
 
-        const screwInset = Math.max(8, blockH * 0.068);
-        const screwR = Math.max(2.1, blockH * 0.017);
-        drawCornerScrew(ctx, bx + screwInset, by + screwInset, screwR);
-        drawCornerScrew(ctx, bx + blockW - screwInset, by + screwInset, screwR);
-        drawCornerScrew(ctx, bx + screwInset, by + blockH - screwInset, screwR);
-        drawCornerScrew(ctx, bx + blockW - screwInset, by + blockH - screwInset, screwR);
+        // Upper bezel stenciled industrial military markings
+        const topMarkY = by + blockH * 0.058;
+        const topFont = Math.max(7.5, Math.min(10.5, blockH * 0.042));
+        ctx.save();
+        ctx.font = `700 ${topFont.toFixed(1)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(130, 195, 150, 0.34)';
+        ctx.textAlign = 'left';
+        ctx.fillText('OBSIDIAN // MK-IV CHRONO', bx + blockW * 0.052, topMarkY);
+        if (blockW >= 400) {
+          ctx.textAlign = 'right';
+          ctx.fillStyle = 'rgba(215, 145, 72, 0.42)';
+          ctx.fillText('HV 420V CATHODE', bx + blockW * 0.948, topMarkY);
+        }
+        ctx.restore();
 
-        // 3. Seven individual recessed obsidian glass tube bays
+        // Four corner heavy recessed armor bolts
+        const boltInset = Math.max(9, blockH * 0.068);
+        const boltR = Math.max(2.3, blockH * 0.019);
+        drawArmorBolt(ctx, bx + boltInset, by + boltInset, boltR);
+        drawArmorBolt(ctx, bx + blockW - boltInset, by + boltInset, boltR);
+        drawArmorBolt(ctx, bx + boltInset, by + blockH - boltInset, boltR);
+        drawArmorBolt(ctx, bx + blockW - boltInset, by + blockH - boltInset, boltR);
+
+        // ============================================================
+        // 3. SEVEN RECESSED VOLCANIC OBSIDIAN GLASS TUBE CHAMBERS
+        // ============================================================
         const marginX = blockW * 0.048;
-        const marginTop = blockH * 0.115;
+        const marginTop = blockH * 0.118;
         const marginBot = blockH * 0.178;
         const rowX = bx + marginX;
         const rowY = by + marginTop;
@@ -1102,60 +1371,71 @@
 
         bloomCtx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);
 
-        const bayGap = Math.max(4, rowW * 0.014);
+        const bayGap = Math.max(4, rowW * 0.015);
         const bayW = (rowW - bayGap * (BAY_COUNT - 1)) / BAY_COUNT;
-        const bayR = Math.max(4, bayW * 0.085);
+        const bayR = Math.max(3.5, bayW * 0.072);
 
         for (let i = 0; i < BAY_COUNT; i++) {
           const x = rowX + i * (bayW + bayGap);
           const y = rowY;
           const st = bayStates[i];
-          const activeLum = (st.cur !== ' ' ? st.curAlpha : 0) + (st.prev !== ' ' ? st.prevAlpha * 0.5 : 0);
+          const voltMult = Math.max(0.32, 1 - st.voltageDip);
+          const activeLum = ((st.cur !== ' ' ? st.curAlpha : 0) + (st.prev !== ' ' ? st.prevAlpha * 0.5 : 0)) * voltMult;
 
-          roundedRectPath(ctx, x - 1.2, y - 1.2, bayW + 2.4, rowH + 2.4, bayR + 1.2);
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+          // Heavy recessed dark rubber gasket & obsidian lip
+          roundedRectPath(ctx, x - 1.5, y - 1.5, bayW + 3, rowH + 3, bayR + 1.5);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.94)';
           ctx.fill();
 
           const rimGrad = ctx.createLinearGradient(x, y, x, y + rowH);
-          rimGrad.addColorStop(0, 'rgba(0,0,0,0.9)');
-          rimGrad.addColorStop(0.5, rgba(P31.edge, 0.16 * activeLum * glowIntensity));
-          rimGrad.addColorStop(1, 'rgba(130, 240, 165, 0.16)');
+          rimGrad.addColorStop(0, 'rgba(0,0,0,0.95)');
+          rimGrad.addColorStop(0.5, rgba(P31.edge, 0.22 * activeLum * glowIntensity));
+          rimGrad.addColorStop(1, 'rgba(120, 235, 155, 0.18)');
           ctx.strokeStyle = rimGrad;
-          ctx.lineWidth = 1;
-          roundedRectPath(ctx, x - 0.8, y - 0.8, bayW + 1.6, rowH + 1.6, bayR + 0.8);
+          ctx.lineWidth = 1.1;
+          roundedRectPath(ctx, x - 0.9, y - 0.9, bayW + 1.8, rowH + 1.8, bayR + 0.9);
           ctx.stroke();
 
           ctx.save();
           roundedRectPath(ctx, x, y, bayW, rowH, bayR);
           ctx.clip();
 
-          ctx.fillStyle = '#030705';
+          // Deep smoked laboratory chamber background
+          ctx.fillStyle = '#020604';
           ctx.fillRect(x, y, bayW, rowH);
 
+          // Internal dark ceramic anode rails on left & right inside tube chamber
+          ctx.fillStyle = 'rgba(20, 32, 24, 0.55)';
+          ctx.fillRect(x + bayW * 0.06, y + rowH * 0.07, Math.max(1.2, bayW * 0.022), rowH * 0.86);
+          ctx.fillRect(x + bayW * 0.918, y + rowH * 0.07, Math.max(1.2, bayW * 0.022), rowH * 0.86);
+
+          // Heavy woven Nixie hexagonal cathode mesh
           ctx.fillStyle = getTexture('mesh');
           ctx.fillRect(x, y, bayW, rowH);
 
+          // Recessed chamber phosphor bounce
           if (activeLum > 0.03) {
             const bg = ctx.createRadialGradient(
-              x + bayW * 0.5, y + rowH * 0.5, bayW * 0.08,
-              x + bayW * 0.5, y + rowH * 0.5, rowH * 0.68
+              x + bayW * 0.5, y + rowH * 0.5, bayW * 0.06,
+              x + bayW * 0.5, y + rowH * 0.5, rowH * 0.70
             );
-            bg.addColorStop(0, rgba(P31.halo, (0.24 + rainSurge * 0.14) * activeLum * glowIntensity));
-            bg.addColorStop(0.6, rgba(P31.deep, 0.16 * activeLum * glowIntensity));
+            bg.addColorStop(0, rgba(P31.halo, (0.28 + rainSurge * 0.16) * activeLum * glowIntensity));
+            bg.addColorStop(0.58, rgba(P31.deep, 0.18 * activeLum * glowIntensity));
             bg.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.fillStyle = bg;
             ctx.fillRect(x, y, bayW, rowH);
           }
 
+          // Matrix code rain cascading deep behind the light tubes
           if (showRain || rainSurge > 0.05) {
-            const rainOpacity = (showRain ? 0.24 : 0) + rainSurge * 0.42;
+            const rainOpacity = (showRain ? 0.28 : 0) + rainSurge * 0.45;
             const fontSize = Math.max(8, Math.round(bayW * 0.175));
             ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
 
             for (let col = 0; col < COLS_PER_BAY; col++) {
-              const drop = rainDrops[i][col];
+              const drop = bayRain[i][col];
               const cx = x + (col + 0.5) * (bayW / COLS_PER_BAY);
               const headY = y + drop.y * rowH;
 
@@ -1163,69 +1443,79 @@
                 const gy = headY - k * (fontSize * 1.12);
                 if (gy < y - fontSize || gy > y + rowH + fontSize) continue;
                 const gIdx = (drop.seed + k * 13 + Math.floor(now * 0.004 + col * 3)) % MATRIX_GLYPHS.length;
-                const chRain = MATRIX_GLYPHS[gIdx];
                 const fade = Math.pow(1 - k / drop.len, 1.4);
                 ctx.fillStyle = k === 0
-                  ? rgba(P31.plasma, Math.min(0.85, rainOpacity * 1.45 * glowIntensity))
+                  ? rgba(P31.plasma, Math.min(0.88, rainOpacity * 1.5 * glowIntensity))
                   : rgba(P31.rain, rainOpacity * fade * glowIntensity);
-                ctx.fillText(chRain, cx, gy);
+                ctx.fillText(MATRIX_GLYPHS[gIdx], cx, gy);
               }
             }
           }
 
-          // Stacked unlit ghost cathode numerals with subtle 3D parallax
-          const ghostShiftX = -pointerX * bayW * 0.045;
-          const ghostShiftY = -pointerY * rowH * 0.025;
+          // Stacked unlit ghost cathode numerals (with subtle 3D parallax!)
+          const ghostShiftX = -pointerX * bayW * 0.048;
+          const ghostShiftY = -pointerY * rowH * 0.026;
           const baseDigit = /\d/.test(st.cur) ? parseInt(st.cur, 10) : (i * 3) % 10;
-          drawCurvedLightTube(ctx, null, String((baseDigit + 8) % 10), x + ghostShiftX * 1.4, y + ghostShiftY * 1.4, bayW, rowH, 0.55, 0, true, bloomScale, 0);
-          drawCurvedLightTube(ctx, null, String((baseDigit + 3) % 10), x + ghostShiftX * 0.75, y + ghostShiftY * 0.75, bayW, rowH, 0.75, 0, true, bloomScale, 0);
+          drawCurvedLightTube(ctx, null, String((baseDigit + 8) % 10), x + ghostShiftX * 1.45, y + ghostShiftY * 1.45, bayW, rowH, 0.58, 0, true, bloomScale, 0, 1);
+          drawCurvedLightTube(ctx, null, String((baseDigit + 3) % 10), x + ghostShiftX * 0.78, y + ghostShiftY * 0.78, bayW, rowH, 0.80, 0, true, bloomScale, 0, 1);
 
+          // Phosphor persistence afterglow of outgoing numeral
           if (st.prevAlpha > 0.02 && st.prev !== st.cur) {
-            drawCurvedLightTube(ctx, bloomCtx, st.prev, x, y, bayW, rowH, st.prevAlpha, 0, false, bloomScale, 0);
+            drawCurvedLightTube(ctx, bloomCtx, st.prev, x, y, bayW, rowH, st.prevAlpha, 0, false, bloomScale, 0, voltMult);
           }
 
-          const shimmer = Math.sin(now * 0.024 + i * 1.7) * 0.015;
-          drawCurvedLightTube(ctx, bloomCtx, st.cur, x, y, bayW, rowH, st.curAlpha, st.ignition, false, bloomScale, shimmer);
+          // Active glowing curved glass light-tube numeral (with subtle 60Hz shimmer + voltage sag jitter)
+          const shimmer = Math.sin(now * 0.029 + i * 1.9) * 0.018;
+          drawCurvedLightTube(ctx, bloomCtx, st.cur, x + st.jitterX, y, bayW, rowH, st.curAlpha, st.ignition, false, bloomScale, shimmer, voltMult);
 
+          // Real-time internal glass shelf & ceiling emerald bounce
           if (activeLum > 0.04) {
-            const floorRef = ctx.createLinearGradient(0, y + rowH * 0.84, 0, y + rowH);
+            const floorRef = ctx.createLinearGradient(0, y + rowH * 0.82, 0, y + rowH);
             floorRef.addColorStop(0, rgba(P31.body, 0));
-            floorRef.addColorStop(1, rgba(P31.body, 0.30 * activeLum * glowIntensity));
+            floorRef.addColorStop(1, rgba(P31.body, 0.34 * activeLum * glowIntensity));
             ctx.fillStyle = floorRef;
-            ctx.fillRect(x, y + rowH * 0.84, bayW, rowH * 0.16);
+            ctx.fillRect(x, y + rowH * 0.82, bayW, rowH * 0.18);
 
-            const ceilRef = ctx.createLinearGradient(0, y, 0, y + rowH * 0.14);
-            ceilRef.addColorStop(0, rgba(P31.body, 0.22 * activeLum * glowIntensity));
+            const ceilRef = ctx.createLinearGradient(0, y, 0, y + rowH * 0.15);
+            ceilRef.addColorStop(0, rgba(P31.body, 0.24 * activeLum * glowIntensity));
             ceilRef.addColorStop(1, rgba(P31.body, 0));
             ctx.fillStyle = ceilRef;
-            ctx.fillRect(x, y, bayW, rowH * 0.14);
+            ctx.fillRect(x, y, bayW, rowH * 0.15);
           }
 
+          // Subtle CRT scanlines + weathered borosilicate glass scratches
+          ctx.fillStyle = getTexture('scanlines');
+          ctx.fillRect(x, y, bayW, rowH);
+          ctx.fillStyle = getTexture('scratches');
+          ctx.fillRect(x, y, bayW, rowH);
+
+          // Heavy recessed grime vignette around rubber gasket edges
           const bayVig = ctx.createLinearGradient(x, y, x, y + rowH);
-          bayVig.addColorStop(0.0, 'rgba(0,0,0,0.58)');
-          bayVig.addColorStop(0.14, 'rgba(0,0,0,0)');
-          bayVig.addColorStop(0.86, 'rgba(0,0,0,0)');
-          bayVig.addColorStop(1.0, 'rgba(0,0,0,0.48)');
+          bayVig.addColorStop(0.0, 'rgba(0,0,0,0.68)');
+          bayVig.addColorStop(0.16, 'rgba(0,0,0,0)');
+          bayVig.addColorStop(0.84, 'rgba(0,0,0,0)');
+          bayVig.addColorStop(1.0, 'rgba(0,0,0,0.58)');
           ctx.fillStyle = bayVig;
           ctx.fillRect(x, y, bayW, rowH);
 
+          // Curved thick salvaged glass front lens highlight
           const glassSpecX = x + bayW * (0.20 + pointerX * 0.08);
           const lensSpec = ctx.createLinearGradient(glassSpecX - bayW * 0.16, y, glassSpecX + bayW * 0.22, y);
           lensSpec.addColorStop(0.0, 'rgba(255,255,255,0)');
-          lensSpec.addColorStop(0.45, 'rgba(210, 255, 225, 0.085)');
+          lensSpec.addColorStop(0.45, 'rgba(195, 255, 212, 0.08)');
           lensSpec.addColorStop(0.55, 'rgba(255, 255, 255, 0.12)');
-          lensSpec.addColorStop(0.68, 'rgba(210, 255, 225, 0.02)');
+          lensSpec.addColorStop(0.68, 'rgba(195, 255, 212, 0.02)');
           lensSpec.addColorStop(1.0, 'rgba(255,255,255,0)');
           ctx.fillStyle = lensSpec;
           ctx.fillRect(x, y, bayW, rowH);
 
-          ctx.fillStyle = 'rgba(180, 255, 205, 0.075)';
+          ctx.fillStyle = 'rgba(165, 255, 195, 0.08)';
           ctx.fillRect(x + bayW - 1.5, y + 3, 1, rowH - 6);
 
           ctx.restore();
         }
 
-        // Miniature glowing commas / colons mounted on divider ribs
+        // Miniature glowing commas / colons mounted on obsidian divider ribs
         const sepR = Math.max(2.2, rowH * 0.025);
         for (const idx of disp.commaAfter) {
           const sx = rowX + (idx + 1) * bayW + idx * bayGap + bayGap * 0.5;
@@ -1239,36 +1529,56 @@
           drawSeparatorLight(ctx, bloomCtx, sx, rowY + rowH * 0.64, sepR, false, colonPulse, bloomScale);
         }
 
-        // 4. Photographic dual-pass optical bloom
+        // ============================================================
+        // 4. PHOTOGRAPHIC DUAL-PASS CATHODE BLOOM
+        // ============================================================
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         try {
-          ctx.filter = `blur(${Math.max(4, blockH * 0.048).toFixed(1)}px)`;
-          ctx.globalAlpha = 0.56 * glowIntensity;
+          ctx.filter = `blur(${Math.max(4, blockH * 0.050).toFixed(1)}px)`;
+          ctx.globalAlpha = 0.60 * glowIntensity;
           ctx.drawImage(bloomCanvas, 0, 0, W, H);
 
-          ctx.filter = `blur(${Math.max(10, blockH * 0.125).toFixed(1)}px)`;
-          ctx.globalAlpha = (0.34 + rainSurge * 0.14) * glowIntensity;
+          ctx.filter = `blur(${Math.max(11, blockH * 0.135).toFixed(1)}px)`;
+          ctx.globalAlpha = (0.38 + rainSurge * 0.16) * glowIntensity;
           ctx.drawImage(bloomCanvas, 0, 0, W, H);
         } finally {
           ctx.filter = 'none';
         }
         ctx.restore();
 
-        // 5. Engraved obsidian lower chin
+        // ============================================================
+        // 5. ENGRAVED DYSTOPIAN LOWER CHIN + DIAGNOSTIC LEDS
+        // ============================================================
         const chinY = rowY + rowH + marginBot * 0.52;
-        const labelPx = Math.max(8.5, Math.min(13, blockH * 0.052));
+        const labelPx = Math.max(8.5, Math.min(12.5, blockH * 0.050));
         ctx.save();
         ctx.font = `600 ${labelPx.toFixed(1)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
         ctx.textBaseline = 'middle';
 
-        ctx.textAlign = 'left';
-        ctx.fillStyle = 'rgba(155, 220, 178, 0.58)';
-        ctx.fillText(disp.subtitle, rowX + 2, chinY);
+        // Tiny amber hazard / HV active micro-beacon on far left
+        const hazX = rowX + 3;
+        const hazR = Math.max(1.8, labelPx * 0.19);
+        const hazPulse = 0.55 + 0.45 * Math.sin(now * 0.0028);
+        const hazG = ctx.createRadialGradient(hazX, chinY, 0, hazX, chinY, hazR * 4.2);
+        hazG.addColorStop(0, rgba(P31.amber, 0.85 * hazPulse));
+        hazG.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = hazG;
+        ctx.beginPath();
+        ctx.arc(hazX, chinY, hazR * 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = rgba(P31.amber, 0.95);
+        ctx.beginPath();
+        ctx.arc(hazX, chinY, hazR, 0, Math.PI * 2);
+        ctx.fill();
 
-        if (blockW >= 420) {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(148, 212, 168, 0.58)';
+        ctx.fillText(disp.subtitle, hazX + labelPx * 0.85, chinY);
+
+        if (blockW >= 430) {
           ctx.textAlign = 'center';
-          ctx.fillStyle = 'rgba(110, 195, 140, 0.36)';
+          ctx.fillStyle = 'rgba(104, 186, 132, 0.36)';
           ctx.fillText(`HASH ${btcState.hashHex.slice(0, 14)}…`, W * 0.5, chinY);
         }
 
@@ -1276,32 +1586,33 @@
         const eMin = Math.floor(elapsedSec / 60);
         const eSec = String(elapsedSec % 60).padStart(2, '0');
         const rightText = btcState.live
-          ? `${btcState.feeFast} SAT/vB · ${eMin}m${eSec}s · LIVE`
+          ? `${btcState.feeFast} SAT/vB · ${eMin}m${eSec}s · UPLINK`
           : `${btcState.feeFast} SAT/vB · ${eMin}m${eSec}s · SIM`;
         ctx.textAlign = 'right';
-        ctx.fillStyle = 'rgba(155, 220, 178, 0.58)';
+        ctx.fillStyle = 'rgba(148, 212, 168, 0.58)';
         ctx.fillText(rightText, rowX + rowW - 2, chinY);
 
         const rtW = ctx.measureText(rightText).width;
         const ledX = rowX + rowW - 2 - rtW - labelPx * 0.85;
         const ledR = Math.max(1.9, labelPx * 0.21);
-        const ledPulse = 0.72 + 0.28 * Math.sin(now * 0.004);
+        const ledPulse = 0.70 + 0.30 * Math.sin(now * 0.0045);
         const ledGlow = ctx.createRadialGradient(ledX, chinY, 0, ledX, chinY, ledR * 4.5);
         ledGlow.addColorStop(0, rgba(P31.core, 0.95 * ledPulse * glowIntensity));
-        ledGlow.addColorStop(0.35, rgba(P31.body, 0.55 * ledPulse * glowIntensity));
+        ledGlow.addColorStop(0.35, rgba(P31.body, 0.58 * ledPulse * glowIntensity));
         ledGlow.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = ledGlow;
         ctx.beginPath();
         ctx.arc(ledX, chinY, ledR * 4.5, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.fillStyle = rgba(P31.core, 0.96);
         ctx.beginPath();
         ctx.arc(ledX, chinY, ledR, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        // 6. Real-time desk console emerald reflection
+        // ============================================================
+        // 6. WET DARK-STEEL BUNKER DESK REFLECTION
+        // ============================================================
         const reflectTop = by + blockH + 1;
         const reflectH = Math.max(10, H - reflectTop);
 
@@ -1313,10 +1624,10 @@
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
         try {
-          const reflScaleY = 0.36;
+          const reflScaleY = 0.38;
           const reflTranslateY = reflectTop + 2 + reflScaleY * (rowY + rowH);
           ctx.filter = `blur(${Math.max(4.5, blockH * 0.055).toFixed(1)}px)`;
-          ctx.globalAlpha = 0.52 * glowIntensity;
+          ctx.globalAlpha = 0.54 * glowIntensity;
           ctx.translate(0, reflTranslateY);
           ctx.scale(1, -reflScaleY);
           ctx.drawImage(bloomCanvas, 0, 0, W, H);
@@ -1327,10 +1638,10 @@
 
         const poolGrad = ctx.createRadialGradient(
           W * 0.5, reflectTop + reflectH * 0.12, blockW * 0.06,
-          W * 0.5, reflectTop + reflectH * 0.28, blockW * 0.56
+          W * 0.5, reflectTop + reflectH * 0.28, blockW * 0.58
         );
-        poolGrad.addColorStop(0, rgba(P31.halo, 0.25 * glowIntensity));
-        poolGrad.addColorStop(0.55, rgba(P31.deep, 0.14 * glowIntensity));
+        poolGrad.addColorStop(0, rgba(P31.halo, 0.28 * glowIntensity));
+        poolGrad.addColorStop(0.55, rgba(P31.deep, 0.16 * glowIntensity));
         poolGrad.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
@@ -1338,14 +1649,37 @@
         ctx.fillRect(0, reflectTop, W, reflectH);
         ctx.restore();
 
+        // Horizontal wet-metal specular ripples breaking up the desk reflection
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+        for (let ry = reflectTop + 3; ry < H; ry += 5) {
+          ctx.fillRect(0, ry, W, 1.5);
+        }
+
         const deskFade = ctx.createLinearGradient(0, reflectTop, 0, H);
-        deskFade.addColorStop(0, 'rgba(3,5,4,0)');
-        deskFade.addColorStop(0.62, 'rgba(3,5,4,0.48)');
-        deskFade.addColorStop(1, 'rgba(3,5,4,0.92)');
+        deskFade.addColorStop(0, 'rgba(2,3,3,0)');
+        deskFade.addColorStop(0.62, 'rgba(2,3,3,0.50)');
+        deskFade.addColorStop(1, 'rgba(2,3,3,0.94)');
         ctx.fillStyle = deskFade;
         ctx.fillRect(0, reflectTop, W, reflectH);
 
         ctx.restore();
+
+        // ============================================================
+        // 7. CINEMATIC 1999 MATRIX 35MM FILM GRAIN + CORNER VIGNETTE
+        // ============================================================
+        ctx.save();
+        const gxOff = (frameCount * 37) % 140;
+        const gyOff = (frameCount * 23) % 140;
+        ctx.translate(-gxOff, -gyOff);
+        ctx.fillStyle = getTexture('grain');
+        ctx.fillRect(gxOff, gyOff, W + 140, H + 140);
+        ctx.restore();
+
+        const lensVig = ctx.createRadialGradient(W * 0.5, H * 0.48, W * 0.28, W * 0.5, H * 0.5, W * 0.72);
+        lensVig.addColorStop(0, 'rgba(0,0,0,0)');
+        lensVig.addColorStop(1, 'rgba(0,0,0,0.54)');
+        ctx.fillStyle = lensVig;
+        ctx.fillRect(0, 0, W, H);
 
         ctx.restore();
         requestAnimationFrame(render);
@@ -1361,9 +1695,9 @@
       function switchMode(nextMode) {
         mode = nextMode;
         syncModeButtons();
-        rainSurge = Math.max(rainSurge, 0.45);
+        rainSurge = Math.max(rainSurge, 0.5);
         for (let i = 0; i < BAY_COUNT; i++) {
-          bayStates[i].scrambleTimer = 0.12 + i * 0.045;
+          bayStates[i].scrambleTimer = 0.14 + i * 0.048;
           bayStates[i].scrambleTick = 0;
         }
       }
