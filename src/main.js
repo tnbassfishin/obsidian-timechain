@@ -307,10 +307,10 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
   // ============================================================
   // 4. REAL 3D MULTI-PLANE PARALLAX MATRIX KATAKANA RAIN (2048x1024)
-  //    Far plane = crisp distant parallax Matrix code; Mid plane = 2K razor-sharp Katakana rain!
+  //    Far plane = clean dark obsidian studio void; Mid plane = laser-sharp non-mipmapped Katakana rain!
   // ============================================================
-  const RAIN_W = 2048;
-  const RAIN_H = 1024;
+  const RAIN_W = 1536;
+  const RAIN_H = 768;
   const rainCanvas = document.createElement('canvas');
   rainCanvas.width = RAIN_W;
   rainCanvas.height = RAIN_H;
@@ -320,9 +320,8 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   const rainCols = [];
   (function initRain() {
     const planes = [
-      { fontSize: 20, step: 28, speedMin: 72,  speedMax: 140, alphaScale: 0.48 },
-      { fontSize: 30, step: 42, speedMin: 132, speedMax: 235, alphaScale: 0.88 },
-      { fontSize: 40, step: 62, speedMin: 195, speedMax: 320, alphaScale: 1.00 }
+      { fontSize: 18, step: 22, speedMin: 64,  speedMax: 120, alphaScale: 0.62 },
+      { fontSize: 28, step: 34, speedMin: 120, speedMax: 215, alphaScale: 1.00 }
     ];
     for (const pl of planes) {
       const count = Math.ceil(RAIN_W / pl.step);
@@ -330,7 +329,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
         const trail = 12 + Math.floor(Math.random() * 14);
         const chars = Array.from({ length: trail }, () => MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)]);
         rainCols.push({
-          x: Math.round(i * pl.step + pl.step * 0.5 + (Math.random() - 0.5) * 8),
+          x: Math.round(i * pl.step + pl.step * 0.5 + (Math.random() - 0.5) * 4),
           y: Math.random() * (RAIN_H + trail * pl.fontSize) - trail * pl.fontSize * 0.5,
           speed: pl.speedMin + Math.random() * (pl.speedMax - pl.speedMin),
           fontSize: pl.fontSize,
@@ -347,10 +346,10 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   rainTex.colorSpace = THREE.SRGBColorSpace;
   rainTex.wrapS = THREE.RepeatWrapping;
   rainTex.wrapT = THREE.ClampToEdgeWrapping;
-  rainTex.minFilter = THREE.LinearMipmapLinearFilter;
+  // Disable mipmaps so WebGL never blurs Katakana down to low-res mip levels on smaller viewports!
+  rainTex.generateMipmaps = false;
+  rainTex.minFilter = THREE.LinearFilter;
   rainTex.magFilter = THREE.LinearFilter;
-  rainTex.generateMipmaps = true;
-  rainTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
   let rainAccum = 1.0;
   function updateMatrixRain(dt, breach, surge, active) {
@@ -367,17 +366,17 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
       rainCtx.textAlign = 'center';
       rainCtx.textBaseline = 'middle';
 
-      const leadR = Math.round(212 + 43 * breach);
-      const leadG = Math.round(255 - 52 * breach);
-      const leadB = Math.round(220 - 10 * breach);
+      const leadR = Math.round(218 + 37 * breach);
+      const leadG = Math.round(255 - 48 * breach);
+      const leadB = Math.round(226 - 10 * breach);
 
-      const nearR = Math.round(28 * (1 - breach) + 255 * breach);
-      const nearG = Math.round(248 * (1 - breach) + 46 * breach);
-      const nearB = Math.round(86 * (1 - breach) + 56 * breach);
+      const nearR = Math.round(24 * (1 - breach) + 255 * breach);
+      const nearG = Math.round(252 * (1 - breach) + 46 * breach);
+      const nearB = Math.round(82 * (1 - breach) + 56 * breach);
 
-      const bodyR = Math.round(6 * (1 - breach) + 214 * breach);
-      const bodyG = Math.round(196 * (1 - breach) + 22 * breach);
-      const bodyB = Math.round(48 * (1 - breach) + 30 * breach);
+      const bodyR = Math.round(8 * (1 - breach) + 216 * breach);
+      const bodyG = Math.round(204 * (1 - breach) + 24 * breach);
+      const bodyB = Math.round(52 * (1 - breach) + 32 * breach);
 
       for (let i = 0; i < rainCols.length; i++) {
         const c = rainCols[i];
@@ -388,8 +387,8 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
           const idx = Math.floor(Math.random() * c.trail);
           c.chars[idx] = MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)];
         }
-        if (c.y - c.trail * c.fontSize > RAIN_H + 64) {
-          c.y = -Math.random() * RAIN_H * 0.30;
+        if (c.y - c.trail * c.fontSize > RAIN_H + 54) {
+          c.y = -Math.random() * RAIN_H * 0.28;
         }
         rainCtx.font = `700 ${c.fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
         const lineH = c.fontSize * 1.08;
@@ -397,9 +396,9 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
         for (let k = 0; k < c.trail; k++) {
           const gy = Math.round(c.y - k * lineH);
           if (gy < -c.fontSize || gy > RAIN_H + c.fontSize) continue;
-          const fade = Math.pow(1 - k / c.trail, 1.42);
+          const fade = Math.pow(1 - k / c.trail, 1.32);
           const a = Math.min(1.0, fade * c.alphaScale * masterAlpha);
-          if (a < 0.04) continue;
+          if (a < 0.05) continue;
 
           if (k === 0) {
             rainCtx.fillStyle = `rgba(${leadR},${leadG},${leadB},${Math.min(1, a * 1.15).toFixed(3)})`;
@@ -408,7 +407,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
             rainCtx.fillStyle = `rgba(${nearR},${nearG},${nearB},${(a * 0.96).toFixed(3)})`;
             rainCtx.fillText(c.chars[k], c.x, gy);
           } else {
-            rainCtx.fillStyle = `rgba(${bodyR},${bodyG},${bodyB},${(a * 0.86).toFixed(3)})`;
+            rainCtx.fillStyle = `rgba(${bodyR},${bodyG},${bodyB},${(a * 0.90).toFixed(3)})`;
             rainCtx.fillText(c.chars[k], c.x, gy);
           }
         }
@@ -417,13 +416,13 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     rainTex.needsUpdate = true;
   }
 
-  // Razor-sharp 1-tap 2K Matrix Katakana rain backdrop planes (zero bokeh blur, clean smooth glyph edges!)
+  // Laser-sharp single-plane 1-tap Matrix Katakana rain (zero mipmap blur, zero overlapping double-rain!)
   const rainMidMat = new THREE.ShaderMaterial({
     uniforms: {
       uRainTex: { value: rainTex },
-      uOpacity: { value: 0.78 },
+      uOpacity: { value: 0.96 },
       uUvOffset: { value: new THREE.Vector2(0, 0) },
-      uDimCenter: { value: 0.16 }
+      uDimCenter: { value: 0.18 }
     },
     vertexShader: `
       varying vec2 vUv;
@@ -440,26 +439,25 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
       void main() {
         vec2 u = vec2(fract(vUv.x + uUvOffset.x), vUv.y);
         vec4 c = texture2D(uRainTex, u);
-        if (c.a < 0.015) discard;
-        // Soft dark depth pocket directly behind the 7-tube silhouette so the glowing cathodes pop cleanly,
-        // while keeping iconic laser-sharp Matrix Katakana columns bright along the flanks and upper canopy!
-        vec2 heroD = vec2((vUv.x - 0.50) / 0.30, (vUv.y - 0.32) / 0.24);
-        float heroPocket = exp(-dot(heroD, heroD) * 1.15);
+        // Crisp glyph edge contrast tightening (eliminates soft linear-filter halo around Katakana strokes!)
+        float crispA = smoothstep(0.08, 0.56, c.a);
+        if (crispA < 0.02) discard;
+        vec2 heroD = vec2((vUv.x - 0.50) / 0.29, (vUv.y - 0.32) / 0.23);
+        float heroPocket = exp(-dot(heroD, heroD) * 1.25);
         float centerMask = mix(1.0, uDimCenter, heroPocket);
-        float edgeVig = smoothstep(0.0, 0.14, vUv.y) * smoothstep(1.0, 0.88, vUv.y);
-        // Keep peak rain below UnrealBloomPass threshold so Katakana stays laser-sharp instead of blooming fuzzy!
-        vec3 col = min(c.rgb * 0.92, vec3(0.95));
-        float alpha = clamp(c.a * uOpacity * centerMask * edgeVig, 0.0, 1.0);
-        gl_FragColor = vec4(col * centerMask * edgeVig, alpha);
+        float edgeVig = smoothstep(0.0, 0.10, vUv.y) * smoothstep(1.0, 0.90, vUv.y);
+        vec3 col = min(c.rgb, vec3(0.98)) * centerMask * edgeVig;
+        float alpha = clamp(crispA * uOpacity * centerMask * edgeVig, 0.0, 1.0);
+        gl_FragColor = vec4(col, alpha);
       }
     `,
     transparent: true,
     depthWrite: false
   });
 
+  // Clean dark volcanic studio void backdrop (zero muddy double-exposed rain layer behind the crisp Katakana!)
   const rainFarMat = new THREE.ShaderMaterial({
     uniforms: {
-      uRainTex: { value: rainTex },
       uBreach: { value: 0.0 }
     },
     vertexShader: `
@@ -470,16 +468,12 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
       }
     `,
     fragmentShader: `
-      uniform sampler2D uRainTex;
       uniform float uBreach;
       varying vec2 vUv;
       void main() {
-        vec2 u = vec2(fract(vUv.x * 1.55 + 0.37), vUv.y);
-        vec4 c = texture2D(uRainTex, u);
         vec3 voidCol = mix(vec3(0.002, 0.008, 0.004), vec3(0.014, 0.003, 0.004), uBreach);
         float rad = exp(-dot((vUv - vec2(0.5, 0.45)) * vec2(1.4, 1.8), (vUv - vec2(0.5, 0.45)) * vec2(1.4, 1.8)));
-        vec3 col = voidCol * (0.3 + 0.7 * rad) + c.rgb * c.a * 0.28 * smoothstep(0.0, 0.20, vUv.y);
-        gl_FragColor = vec4(col, 1.0);
+        gl_FragColor = vec4(voidCol * (0.28 + 0.72 * rad), 1.0);
       }
     `,
     transparent: false
@@ -919,7 +913,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     return out;
   }
 
-  // Razor-crisp 3D bent tubular cathode wires (0.0102 spine + 0.0185 tight Fresnel plasma sheath + 0.0066 unlit ghost stack)
+  // Razor-sharp solid 3D bent tubular light-tube cathodes (0.0124 cylindrical tube + 0.0066 unlit ghost stack)
   const glyphCoreGeos = [];
   const glyphSheathGeos = [];
   const glyphGhostGeos = [];
@@ -927,13 +921,13 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     const curves = buildGlyphPaths(g);
     const cores = [], sheaths = [], ghosts = [];
     for (const crv of curves) {
-      const segs = crv instanceof THREE.LineCurve3 ? 4 : 20;
-      cores.push(new THREE.TubeGeometry(crv, segs, 0.0102, 10, false));
-      sheaths.push(new THREE.TubeGeometry(crv, segs, 0.0185, 10, false));
+      const segs = crv instanceof THREE.LineCurve3 ? 4 : 22;
+      cores.push(new THREE.TubeGeometry(crv, segs, 0.0124, 12, false));
+      sheaths.push(new THREE.TubeGeometry(crv, segs, 0.0145, 8, false));
       ghosts.push(new THREE.TubeGeometry(crv, Math.max(3, Math.floor(segs * 0.7)), 0.0066, 6, false));
-      const s0 = new THREE.SphereGeometry(0.0102, 8, 8);
+      const s0 = new THREE.SphereGeometry(0.0124, 10, 10);
       const p0 = crv.getPoint(0); s0.translate(p0.x, p0.y, p0.z); cores.push(s0);
-      const s1 = new THREE.SphereGeometry(0.0102, 8, 8);
+      const s1 = new THREE.SphereGeometry(0.0124, 10, 10);
       const p1 = crv.getPoint(1); s1.translate(p1.x, p1.y, p1.z); cores.push(s1);
     }
     glyphCoreGeos.push(mergeBufferGeometriesSimple(cores));
@@ -1062,11 +1056,44 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     side: THREE.FrontSide
   });
 
+  function makeCathodeCoreMaterial() {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uCoreColor: { value: new THREE.Color(0.92, 1.88, 1.04) },
+        uEdgeColor: { value: new THREE.Color(0.02, 1.18, 0.22) },
+        uEff: { value: 1.0 }
+      },
+      vertexShader: `
+        varying vec3 vN, vV;
+        void main() {
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vN = normalize(normalMatrix * normal);
+          vV = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uCoreColor, uEdgeColor;
+        uniform float uEff;
+        varying vec3 vN, vV;
+        void main() {
+          // Physical cylindrical neon/Nixie light-tube shading directly on the 3D bent tube:
+          // white-hot incandescent centerline (ndv -> 1) transitioning cleanly to pure vivid neon rim (ndv -> 0), ZERO fuzzy blur!
+          float ndv = max(0.0, dot(normalize(vN), normalize(vV)));
+          float hotCore = pow(ndv, 1.65);
+          vec3 col = mix(uEdgeColor, uCoreColor, hotCore) * uEff;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+      toneMapped: false
+    });
+  }
+
   function makePlasmaSheathMaterial() {
     return new THREE.ShaderMaterial({
       uniforms: {
-        uColor: { value: new THREE.Color(0.02, 2.1, 0.36) },
-        uOpacity: { value: 0.42 }
+        uColor: { value: new THREE.Color(0.02, 1.1, 0.22) },
+        uOpacity: { value: 0.0 }
       },
       vertexShader: `
         varying vec3 vN, vV;
@@ -1082,9 +1109,8 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
         uniform float uOpacity;
         varying vec3 vN, vV;
         void main() {
-          // Razor-tight cylindrical radial plasma falloff hugging the metal cathode spine cleanly
           float ndv = max(0.0, dot(normalize(vN), normalize(vV)));
-          float soft = pow(ndv, 2.8);
+          float soft = pow(ndv, 3.0);
           gl_FragColor = vec4(uColor * soft * uOpacity, soft * uOpacity);
         }
       `,
@@ -1175,11 +1201,11 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     cage.renderOrder = 1;
     g.add(cage);
 
-    // Saturated razor-sharp HDR Matrix emerald glowing 3D cathode wire (solid tubular core + smooth Fresnel gas sheath)
-    const coreMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.82, 3.90, 1.08), toneMapped: false });
+    // Razor-sharp cylindrical 3D glowing neon light-tube cathode shader (zero fuzzy halo!)
+    const coreMat = makeCathodeCoreMaterial();
     const sheathMat = makePlasmaSheathMaterial();
     const prevMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(0.02, 1.35, 0.30),
+      color: new THREE.Color(0.02, 1.0, 0.24),
       transparent: true,
       opacity: 0.0,
       blending: THREE.AdditiveBlending,
@@ -1194,6 +1220,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
     const activeSheath = new THREE.Mesh(glyphSheathGeos[0], sheathMat);
     activeSheath.position.y = 0.645;
+    activeSheath.visible = false;
     activeSheath.renderOrder = 2;
     g.add(activeSheath);
 
@@ -1282,7 +1309,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   const renderPass = new RenderPass(scene, camera);
   composer.addPass(renderPass);
 
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(800, 400), 0.24, 0.18, 1.24);
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(800, 400), 0.10, 0.08, 1.32);
   composer.addPass(bloomPass);
 
   const CinemaFinishShader = {
@@ -1312,7 +1339,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
         vec2 fc = vUv - 0.5;
         float r2 = dot(fc, fc);
 
-        // HDR-safe, halo-free perceptual optical sharpening (zero black ringing around bright glowing cathode filaments!)
+        // HDR-safe, halo-free perceptual optical sharpening (zero chromatic aberration blur, zero black ringing!)
         vec3 cM = texture2D(tDiffuse, vUv).rgb;
         vec3 cL = texture2D(tDiffuse, vUv - vec2(uTexel.x, 0.0)).rgb;
         vec3 cR = texture2D(tDiffuse, vUv + vec2(uTexel.x, 0.0)).rgb;
@@ -1321,19 +1348,12 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
         vec3 avg = (cL + cR + cD + cU) * 0.25;
         vec3 mn = min(cM, min(min(cL, cR), min(cD, cU)));
         vec3 mx = max(cM, max(max(cL, cR), max(cD, cU)));
-        // Only apply subtle positive crispness where contrast is moderate; never carve negative black halos next to HDR filaments!
-        vec3 sharpDelta = clamp((cM - avg) * 0.16, -cM * 0.12, cM * 0.22);
+        vec3 sharpDelta = clamp((cM - avg) * 0.24, -cM * 0.14, cM * 0.28);
         vec3 col = clamp(cM + sharpDelta, mn, mx);
 
-        // Subtle corner optical chromatic aberration only near outer lens periphery
-        vec2 ca = fc * r2 * 0.0028;
-        float caMask = smoothstep(0.14, 0.50, r2);
-        col.r = mix(col.r, texture2D(tDiffuse, clamp(vUv + ca, 0.001, 0.999)).r, caMask);
-        col.b = mix(col.b, texture2D(tDiffuse, clamp(vUv - ca, 0.001, 0.999)).b, caMask);
-
-        // Soft cinema anamorphic lens vignette + ultra-fine 35mm film grain
-        col *= mix(0.78, 1.0, smoothstep(1.08, 0.26, r2));
-        float grain = (filmNoise(gl_FragCoord.xy + fract(uTime * 23.7) * 512.0) - 0.5) * 0.008;
+        // Clean cinema vignette + barely perceptible fine sensor grain
+        col *= mix(0.80, 1.0, smoothstep(1.10, 0.28, r2));
+        float grain = (filmNoise(gl_FragCoord.xy + fract(uTime * 23.7) * 512.0) - 0.5) * 0.005;
         gl_FragColor = vec4(max(vec3(0.0), col + grain), 1.0);
       }
     `
@@ -1534,11 +1554,11 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     cinemaPass.uniforms.uTexel.value.set(1 / Math.max(1, cssW * dpr), 1 / Math.max(1, cssH * dpr));
   }
 
-  // Rec. 709 bloom-luma matched green & red cores (green luma ~1.53 vs red ~1.41) so green is just as razor-sharp as red!
-  const colCoreGreen = new THREE.Color(0.26, 2.02, 0.42);
-  const colCoreRed   = new THREE.Color(3.95, 0.72, 0.78);
-  const colPlasmaGreen = new THREE.Color(0.01, 0.80, 0.14);
-  const colPlasmaRed   = new THREE.Color(2.35, 0.08, 0.12);
+  // Cylindrical 3D light-tube core (vivid electric neon center) & rim (deep saturated neon edge) — razor-sharp in both green & red!
+  const colCoreGreen   = new THREE.Color(0.18, 1.68, 0.34);
+  const colCoreRed     = new THREE.Color(2.25, 0.24, 0.26);
+  const colPlasmaGreen = new THREE.Color(0.01, 0.92, 0.16);
+  const colPlasmaRed   = new THREE.Color(1.22, 0.02, 0.04);
   const colLightGreen  = new THREE.Color(0x16ff56);
   const colLightRed    = new THREE.Color(0xff2030);
   const colTmpA = new THREE.Color();
@@ -1602,12 +1622,10 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
         asm.curIdx = st.cur;
         if (st.cur < 12) {
           asm.activeCore.geometry = glyphCoreGeos[st.cur];
-          asm.activeSheath.geometry = glyphSheathGeos[st.cur];
           const zPlane = 0.016 + ((st.cur * 0.37) % 1) * 0.036;
           asm.activeCore.position.z = zPlane;
-          asm.activeSheath.position.z = zPlane;
           asm.activeCore.visible = true;
-          asm.activeSheath.visible = true;
+          asm.activeSheath.visible = false;
           for (let g = 0; g < asm.ghostMeshes.length; g++) {
             const gi = (st.cur + 2 + g * 2) % 10;
             asm.ghostMeshes[g].geometry = glyphGhostGeos[gi];
@@ -1623,17 +1641,16 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
         if (st.prev < 12) asm.prevMesh.geometry = glyphCoreGeos[st.prev];
       }
 
-      colTmpA.copy(colCoreGreen).lerp(colCoreRed, breachMix).multiplyScalar(eff);
-      asm.coreMat.color.copy(colTmpA);
-
+      colTmpA.copy(colCoreGreen).lerp(colCoreRed, breachMix);
       colTmpB.copy(colPlasmaGreen).lerp(colPlasmaRed, breachMix);
-      asm.sheathMat.uniforms.uColor.value.copy(colTmpB);
-      asm.sheathMat.uniforms.uOpacity.value = Math.min(0.42, eff * 0.36);
+      asm.coreMat.uniforms.uCoreColor.value.copy(colTmpA);
+      asm.coreMat.uniforms.uEdgeColor.value.copy(colTmpB);
+      asm.coreMat.uniforms.uEff.value = eff;
 
       asm.prevMesh.visible = st.prev < 12 && st.prevA > 0.03 && st.prev !== st.cur;
       if (asm.prevMesh.visible) {
         asm.prevMat.color.copy(colTmpB);
-        asm.prevMat.opacity = st.prevA * glowIntensity * 0.6;
+        asm.prevMat.opacity = st.prevA * glowIntensity * 0.55;
       }
     }
 
