@@ -1,5 +1,7 @@
 # Obsidian Matrix Bitcoin BLOCKCLOCK
 
+**Live Demo:** [https://tnbassfishin.github.io/obsidian-matrix-blockclock/](https://tnbassfishin.github.io/obsidian-matrix-blockclock/)
+
 A zero-dependency, single-file **Bitcoin BLOCKCLOCK** crafted in chiseled volcanic obsidian with hand-bent **Matrix P31 phosphor-green glass light-tube numerals**, subtle digital rain inside each recessed glass chamber, live Mempool data sync, and real-time console reflections.
 
 ## Features
