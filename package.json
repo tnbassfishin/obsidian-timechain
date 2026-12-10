@@ -8,14 +8,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tnbassfishin/obsidian-matrix-blockclock.git"
+    "url": "git+https://github.com/tnbassfishin/obsidian-timechain.git"
   },
   "keywords": [],
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/tnbassfishin/obsidian-matrix-blockclock/issues"
+    "url": "https://github.com/tnbassfishin/obsidian-timechain/issues"
   },
-  "homepage": "https://github.com/tnbassfishin/obsidian-matrix-blockclock#readme",
+  "homepage": "https://github.com/tnbassfishin/obsidian-timechain#readme",
   "dependencies": {
     "three": "0.187.0"
   },

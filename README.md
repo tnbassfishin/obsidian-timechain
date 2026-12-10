@@ -5,7 +5,7 @@
 <h1 align="center">Obsidian Timechain</h1>
 
 <p align="center">
-  <strong>Live Demo:</strong> <a href="https://tnbassfishin.github.io/obsidian-matrix-blockclock/">https://tnbassfishin.github.io/obsidian-matrix-blockclock/</a>
+  <strong>Live Demo:</strong> <a href="https://tnbassfishin.github.io/obsidian-timechain/">https://tnbassfishin.github.io/obsidian-timechain/</a>
 </p>
 
 **Obsidian Timechain** is a movie-grade **Three.js WebGL2 PBR 3D Bitcoin Blockclock** sculpted in architectural beveled **volcanic obsidian** with seven crystal-clear blown-glass vacuum tubes housing **real 3D bent tubular metal cathode numerals (`TubeGeometry`)**, physical machined hardware controls, planar wet volcanic basalt reflections, laser-sharp 1999 Matrix Katakana rain, AgX cinema HDR post-processing, procedural Web Audio synthesis, and live Bitcoin Mainnet sync.
