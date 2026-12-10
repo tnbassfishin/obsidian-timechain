@@ -83,16 +83,19 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   function buildStudioEnvironment() {
     const envScene = new THREE.Scene();
     envScene.background = new THREE.Color(0x020403);
+    const disposables = [];
 
     const addPanel = (w, h, colorHex, intensity, pos, lookAt) => {
       const mat = new THREE.MeshBasicMaterial({
         color: new THREE.Color(colorHex).multiplyScalar(intensity),
         side: THREE.DoubleSide
       });
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+      const geo = new THREE.PlaneGeometry(w, h);
+      const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(pos[0], pos[1], pos[2]);
       mesh.lookAt(lookAt[0], lookAt[1], lookAt[2]);
       envScene.add(mesh);
+      disposables.push(geo, mat);
       return mesh;
     };
 
@@ -115,6 +118,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     pmrem.compileEquirectangularShader();
     const envRT = pmrem.fromScene(envScene, 0.025);
     pmrem.dispose();
+    for (const d of disposables) d.dispose();
     return envRT.texture;
   }
 
@@ -1368,7 +1372,18 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   // ============================================================
   // 10. AUDIBLE SPEAKER-TUNED WEB AUDIO SYNTH
   // ============================================================
-  const audioEngine = { ctx: null, master: null, noiseBuf: null, enabled: false, pulseTimer: 0 };
+  const MAX_AUDIO_VOICES = 8;
+  const BLOCK_AUDIO_COOLDOWN_MS = 1200;
+  const audioEngine = {
+    ctx: null, master: null, noiseBuf: null, enabled: false, pulseTimer: 0,
+    activeVoices: 0, lastBlockThumpAt: 0
+  };
+  function claimAudioVoice(node) {
+    if (audioEngine.activeVoices >= MAX_AUDIO_VOICES) return false;
+    audioEngine.activeVoices += 1;
+    node.onended = () => { audioEngine.activeVoices = Math.max(0, audioEngine.activeVoices - 1); };
+    return true;
+  }
   function ensureAudioContext() {
     if (audioEngine.ctx) return true;
     try {
@@ -1390,14 +1405,16 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     } catch (_) { return false; }
   }
   function playPowerOnChime() {
-    if (!audioEngine.ctx) return;
+    if (!audioEngine.ctx || audioEngine.activeVoices >= MAX_AUDIO_VOICES) return;
     try {
       const ac = audioEngine.ctx, now = ac.currentTime;
       const clunk = ac.createBufferSource(); clunk.buffer = audioEngine.noiseBuf;
+      if (!claimAudioVoice(clunk)) return;
       const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(950, now); bp.Q.value = 2.5;
       const cg = ac.createGain(); cg.gain.setValueAtTime(0.45, now); cg.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
       clunk.connect(bp); bp.connect(cg); cg.connect(audioEngine.master); clunk.start(now); clunk.stop(now + 0.05);
       const osc = ac.createOscillator(), og = ac.createGain();
+      if (!claimAudioVoice(osc)) return;
       osc.type = 'triangle'; osc.frequency.setValueAtTime(160, now + 0.02); osc.frequency.exponentialRampToValueAtTime(330, now + 0.24);
       og.gain.setValueAtTime(0.001, now + 0.02); og.gain.linearRampToValueAtTime(0.28, now + 0.07); og.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
       osc.connect(og); og.connect(audioEngine.master); osc.start(now + 0.02); osc.stop(now + 0.36);
@@ -1419,15 +1436,17 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     audioBtn?.setAttribute('aria-pressed', String(audioEngine.enabled));
   }
   function playGeigerTick(intensity = 0.65, freq = 1850) {
-    if (!audioEngine.enabled || !audioEngine.ctx) return;
+    if (!audioEngine.enabled || !audioEngine.ctx || audioEngine.activeVoices >= MAX_AUDIO_VOICES) return;
     try {
       const ac = audioEngine.ctx; if (ac.state === 'suspended') ac.resume().catch(() => {});
       const now = ac.currentTime;
       const src = ac.createBufferSource(); src.buffer = audioEngine.noiseBuf;
+      if (!claimAudioVoice(src)) return;
       const hp = ac.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = freq; hp.Q.value = 3.0;
       const ng = ac.createGain(); ng.gain.setValueAtTime(0.38 * intensity, now); ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
       src.connect(hp); hp.connect(ng); ng.connect(audioEngine.master); src.start(now); src.stop(now + 0.032);
       const osc = ac.createOscillator(), og = ac.createGain();
+      if (!claimAudioVoice(osc)) return;
       osc.type = 'square'; osc.frequency.setValueAtTime(freq * 0.65 + Math.random() * 280, now); osc.frequency.exponentialRampToValueAtTime(240, now + 0.032);
       og.gain.setValueAtTime(0.18 * intensity, now); og.gain.exponentialRampToValueAtTime(0.0001, now + 0.036);
       osc.connect(og); og.connect(audioEngine.master); osc.start(now); osc.stop(now + 0.04);
@@ -1435,24 +1454,31 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   }
   function playBlockLockThump() {
     if (!audioEngine.enabled || !audioEngine.ctx) return;
+    const nowMs = Date.now();
+    if (nowMs - audioEngine.lastBlockThumpAt < BLOCK_AUDIO_COOLDOWN_MS) return;
+    if (audioEngine.activeVoices >= MAX_AUDIO_VOICES) return;
+    audioEngine.lastBlockThumpAt = nowMs;
     try {
       const ac = audioEngine.ctx, now = ac.currentTime;
       const sub = ac.createOscillator(), sg = ac.createGain();
+      if (!claimAudioVoice(sub)) return;
       sub.type = 'triangle'; sub.frequency.setValueAtTime(175, now); sub.frequency.exponentialRampToValueAtTime(62, now + 0.28);
       sg.gain.setValueAtTime(0.48, now); sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
       sub.connect(sg); sg.connect(audioEngine.master); sub.start(now); sub.stop(now + 0.36);
       const ping = ac.createOscillator(), pg = ac.createGain();
+      if (!claimAudioVoice(ping)) return;
       ping.type = 'sine'; ping.frequency.setValueAtTime(880, now); ping.frequency.exponentialRampToValueAtTime(660, now + 0.22);
       pg.gain.setValueAtTime(0.18, now); pg.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
       ping.connect(pg); pg.connect(audioEngine.master); ping.start(now); ping.stop(now + 0.28);
     } catch (_) {}
   }
   function playBreachPulse() {
-    if (!audioEngine.enabled || !audioEngine.ctx) return;
+    if (!audioEngine.enabled || !audioEngine.ctx || audioEngine.activeVoices >= MAX_AUDIO_VOICES) return;
     try {
       const ac = audioEngine.ctx, now = ac.currentTime;
       for (const offset of [0, 0.22]) {
         const osc = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain();
+        if (!claimAudioVoice(osc)) break;
         osc.type = 'sawtooth'; osc.frequency.setValueAtTime(240, now + offset); osc.frequency.exponentialRampToValueAtTime(148, now + offset + 0.18);
         lp.type = 'lowpass'; lp.frequency.setValueAtTime(920, now + offset); lp.frequency.exponentialRampToValueAtTime(260, now + offset + 0.18); lp.Q.value = 3.2;
         g.gain.setValueAtTime(0.0001, now + offset); g.gain.linearRampToValueAtTime(0.26, now + offset + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.20);
@@ -1464,21 +1490,105 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   // ============================================================
   // 11. LIVE BITCOIN MEMPOOL SYNC + STATE + RENDER LOOP
   // ============================================================
+  const MAX_HTTP_BYTES = 262144;
+  const MAX_WS_CHARS = 262144;
+  const MIN_VALID_HEIGHT = 800000;
+  const MAX_VALID_HEIGHT = 10000000;
+  const MIN_VALID_FEE = 1;
+  const MAX_VALID_FEE = 100000;
+  const BTC_GENESIS_TS = 1231006505;
+  const BLOCK_HASH_RE = /^[0-9a-f]{64}$/i;
+  const VALID_MODES = new Set(['block', 'price', 'sats', 'clock']);
+
   const btcState = {
-    live: false, priceLive: false, priceStream: false, height: 932418, priceUsd: 96840, feeFast: 14,
-    lastBlockTime: Date.now() - 134000, lastPriceTick: 0, hashHex: '00000000000000000002a7f9c4e18b3d'
+    live: false, simulated: false, priceLive: false, priceStream: false, priceQuote: 'USD',
+    height: 932418, liveHeight: 0, priceUsd: 96840, feeFast: 14,
+    lastBlockTime: Date.now() - 134000, lastBlockMsgAt: 0, lastWsBlockAt: 0, lastPriceTick: 0,
+    pendingReorgHeight: null,
+    hashHex: '00000000000000000002a7f9c4e18b3d00000000000000000000000000000000'
   };
   function randomBlockHash() {
     const hex = '0123456789abcdef'; let out = '0000000000000000000';
-    for (let i = 0; i < 13; i++) out += hex[Math.floor(Math.random() * 16)];
+    for (let i = 0; i < 45; i++) out += hex[Math.floor(Math.random() * 16)];
     return out;
   }
   async function timeoutFetch(url, ms = 4500) {
     const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
-    try { const res = await fetch(url, { signal: ac.signal, cache: 'no-store' }); if (!res.ok) throw new Error('HTTP ' + res.status); return await res.text(); }
-    finally { clearTimeout(t); }
+    try {
+      const res = await fetch(url, {
+        signal: ac.signal,
+        cache: 'no-store',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer'
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const clHeader = res.headers.get('content-length');
+      if (clHeader !== null && Number(clHeader) > MAX_HTTP_BYTES) {
+        throw new Error('Payload too large');
+      }
+      if (res.body && typeof res.body.getReader === 'function') {
+        const reader = res.body.getReader();
+        const chunks = [];
+        let total = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          total += value.byteLength;
+          if (total > MAX_HTTP_BYTES) {
+            reader.cancel().catch(() => {});
+            throw new Error('Payload too large');
+          }
+          chunks.push(value);
+        }
+        const merged = new Uint8Array(total);
+        let off = 0;
+        for (const c of chunks) { merged.set(c, off); off += c.byteLength; }
+        return new TextDecoder().decode(merged);
+      }
+      const txt = await res.text();
+      if (txt.length > MAX_HTTP_BYTES) throw new Error('Payload too large');
+      return txt;
+    } finally { clearTimeout(t); }
   }
-  function applyLivePrice(rawPrice, fromStream = false) {
+  function applyFeeRate(rawFee) {
+    const f = Number(rawFee);
+    if (!Number.isFinite(f) || f < MIN_VALID_FEE || f > MAX_VALID_FEE) return;
+    btcState.feeFast = Math.round(f);
+  }
+  function applyBlockTip(tip, source) {
+    if (!tip || typeof tip !== 'object') return;
+    const h = tip.height;
+    if (!Number.isSafeInteger(h) || h < MIN_VALID_HEIGHT || h > MAX_VALID_HEIGHT) return;
+    const nowMs = Date.now();
+    btcState.lastBlockMsgAt = nowMs;
+    if (source === 'ws') btcState.lastWsBlockAt = nowMs;
+
+    // Prevent stale REST responses or single anomalous messages from rolling back tip height
+    if (btcState.live && h < btcState.liveHeight) {
+      const drop = btcState.liveHeight - h;
+      if (drop > 6) return;
+      if (source === 'rest' && nowMs - btcState.lastWsBlockAt < 120000) return;
+      if (btcState.pendingReorgHeight !== h) {
+        btcState.pendingReorgHeight = h;
+        return;
+      }
+    }
+    btcState.pendingReorgHeight = null;
+
+    const changed = btcState.live && h > btcState.liveHeight;
+    btcState.liveHeight = h;
+    btcState.height = h;
+    btcState.live = true;
+    btcState.simulated = false;
+    if (typeof tip.id === 'string' && BLOCK_HASH_RE.test(tip.id)) {
+      btcState.hashHex = tip.id.toLowerCase();
+    }
+    if (Number.isFinite(tip.timestamp) && tip.timestamp >= BTC_GENESIS_TS && tip.timestamp <= nowMs / 1000 + 7200) {
+      btcState.lastBlockTime = tip.timestamp * 1000;
+    }
+    if (changed) triggerBlockCascade(true);
+  }
+  function applyLivePrice(rawPrice, fromStream = false, quote = 'USD') {
     const p = Number(rawPrice);
     if (!Number.isFinite(p) || p < 1000 || p > 10000000) return;
     const now = Date.now();
@@ -1486,116 +1596,172 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     if (fromStream && now - btcState.lastPriceTick < 350) return;
     btcState.priceUsd = Math.round(p);
     btcState.priceLive = true;
+    btcState.priceQuote = quote === 'USDT' ? 'USDT' : 'USD';
     btcState.lastPriceTick = now;
     if (fromStream) btcState.priceStream = true;
   }
+  let priceFetchInFlight = false;
   async function fetchLivePriceRest() {
+    if (priceFetchInFlight || document.hidden || navigator.onLine === false) return;
+    priceFetchInFlight = true;
     try {
-      const txt = await timeoutFetch('https://api.coinbase.com/v2/prices/BTC-USD/spot', 3500);
-      const data = JSON.parse(txt);
-      if (data?.data?.amount) { applyLivePrice(data.data.amount, false); return; }
-    } catch (_) {}
-    try {
-      const txt = await timeoutFetch('https://mempool.space/api/v1/prices', 3500);
-      const prices = JSON.parse(txt);
-      if (prices && Number.isFinite(prices.USD)) applyLivePrice(prices.USD, false);
-    } catch (_) {}
+      try {
+        const txt = await timeoutFetch('https://api.coinbase.com/v2/prices/BTC-USD/spot', 3500);
+        const data = JSON.parse(txt);
+        if (data?.data?.amount) { applyLivePrice(data.data.amount, false, 'USD'); return; }
+      } catch (_) {}
+      try {
+        const txt = await timeoutFetch('https://mempool.space/api/v1/prices', 3500);
+        const prices = JSON.parse(txt);
+        if (prices && Number.isFinite(prices.USD)) applyLivePrice(prices.USD, false, 'USD');
+      } catch (_) {}
+    } finally {
+      priceFetchInFlight = false;
+    }
   }
+  let blocksFetchInFlight = false;
   async function fetchLiveBlocks() {
+    if (blocksFetchInFlight || document.hidden || navigator.onLine === false) return;
+    blocksFetchInFlight = true;
     try {
       const [blocksText, feesText] = await Promise.all([
         timeoutFetch('https://mempool.space/api/v1/blocks'),
         timeoutFetch('https://mempool.space/api/v1/fees/recommended')
       ]);
       const blocks = JSON.parse(blocksText), fees = JSON.parse(feesText);
-      if (Array.isArray(blocks) && blocks.length > 0 && Number.isFinite(blocks[0].height)) {
-        const tip = blocks[0], changed = btcState.live && tip.height > btcState.height;
-        btcState.height = tip.height; btcState.live = true;
-        if (typeof tip.id === 'string' && tip.id.length >= 16) btcState.hashHex = tip.id;
-        if (Number.isFinite(tip.timestamp)) btcState.lastBlockTime = tip.timestamp * 1000;
-        if (fees && Number.isFinite(fees.fastestFee)) btcState.feeFast = Math.round(fees.fastestFee);
-        if (changed) triggerBlockCascade(true);
+      if (Array.isArray(blocks) && blocks.length > 0) {
+        applyBlockTip(blocks[0], 'rest');
       }
-    } catch (_) {}
+      if (fees && typeof fees === 'object') {
+        applyFeeRate(fees.fastestFee);
+      }
+    } catch (_) {
+    } finally {
+      blocksFetchInFlight = false;
+    }
+  }
+  function nextBackoffDelay(curMs) {
+    const jitter = 0.8 + Math.random() * 0.4;
+    return Math.round(curMs * jitter);
   }
   // Real-time live exchange WebSocket ticker (Coinbase primary, Binance automatic fallback)
-  let priceWs = null, wsProviderIdx = 0;
+  let priceWs = null, wsProviderIdx = 0, priceReconnectTimer = null, priceBackoffMs = 2000;
+  function schedulePriceReconnect() {
+    if (priceReconnectTimer) { clearTimeout(priceReconnectTimer); priceReconnectTimer = null; }
+    if (navigator.onLine === false) return;
+    const delay = nextBackoffDelay(priceBackoffMs);
+    priceBackoffMs = Math.min(60000, priceBackoffMs * 2);
+    priceReconnectTimer = setTimeout(() => { priceReconnectTimer = null; connectPriceStream(); }, delay);
+  }
   function connectPriceStream() {
-    if (typeof WebSocket === 'undefined') return;
-    try { if (priceWs) { priceWs.onclose = null; priceWs.close(); } } catch (_) {}
+    if (typeof WebSocket === 'undefined' || navigator.onLine === false) return;
+    if (priceReconnectTimer) { clearTimeout(priceReconnectTimer); priceReconnectTimer = null; }
+    try { if (priceWs) { priceWs.onclose = null; priceWs.onerror = null; priceWs.close(); } } catch (_) {}
     const useCoinbase = (wsProviderIdx % 2) === 0;
     try {
       const ws = new WebSocket(useCoinbase ? 'wss://ws-feed.exchange.coinbase.com' : 'wss://stream.binance.com:9443/ws/btcusdt@trade');
       priceWs = ws;
       ws.onopen = () => {
+        priceBackoffMs = 2000;
         if (useCoinbase) {
           ws.send(JSON.stringify({ type: 'subscribe', product_ids: ['BTC-USD'], channels: ['ticker'] }));
         }
       };
       ws.onmessage = (ev) => {
+        if (typeof ev.data !== 'string' || ev.data.length > MAX_WS_CHARS) return;
         try {
           const msg = JSON.parse(ev.data);
-          if (useCoinbase && msg.type === 'ticker' && msg.price) applyLivePrice(msg.price, true);
-          else if (!useCoinbase && msg.p) applyLivePrice(msg.p, true);
+          if (!msg || typeof msg !== 'object') return;
+          if (useCoinbase && msg.type === 'ticker' && msg.price) applyLivePrice(msg.price, true, 'USD');
+          else if (!useCoinbase && msg.p) applyLivePrice(msg.p, true, 'USDT');
         } catch (_) {}
       };
       ws.onerror = () => { try { ws.close(); } catch (_) {} };
       ws.onclose = () => {
+        if (priceWs !== ws) return;
         btcState.priceStream = false;
         wsProviderIdx += 1;
-        setTimeout(connectPriceStream, 5000);
+        schedulePriceReconnect();
       };
     } catch (_) {
       wsProviderIdx += 1;
-      setTimeout(connectPriceStream, 8000);
+      schedulePriceReconnect();
     }
   }
   // Real-time Mempool.space WebSocket for instant live Bitcoin blocks & fee rate updates
-  let mempoolWs = null;
+  let mempoolWs = null, mempoolReconnectTimer = null, mempoolBackoffMs = 2000;
+  function scheduleMempoolReconnect() {
+    if (mempoolReconnectTimer) { clearTimeout(mempoolReconnectTimer); mempoolReconnectTimer = null; }
+    if (navigator.onLine === false) return;
+    const delay = nextBackoffDelay(mempoolBackoffMs);
+    mempoolBackoffMs = Math.min(60000, mempoolBackoffMs * 2);
+    mempoolReconnectTimer = setTimeout(() => { mempoolReconnectTimer = null; connectMempoolStream(); }, delay);
+  }
   function connectMempoolStream() {
-    if (typeof WebSocket === 'undefined') return;
-    try { if (mempoolWs) { mempoolWs.onclose = null; mempoolWs.close(); } } catch (_) {}
+    if (typeof WebSocket === 'undefined' || navigator.onLine === false) return;
+    if (mempoolReconnectTimer) { clearTimeout(mempoolReconnectTimer); mempoolReconnectTimer = null; }
+    try { if (mempoolWs) { mempoolWs.onclose = null; mempoolWs.onerror = null; mempoolWs.close(); } } catch (_) {}
     try {
       const ws = new WebSocket('wss://mempool.space/api/v1/ws');
       mempoolWs = ws;
       ws.onopen = () => {
+        mempoolBackoffMs = 2000;
         ws.send(JSON.stringify({ action: 'want', data: ['blocks', 'stats'] }));
       };
       ws.onmessage = (ev) => {
+        if (typeof ev.data !== 'string' || ev.data.length > MAX_WS_CHARS) return;
         try {
           const msg = JSON.parse(ev.data);
+          if (!msg || typeof msg !== 'object') return;
           const tip = msg.block || (Array.isArray(msg.blocks) && msg.blocks.length > 0 ? msg.blocks[0] : null);
-          if (tip && Number.isFinite(tip.height)) {
-            const changed = btcState.live && tip.height > btcState.height;
-            btcState.height = tip.height;
-            btcState.live = true;
-            if (typeof tip.id === 'string' && tip.id.length >= 16) btcState.hashHex = tip.id;
-            if (Number.isFinite(tip.timestamp)) btcState.lastBlockTime = tip.timestamp * 1000;
-            if (changed) triggerBlockCascade(true);
-          }
-          if (msg.fees && Number.isFinite(msg.fees.fastestFee)) {
-            btcState.feeFast = Math.round(msg.fees.fastestFee);
+          if (tip) applyBlockTip(tip, 'ws');
+          if (msg.fees && typeof msg.fees === 'object') {
+            applyFeeRate(msg.fees.fastestFee);
           }
           if (msg.conversions && Number.isFinite(msg.conversions.USD) && !btcState.priceStream) {
-            applyLivePrice(msg.conversions.USD, false);
+            applyLivePrice(msg.conversions.USD, false, 'USD');
           }
         } catch (_) {}
       };
       ws.onerror = () => { try { ws.close(); } catch (_) {} };
-      ws.onclose = () => { setTimeout(connectMempoolStream, 6000); };
+      ws.onclose = () => {
+        if (mempoolWs !== ws) return;
+        scheduleMempoolReconnect();
+      };
     } catch (_) {
-      setTimeout(connectMempoolStream, 8000);
+      scheduleMempoolReconnect();
     }
   }
+  window.addEventListener('online', () => {
+    priceBackoffMs = 2000;
+    mempoolBackoffMs = 2000;
+    fetchLiveBlocks();
+    fetchLivePriceRest();
+    if (!priceWs || priceWs.readyState >= WebSocket.CLOSING) connectPriceStream();
+    if (!mempoolWs || mempoolWs.readyState >= WebSocket.CLOSING) connectMempoolStream();
+  });
   fetchLiveBlocks();
   fetchLivePriceRest();
   connectPriceStream();
   connectMempoolStream();
-  setInterval(fetchLiveBlocks, 12000);
+  setInterval(() => {
+    const wsHealthy = mempoolWs && mempoolWs.readyState === WebSocket.OPEN && (Date.now() - btcState.lastBlockMsgAt < 90000);
+    if (!wsHealthy) fetchLiveBlocks();
+  }, 15000);
   setInterval(() => { if (!btcState.priceStream || Date.now() - btcState.lastPriceTick > 5000) fetchLivePriceRest(); }, 4000);
   setInterval(() => { if (!btcState.priceLive) btcState.priceUsd = Math.max(40000, btcState.priceUsd + Math.round((Math.random() - 0.49) * 18)); }, 2200);
 
   function charToIndex(ch) { return (ch >= '0' && ch <= '9') ? ch.charCodeAt(0) - 48 : (ch === '₿' ? 10 : (ch === '$' ? 11 : 12)); }
+  function formatTubeValue(prefix, rawVal) {
+    const n = Math.max(0, Math.round(Number.isFinite(rawVal) ? rawVal : 0));
+    const str = String(n);
+    if (str.length >= 7) {
+      const s = str.slice(-7);
+      return [s[0], s[1], s[2], s[3], s[4], s[5], s[6]];
+    }
+    const s = str.padStart(6, ' ');
+    return [prefix, s[0], s[1], s[2], s[3], s[4], s[5]];
+  }
 
   let mode = 'block', showRain = true, isBreach = false, breachMix = 0, glowIntensity = 0.92, rainSurge = 0;
   const bayStates = Array.from({ length: BAY_COUNT }, () => ({ cur: 12 }));
@@ -1607,15 +1773,23 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     }
   }
   function mineSimulatedBlock() {
-    btcState.height += 1; btcState.lastBlockTime = Date.now(); btcState.hashHex = randomBlockHash();
+    btcState.height += 1; btcState.simulated = true; btcState.lastBlockTime = Date.now(); btcState.hashHex = randomBlockHash();
     btcState.feeFast = Math.max(3, Math.min(64, btcState.feeFast + Math.round((Math.random() - 0.5) * 6)));
     if (mode !== 'block') { mode = 'block'; syncModeButtons(); }
     triggerBlockCascade(true);
   }
   function getTargetDisplay() {
-    if (mode === 'block') { const s = String(btcState.height).padStart(6, ' ').slice(-6); return { chars: ['₿', s[0], s[1], s[2], s[3], s[4], s[5]], colons: 0, subtitle: isBreach ? 'SENTINEL BREACH // TIMECHAIN LOCK' : 'BITCOIN BLOCK HEIGHT' }; }
-    if (mode === 'price') { const s = String(Math.round(btcState.priceUsd)).padStart(6, ' ').slice(-6); return { chars: ['$', s[0], s[1], s[2], s[3], s[4], s[5]], colons: 0, subtitle: isBreach ? 'SENTINEL BREACH // FIAT INDEX' : 'BTC / USD SPOT' }; }
-    if (mode === 'sats') { const sats = Math.round(100000000 / Math.max(1, btcState.priceUsd)); const s = String(sats).padStart(6, ' ').slice(-6); return { chars: ['₿', s[0], s[1], s[2], s[3], s[4], s[5]], colons: 0, subtitle: 'MOSCOW TIME · SATS PER $1' }; }
+    if (mode === 'block') {
+      return { chars: formatTubeValue('₿', btcState.height), colons: 0, subtitle: isBreach ? 'SENTINEL BREACH // TIMECHAIN LOCK' : 'BITCOIN BLOCK HEIGHT' };
+    }
+    if (mode === 'price') {
+      const pairLabel = btcState.priceQuote === 'USDT' ? 'BTC / USDT SPOT' : 'BTC / USD SPOT';
+      return { chars: formatTubeValue('$', btcState.priceUsd), colons: 0, subtitle: isBreach ? 'SENTINEL BREACH // FIAT INDEX' : pairLabel };
+    }
+    if (mode === 'sats') {
+      const sats = Math.round(100000000 / Math.max(1, btcState.priceUsd));
+      return { chars: formatTubeValue('₿', sats), colons: 0, subtitle: btcState.priceQuote === 'USDT' ? 'MOSCOW TIME · SATS PER 1 USDT' : 'MOSCOW TIME · SATS PER $1' };
+    }
     const now = new Date();
     return { chars: ['₿', String(now.getHours()).padStart(2, '0')[0], String(now.getHours()).padStart(2, '0')[1], String(now.getMinutes()).padStart(2, '0')[0], String(now.getMinutes()).padStart(2, '0')[1], String(now.getSeconds()).padStart(2, '0')[0], String(now.getSeconds()).padStart(2, '0')[1]], colons: 1, subtitle: isBreach ? 'ALERT // EMP CHRONO' : 'LOCAL TIME · 24H' };
   }
@@ -1655,6 +1829,8 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   const colPlasmaRed   = new THREE.Color(1.22, 0.02, 0.04);
   const colLightGreen  = new THREE.Color(0x16ff56);
   const colLightRed    = new THREE.Color(0xff2030);
+  const colRakeRed     = new THREE.Color(0xff3848);
+  const colRimRed      = new THREE.Color(0xff2838);
   const colTmpA = new THREE.Color();
   const colTmpB = new THREE.Color();
 
@@ -1728,8 +1904,8 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     for (const cm of colonMeshes) cm.visible = disp.colons > 0;
 
     // Update rim lights & optical glass Fresnel rim tint on Sentinel Breach & HV slider
-    rakeRight.color.setHex(0x4ac878).lerp(new THREE.Color(0xff3848), breachMix);
-    glassRimMat.uniforms.uRimColor.value.setHex(0x20ff68).lerp(new THREE.Color(0xff2838), breachMix);
+    rakeRight.color.setHex(0x4ac878).lerp(colRakeRed, breachMix);
+    glassRimMat.uniforms.uRimColor.value.setHex(0x20ff68).lerp(colRimRed, breachMix);
     glassRimMat.uniforms.uIntensity.value = glowIntensity;
 
     // Update live 2048x1024 Matrix Katakana rain texture + shaders
@@ -1746,12 +1922,16 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
       if (hudLeft) hudLeft.textContent = disp.subtitle;
       const el = Math.max(0, Math.floor((Date.now() - btcState.lastBlockTime) / 1000));
       const age = `${Math.floor(el / 60)}m${String(el % 60).padStart(2, '0')}s`;
-      const isAnyLive = btcState.live || btcState.priceLive;
+      const isLiveBlock = btcState.live && !btcState.simulated;
+      const priceStatus = btcState.priceStream
+        ? (btcState.priceQuote === 'USDT' ? 'LIVE USDT STREAM' : 'LIVE STREAM')
+        : (btcState.priceLive ? 'LIVE SPOT' : 'SIM');
       if (hudRight) {
         if (mode === 'price' || mode === 'sats') {
-          hudRight.textContent = `₿${btcState.height.toLocaleString('en-US')} · ${btcState.feeFast} SAT/vB · ${btcState.priceStream ? 'LIVE STREAM' : (btcState.priceLive ? 'LIVE SPOT' : 'SIM')}`;
+          hudRight.textContent = `₿${btcState.height.toLocaleString('en-US')} · ${btcState.feeFast} SAT/vB · ${priceStatus}`;
         } else {
-          hudRight.textContent = `$${btcState.priceUsd.toLocaleString('en-US')} · ${btcState.feeFast} SAT/vB · ${age} · ${isAnyLive ? 'LIVE' : 'SIM'}`;
+          const status = btcState.simulated ? 'SIM' : (isLiveBlock || btcState.priceLive ? 'LIVE' : 'SIM');
+          hudRight.textContent = `$${btcState.priceUsd.toLocaleString('en-US')} · ${btcState.feeFast} SAT/vB · ${age} · ${status}`;
         }
       }
     }
@@ -1766,6 +1946,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   // ============================================================
   function syncModeButtons() { modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode))); }
   function switchMode(nextMode) {
+    if (!VALID_MODES.has(nextMode)) return;
     mode = nextMode; syncModeButtons(); playGeigerTick(0.6, 1950);
   }
   function toggleBreach() {

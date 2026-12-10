@@ -1,13 +1,14 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild-wasm';
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const entry = path.join(root, 'src', 'main.js');
 const bundlePath = path.join(root, 'app.bundle.js');
 
-const result = await esbuild.build({
+await esbuild.build({
   entryPoints: [entry],
   bundle: true,
   minify: true,
@@ -17,19 +18,22 @@ const result = await esbuild.build({
   logLevel: 'info'
 });
 
-const bundleCode = fs.readFileSync(bundlePath, 'utf8');
-const bundleHash = crypto.createHash('sha256').update(bundleCode).digest('hex').slice(0, 10);
+const bundleBuf = fs.readFileSync(bundlePath);
+const bundleHash = crypto.createHash('sha256').update(bundleBuf).digest('hex').slice(0, 10);
+const bundleSri = `sha384-${crypto.createHash('sha384').update(bundleBuf).digest('base64')}`;
 const icon64Path = path.join(root, 'assets', 'icon-64.png');
 const iconDataUri = fs.existsSync(icon64Path)
   ? `data:image/png;base64,${fs.readFileSync(icon64Path).toString('base64')}`
   : './assets/favicon.png';
-console.log(`Built app.bundle.js (${(bundleCode.length / 1024).toFixed(1)} KB, v=${bundleHash})`);
+console.log(`Built app.bundle.js (${(bundleBuf.length / 1024).toFixed(1)} KB, v=${bundleHash})`);
 
 const standaloneHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://mempool.space wss://mempool.space https://api.coinbase.com wss://ws-feed.exchange.coinbase.com wss://stream.binance.com:9443; base-uri 'none'; form-action 'none';" />
   <title>Obsidian Timechain</title>
   <link rel="icon" type="image/png" href="./assets/favicon.png" />
   <meta name="description" content="Obsidian Timechain — 3D Volcanic Obsidian Matrix Bitcoin Blockclock with real 3D bent tubular metal cathodes, blown-glass vacuum tubes, physical hardware controls, wet basalt reflections, and live Bitcoin Mainnet sync." />
@@ -188,120 +192,10 @@ const standaloneHtml = `<!DOCTYPE html>
     </div>
   </main>
 
-  <script src="./app.bundle.js?v=${bundleHash}"></script>
+  <script src="./app.bundle.js?v=${bundleHash}" integrity="${bundleSri}"></script>
 </body>
 </html>
 `;
 
 fs.writeFileSync(path.join(root, 'index.html'), standaloneHtml, 'utf8');
-console.log(`Updated index.html (v=${bundleHash})`);
-
-const inlineTarget = '/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/6a18cc7b-935a-40ba-9f25-c69cdde7adaf/obsidian_3d_blockclock.html';
-const inlineFreshTarget = '/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/6a18cc7b-935a-40ba-9f25-c69cdde7adaf/obsidian_timechain.html';
-const inlineHtml = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Obsidian Timechain</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
-  <style>
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: transparent; overflow-x: hidden; }
-    .stage-wrap {
-      position: relative; width: 100%; border-radius: 10px; overflow: hidden;
-      background: #010202; user-select: none; -webkit-user-select: none;
-      touch-action: none; cursor: grab;
-    }
-    .stage-wrap:active { cursor: grabbing; }
-    canvas#glCanvas { position: relative; display: block; width: 100%; }
-    .hud-overlay {
-      position: absolute; left: 0; right: 0; top: 0; z-index: 3;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 9px 14px 20px;
-      background: linear-gradient(to bottom, rgba(1, 3, 2, 0.88) 0%, rgba(1, 3, 2, 0.45) 55%, rgba(1, 3, 2, 0) 100%);
-      pointer-events: none; font-size: 10.5px; letter-spacing: 0.055em; text-transform: uppercase;
-      color: rgba(168, 246, 192, 0.78); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.98);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; gap: 8px; white-space: nowrap;
-    }
-    .hud-brand { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
-    .hud-logo {
-      width: 20px; height: 20px; border-radius: 4px; object-fit: cover;
-      border: 1px solid rgba(56, 224, 114, 0.36); box-shadow: 0 0 8px rgba(34, 234, 100, 0.25); flex-shrink: 0;
-    }
-    .hud-title { color: #d8ffe4; font-weight: 700; letter-spacing: 0.08em; }
-    .hud-sep { opacity: 0.45; }
-    .hud-overlay.breach {
-      background: linear-gradient(to bottom, rgba(8, 1, 2, 0.90) 0%, rgba(8, 1, 2, 0.48) 55%, rgba(8, 1, 2, 0) 100%);
-      color: rgba(255, 148, 158, 0.86);
-    }
-    .hud-overlay.breach .hud-title { color: #ffe4e8; }
-    .hud-overlay.breach .hud-logo { border-color: rgba(255, 68, 86, 0.48); box-shadow: 0 0 8px rgba(255, 42, 60, 0.32); }
-    .ctrl-btn {
-      font-size: 12px; line-height: 1; padding: 5px 8px; border-radius: 5px;
-      border: 1px solid var(--card-border); background: transparent; color: var(--muted-foreground);
-      cursor: pointer; transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
-      white-space: nowrap;
-    }
-    .ctrl-btn:hover { background: var(--card); color: var(--foreground); }
-    .ctrl-btn[aria-pressed="true"] { background: var(--card); color: var(--foreground); border-color: var(--foreground); }
-    .mine-btn { color: var(--foreground); }
-    .breach-btn[aria-pressed="true"] { border-color: #ff3a4c; color: #ff6b78; }
-    input[type="range"].dimmer-slider { width: 62px; height: 4px; cursor: pointer; accent-color: var(--primary); }
-    :fullscreen body, :-webkit-full-screen body { background: #010202 !important; overflow: hidden; }
-    :fullscreen .inline-shell, :-webkit-full-screen .inline-shell { padding: 0 !important; width: 100vw; height: 100vh; }
-    :fullscreen .stage-wrap, :-webkit-full-screen .stage-wrap { border-radius: 0; border: none !important; width: 100vw; height: 100vh; }
-    :fullscreen .inline-controls, :-webkit-full-screen .inline-controls {
-      position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 20;
-      width: min(94vw, 960px); padding: 8px 12px !important; border-radius: 8px;
-      background: rgba(3, 7, 5, 0.78); border: 1px solid rgba(46, 172, 92, 0.28);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    }
-  </style>
-</head>
-<body data-inline="true" class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
-  <div class="inline-shell w-full min-w-0 py-1 space-y-2">
-    <div id="stageWrap" class="stage-wrap border border-[var(--card-border)]">
-      <canvas id="glCanvas" aria-label="Obsidian Timechain — 3D Volcanic Obsidian Matrix Bitcoin Blockclock"></canvas>
-      <div id="hud" class="hud-overlay">
-        <span class="hud-brand">
-          <img class="hud-logo" src="${iconDataUri}" alt="Obsidian Timechain" />
-          <span class="hud-title">OBSIDIAN TIMECHAIN</span>
-          <span class="hud-sep hidden sm:inline">·</span>
-          <span id="hudLeft" class="hidden sm:inline">BITCOIN BLOCK HEIGHT</span>
-        </span>
-        <span class="hidden lg:inline">DRAG TO ORBIT 3D · SCROLL ZOOM · DOUBLE-CLICK RESET</span>
-        <span id="hudRight">14 SAT/vB · SIM</span>
-      </div>
-    </div>
-
-    <div class="inline-controls flex flex-wrap items-center justify-between gap-x-2 gap-y-2 px-1 text-xs">
-      <div class="flex items-center gap-1 overflow-x-auto" role="group" aria-label="Blockclock display mode">
-        <button class="ctrl-btn mode-btn" data-mode="block" aria-pressed="true">Block</button>
-        <button class="ctrl-btn mode-btn" data-mode="price" aria-pressed="false">BTC/USD</button>
-        <button class="ctrl-btn mode-btn" data-mode="sats" aria-pressed="false">Sats/$</button>
-        <button class="ctrl-btn mode-btn" data-mode="clock" aria-pressed="false">Clock</button>
-      </div>
-
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <button id="mineBtn" class="ctrl-btn mine-btn" title="Trigger a Matrix new-block hash surge (Space)">Mine</button>
-        <button id="breachBtn" class="ctrl-btn breach-btn" aria-pressed="false" title="Toggle Red-Alert Sentinel Breach mode (B)">Breach</button>
-        <button id="audioBtn" class="ctrl-btn" aria-pressed="false" title="Toggle analog ballast hum & Geiger audio (A)">Audio</button>
-        <button id="rainBtn" class="ctrl-btn" aria-pressed="true" title="Toggle Matrix Katakana rain (R)">Rain</button>
-        <button id="fsBtn" class="ctrl-btn" aria-pressed="false" title="Toggle fullscreen display (F)">Full</button>
-        <label class="flex items-center gap-1 text-[var(--muted-foreground)] select-none pl-0.5">
-          <span>HV</span>
-          <input id="glowSlider" class="dimmer-slider" type="range" min="45" max="100" value="92" aria-label="Cathode voltage" />
-        </label>
-      </div>
-    </div>
-  </div>
-
-  <script>${bundleCode.replace(/<\/script>/gi, '<\\/script>')}</script>
-</body>
-</html>
-`;
-
-fs.writeFileSync(inlineTarget, inlineHtml, 'utf8');
-fs.writeFileSync(inlineFreshTarget, inlineHtml, 'utf8');
-console.log(`Updated inline artifacts (${(inlineHtml.length / 1024).toFixed(1)} KB)`);
+console.log(`Updated index.html (v=${bundleHash}, sri=${bundleSri.slice(0, 18)}...)`);

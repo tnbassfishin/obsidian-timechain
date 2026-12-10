@@ -17,7 +17,9 @@
   },
   "homepage": "https://github.com/tnbassfishin/obsidian-matrix-blockclock#readme",
   "dependencies": {
-    "esbuild-wasm": "^0.28.2",
-    "three": "^0.187.0"
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild-wasm": "0.28.2"
   }
 }
