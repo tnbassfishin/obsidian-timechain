@@ -602,16 +602,15 @@
 
         // Physically authentic conchoidal volcanic obsidian fracture normal (sweeping curved chipped-glass ripples — ZERO painted polygon lines!)
         vec3 obsidianConchoidalNormal(vec3 p, vec3 N) {
-          float sideMask = smoothstep(0.55, 0.10, N.y) * smoothstep(0.025, 0.08, p.y);
+          float sideMask = smoothstep(0.55, 0.10, N.y) * smoothstep(0.025, 0.075, p.y);
           if (sideMask < 0.01) return N;
-          // Broad cleaved volcanic glass planes + sweeping curved conchoidal fracture arcs (like real flaked black obsidian!)
-          float w1 = sin(p.x * 1.65 + sin(p.y * 5.2 + p.z * 2.4) * 1.15);
-          float w2 = cos(p.x * 3.10 - p.y * 6.8 + w1 * 1.4);
-          // Sharp cleaved obsidian ridges (abs-folded wave gives crisp natural vitreous cleavage planes, never rounded blobs!)
-          float cleaveA = abs(fract(p.x * 0.58 + p.y * 0.85 + 0.12 * w1) - 0.5) * 2.0;
-          float cleaveB = abs(fract(p.x * 0.92 - p.y * 1.15 + 0.14 * w2) - 0.5) * 2.0;
-          float dX = (cleaveA - 0.5) * 0.34 + w2 * 0.06;
-          float dY = (cleaveB - 0.5) * 0.28 + w1 * 0.05;
+          // Bold cleaved volcanic glass planes + sweeping curved conchoidal shell arcs across the full slab width
+          float w1 = sin(p.x * 1.55 + sin(p.y * 5.6 + p.z * 2.2) * 1.25);
+          float w2 = cos(p.x * 2.85 - p.y * 6.4 + w1 * 1.35);
+          float cleaveA = abs(fract(p.x * 0.62 + p.y * 0.90 + 0.14 * w1) - 0.5) * 2.0;
+          float cleaveB = abs(fract(p.x * 0.96 - p.y * 1.18 + 0.15 * w2) - 0.5) * 2.0;
+          float dX = (cleaveA - 0.5) * 0.42 + w2 * 0.08;
+          float dY = (cleaveB - 0.5) * 0.34 + w1 * 0.06;
           vec3 tU = abs(N.z) > abs(N.x) ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0);
           return normalize(N + (tU * dX + vec3(0.0, 1.0, 0.0) * dY) * sideMask);
         }
@@ -628,14 +627,41 @@
           return texture2D(uAtlas, (vec2(col, row) + uv) * 0.25).r * 0.28;
         }
 
-        // Sample live GPU Matrix Katakana rain texture with preserved lush 1999 Matrix contrast!
-        vec3 sampleRainBg(vec2 screenUv, float centerAtten) {
-          vec2 suv = clamp(screenUv, vec2(0.002), vec2(0.998));
-          vec3 c = texture2D(uRainTex, suv).rgb;
-          c = pow(max(c, vec3(0.0)), vec3(1.42)) * 1.15;
-          float nx = (suv.x - 0.5) / 0.42;
+        // 5-tap circular cinema f/1.4 bokeh tap for distant 3D Matrix rain depth-of-field
+        vec3 sampleRainBokeh(vec2 uv, float radius) {
+          vec2 u0 = vec2(fract(uv.x), clamp(uv.y, 0.002, 0.998));
+          vec3 acc = texture2D(uRainTex, u0).rgb * 0.28;
+          acc += texture2D(uRainTex, vec2(fract(uv.x + radius), clamp(uv.y + radius * 0.5, 0.002, 0.998))).rgb * 0.18;
+          acc += texture2D(uRainTex, vec2(fract(uv.x - radius), clamp(uv.y - radius * 0.5, 0.002, 0.998))).rgb * 0.18;
+          acc += texture2D(uRainTex, vec2(fract(uv.x - radius * 0.5), clamp(uv.y + radius, 0.002, 0.998))).rgb * 0.18;
+          acc += texture2D(uRainTex, vec2(fract(uv.x + radius * 0.5), clamp(uv.y - radius, 0.002, 0.998))).rgb * 0.18;
+          return acc;
+        }
+
+        // True 3D multi-depth parallax Matrix Katakana rain with cinema f/1.4 lens Depth-of-Field!
+        vec3 sampleRain3D(vec3 ro, vec3 rd, vec2 screenUv, float centerAtten, bool throughGlass) {
+          // Far 3D rain wall (z = -9.0) — softly defocused through cinema f/1.4 aperture bokeh!
+          float invZ = 1.0 / (abs(rd.z) < 0.12 ? -0.12 : rd.z);
+          float tFar = (-9.0 - ro.z) * invZ;
+          vec3 pFar = ro + rd * clamp(tFar, 2.0, 26.0);
+          vec2 uvFar = vec2(pFar.x * 0.072 + 0.53, clamp(pFar.y * 0.125 + 0.22, 0.01, 0.99));
+          vec3 farCol = sampleRainBokeh(uvFar, 0.0052);
+          farCol = pow(max(farCol, vec3(0.0)), vec3(1.48)) * 0.72;
+
+          // Mid-ground 3D rain plane (z = -3.4) — sharper parallax streams refracting cleanly through curved glass!
+          float tMid = (-3.4 - ro.z) * invZ;
+          vec3 pMid = ro + rd * clamp(tMid, 1.0, 18.0);
+          vec2 uvMid = vec2(pMid.x * 0.112 + 0.50, clamp(pMid.y * 0.22 + 0.18, 0.01, 0.99));
+          // Subtle optical f/1.4 softening on background mid-plane (sharper when refracted close through glass)
+          vec3 midCol = throughGlass
+            ? texture2D(uRainTex, vec2(fract(uvMid.x), clamp(uvMid.y, 0.002, 0.998))).rgb
+            : sampleRainBokeh(uvMid, 0.0018);
+          midCol = pow(max(midCol, vec3(0.0)), vec3(1.38)) * 0.92;
+
+          vec3 combined = farCol + midCol * 0.85;
+          float nx = (screenUv.x - 0.5) / 0.44;
           float atten = mix(1.0, 0.44 + 0.56 * clamp(nx * nx, 0.0, 1.0), centerAtten);
-          return c * atten;
+          return combined * atten;
         }
 
         // Precision-lapped volcanic obsidian monolith with REAL 3D sculpted angular obsidian flanks!
@@ -650,8 +676,8 @@
 
         float sdObsidianBase(vec3 p) {
           // Real 3D chiseled volcanic obsidian flank displacement (broad angular cleaved facets carved into the stone!)
-          float sideH = smoothstep(0.365, 0.25, p.y) * smoothstep(0.02, 0.09, p.y);
-          float chiseled = (abs(sin(p.x * 2.15 + p.y * 3.6)) * 0.028 + abs(cos(p.x * 3.8 - p.y * 4.9)) * 0.015) * sideH;
+          float sideH = smoothstep(0.365, 0.24, p.y) * smoothstep(0.02, 0.09, p.y);
+          float chiseled = (abs(sin(p.x * 2.15 + p.y * 3.6)) * 0.030 + abs(cos(p.x * 3.8 - p.y * 4.9)) * 0.016) * sideH;
           float taper = (0.38 - clamp(p.y, 0.0, 0.38)) * 0.16;
           vec3 q = p - vec3(0.0, 0.195, 0.0);
           float monolith = sdChamferBox(q, vec3(2.68 + taper * 0.55 - chiseled * 0.5, 0.185, 0.49 + taper - chiseled), 0.030);
@@ -775,25 +801,51 @@
           return (tEnter < tExit && tExit > 0.0);
         }
 
-        // Studio cinema lighting environment (overhead key softbox + crisp edge rim strips + reflected Matrix rain shimmer!)
-        vec3 evalCinemaEnv(vec3 rd, vec3 colBody) {
-          vec3 env = vec3(0.001, 0.002, 0.0015);
-          float keySpot = smoothstep(0.87, 0.988, dot(rd, normalize(vec3(-0.56, 0.68, 0.47))));
-          env += vec3(0.78, 0.88, 0.82) * keySpot * 0.92;
-          float leftStrip = smoothstep(0.945, 0.994, dot(normalize(vec2(rd.x, rd.z)), normalize(vec2(-0.76, 0.65)))) * smoothstep(-0.22, 0.16, rd.y) * smoothstep(0.94, 0.56, rd.y);
-          env += vec3(0.86, 0.94, 0.89) * leftStrip * 1.05;
-          float rightStrip = smoothstep(0.952, 0.995, dot(normalize(vec2(rd.x, rd.z)), normalize(vec2(0.82, 0.57)))) * smoothstep(-0.2, 0.22, rd.y) * smoothstep(0.90, 0.50, rd.y);
-          env += (vec3(0.30, 0.42, 0.36) + colBody * 0.28) * rightStrip * 0.62;
+        // Procedural 360-degree Dark Architectural Photography Studio HDRI:
+        // - Overhead segmented gridded softbox bank (3 crisp bays with dark steel mullions!)
+        // - Feathered left hero strip softbox + right architectural kicker + low obsidian facet fill card
+        // - Subtle reflected Matrix rain ambient shimmer
+        vec3 evalStudioHDRI(vec3 rd, vec3 colBody) {
+          vec3 env = vec3(0.0012, 0.0022, 0.0016);
+
+          // 1. Overhead segmented gridded softbox ceiling bank (projects onto spherical glass domes & chipped obsidian!)
+          if (rd.y > 0.25) {
+            vec2 ceilP = rd.xz / max(rd.y, 0.25);
+            float inBank = smoothstep(1.35, 1.12, abs(ceilP.x)) * smoothstep(0.62, 0.42, abs(ceilP.y - 0.18));
+            // 3 distinct softbox panels separated by dark studio mullions
+            float mullionX = smoothstep(0.04, 0.10, abs(mod(ceilP.x + 0.42, 0.84) - 0.42));
+            float mullionZ = smoothstep(0.03, 0.08, abs(ceilP.y - 0.18));
+            float gridPanel = inBank * mullionX * (0.45 + 0.55 * mullionZ);
+            env += vec3(0.76, 0.86, 0.80) * gridPanel * 0.82;
+          }
+
+          // 2. Classic product-photography vertical left hero strip softbox
+          float azL = dot(normalize(vec2(rd.x, rd.z)), normalize(vec2(-0.76, 0.65)));
+          float leftStrip = smoothstep(0.935, 0.993, azL) * smoothstep(-0.24, 0.14, rd.y) * smoothstep(0.94, 0.54, rd.y);
+          // Subtle inner louver rib across the softbox
+          float louver = 0.85 + 0.15 * cos(rd.y * 28.0);
+          env += vec3(0.88, 0.96, 0.91) * leftStrip * louver * 1.05;
+
+          // 3. Secondary right architectural emerald-tinted kicker strip
+          float azR = dot(normalize(vec2(rd.x, rd.z)), normalize(vec2(0.82, 0.57)));
+          float rightStrip = smoothstep(0.945, 0.995, azR) * smoothstep(-0.22, 0.20, rd.y) * smoothstep(0.90, 0.48, rd.y);
+          env += (vec3(0.28, 0.42, 0.35) + colBody * 0.30) * rightStrip * 0.66;
+
+          // 4. Broad low-front studio bounce card (makes cleaved volcanic obsidian facets gleam across the ENTIRE slab!)
+          float frontCard = smoothstep(0.52, 0.88, rd.z) * smoothstep(-0.18, 0.22, rd.y) * smoothstep(0.68, 0.26, rd.y);
+          float cardRibs = 0.55 + 0.45 * smoothstep(-0.2, 0.4, sin(rd.x * 9.0));
+          env += (vec3(0.10, 0.16, 0.13) + colBody * 0.12) * frontCard * cardRibs * 0.55;
+
+          // 5. Reflected Matrix rain shimmer
           vec2 envUv = vec2(fract(atan(rd.x, rd.z) / (2.0 * PI) + 0.5), clamp(rd.y * 0.65 + 0.45, 0.05, 0.95));
-          env += pow(texture2D(uRainTex, envUv).rgb, vec3(1.5)) * 0.20;
+          env += pow(texture2D(uRainTex, envUv).rgb, vec3(1.5)) * 0.18;
           return env;
         }
 
         // Macro-photographic internal Nixie vacuum tube assembly:
-        // - True per-digit Z-depth stack (each numeral sits at its own physical Z plane!)
-        // - Razor-thin 3D cylindrical glowing filament wire + micro plasma ionization shimmer
+        // - True per-digit Z-depth stack with 3D two-layer cathode filament thickness
         // - REAL physical foreground unlit wire occlusion silhouettes crossing in front of deeper lit digits!
-        // - Dual vertical stainless-steel cathode support rods, ceramic wafers & 9 gold lead pins
+        // - Delicate copper feeder jumper leads, dual vertical stainless-steel rods, ceramic wafers & 9 gold lead pins
         void evalTubeInteriorExact(
           vec3 pEntryWorld, vec3 rdIn, float segLen, int idx,
           vec3 colCore, vec3 colPlasma, vec3 colBody,
@@ -817,9 +869,10 @@
           // Real physical Z-plane for each numeral in the stacked cathode deck (-0.045 to +0.045)
           float digitZ = (fract(curDigit * 0.37 + 0.19) - 0.5) * 0.075;
           float sMain = (digitZ - p0.z) * invRdz;
+          float sBack = (digitZ - 0.011 - p0.z) * invRdz;
           float sMid  = (0.0 - p0.z) * invRdz;
 
-          // 1. Active glowing incandescent cathode filament on its physical Z plane
+          // 1. Active glowing incandescent cathode filament with 3D dual-plane physical wire thickness!
           if (sMain >= -0.02 && sMain <= segLen + 0.02) {
             vec3 hp = p0 + rdIn * clamp(sMain, 0.0, segLen);
             float radialMask = smoothstep(TUBE_R * 0.94, TUBE_R * 0.78, length(hp.xz));
@@ -833,19 +886,25 @@
               if (effCur > 0.01) {
                 float d = sampleGlyphSdf(curDigit, guv) * GW;
                 if (includeDetails) {
-                  // Subtle real high-voltage plasma ionization micro-variation along the metal wire
+                  // Subtle real high-voltage plasma ionization micro-variation along the stamped metal wire
                   float ion = 0.93 + 0.07 * sin(hp.y * 52.0 + hp.x * 34.0 + uTime * 7.5 + float(idx));
-                  // ULTRA-CRISP 0.25mm physical stamped cathode filament wire (surgical white-hot core + tight electric emerald sheath!)
-                  float wireCore = smoothstep(0.0068, 0.0028, d);
-                  float tightPlasma = exp(-d * 185.0) * 1.75;
+                  float wireCore = smoothstep(0.0066, 0.0026, d);
+                  float tightPlasma = exp(-d * 188.0) * 1.72;
                   float microKiss = 0.00010 / (d * d + 0.00011);
-                  float airMist = exp(-d * 30.0) * 0.048;
+                  float airMist = exp(-d * 30.0) * 0.045;
 
-                  vec3 lit = colCore * wireCore * 4.6 + colPlasma * (tightPlasma * 0.88 + microKiss * 0.34) + colBody * (tightPlasma * 0.95 + airMist * 1.15);
+                  // Secondary 3D back-edge filament plane (gives unmistakable physical rod thickness when orbited!)
+                  float backRimGlow = 0.0;
+                  if (sBack > 0.0 && sBack < segLen) {
+                    vec3 hpb = p0 + rdIn * sBack;
+                    float db = sampleGlyphSdf(curDigit, vec2((hpb.x / GW) + 0.5, (hpb.y - GY0) / GH)) * GW;
+                    backRimGlow = smoothstep(0.0075, 0.0032, db) * 0.75;
+                  }
+
+                  vec3 lit = colCore * wireCore * 4.5 + colPlasma * (tightPlasma * 0.85 + microKiss * 0.34 + backRimGlow * 0.45) + colBody * (tightPlasma * 0.95 + airMist * 1.15);
                   emitOut += lit * effCur * mask * ion;
                 } else {
-                  // Contact-hardening reflection: super sharp on lapped obsidian & near base, silkier further forward!
-                  float kCore = mix(115.0, 28.0, reflBlur);
+                  float kCore = mix(118.0, 28.0, reflBlur);
                   float kHalo = mix(28.0, 10.0, reflBlur);
                   float rCore = exp(-d * kCore) * mix(1.65, 0.62, reflBlur);
                   float rHalo = exp(-d * kHalo) * mix(0.32, 0.24, reflBlur);
@@ -856,7 +915,7 @@
 
               if (effPrev > 0.02 && abs(prevDigit - curDigit) > 0.5) {
                 float dp = sampleGlyphSdf(prevDigit, guv) * GW;
-                float pWire = includeDetails ? (smoothstep(0.0068, 0.0028, dp) + exp(-dp * 125.0) * 0.62) : exp(-dp * 36.0) * 0.45;
+                float pWire = includeDetails ? (smoothstep(0.0066, 0.0026, dp) + exp(-dp * 125.0) * 0.62) : exp(-dp * 36.0) * 0.45;
                 emitOut += (colBody * 1.15 + colPlasma * 0.38) * pWire * effPrev * mask;
               }
             }
@@ -864,7 +923,7 @@
 
           if (!includeDetails) return;
 
-          // 2. Dual vertical dark stainless-steel cathode support rods flanking the digit stack (x = +-0.172)
+          // 2. Dual vertical dark stainless-steel cathode support rods + copper feeder jumper leads below the digit stack
           if (sMid > 0.0 && sMid < segLen) {
             vec3 hp = p0 + rdIn * sMid;
             if (hp.y > TUBE_BOT + 0.02 && hp.y < 1.46) {
@@ -872,14 +931,24 @@
               float rod = smoothstep(0.0080, 0.0038, dRod);
               if (rod > 0.01) {
                 float rimSpec = smoothstep(0.0080, 0.0052, dRod) * (0.45 + 0.55 * effCur);
-                vec3 steel = vec3(0.042, 0.048, 0.045) + colPlasma * rimSpec * 0.24;
+                vec3 steel = vec3(0.044, 0.050, 0.047) + colPlasma * rimSpec * 0.26;
                 metalOut += steel * rod * 0.90 * (1.0 - metalAlpha);
                 metalAlpha += rod * 0.90 * (1.0 - metalAlpha);
               }
             }
+            // Delicate vertical copper feeder legs descending from digit stack into ceramic insulator wafer
+            if (hp.y > 0.635 && hp.y < 0.745 && abs(hp.x) < 0.13) {
+              float dLead = abs(mod(hp.x + 0.032, 0.064) - 0.032);
+              float lead = smoothstep(0.0040, 0.0016, dLead);
+              if (lead > 0.01) {
+                vec3 copper = vec3(0.32, 0.18, 0.08) * (0.4 + 0.6 * effCur) + colBody * 0.12 * effCur;
+                metalOut += copper * lead * 0.78 * (1.0 - metalAlpha);
+                metalAlpha += lead * 0.78 * (1.0 - metalAlpha);
+              }
+            }
           }
 
-          // 3. 3 stacked unlit dark-nickel metallic ghost cathode numerals — INCLUDING TRUE FOREGROUND WIRE OCCLUSION!
+          // 3. 3 stacked unlit dark-nickel metallic ghost cathode numerals — WITH TRUE FOREGROUND WIRE OCCLUSION!
           float g0 = mod(floor(curDigit + 0.5) + 2.0, 10.0);
           float g1 = mod(floor(curDigit + 0.5) + 5.0, 10.0);
           float g2 = mod(floor(curDigit + 0.5) + 8.0, 10.0);
@@ -894,7 +963,6 @@
                 float dg = sampleGlyphSdf(gi, vec2((hp.x / GW) + 0.5, (hp.y - GY0) / GH)) * GW;
                 float wire = smoothstep(0.0052, 0.0024, dg);
                 if (wire > 0.01) {
-                  // If this unlit metal wire physically sits IN FRONT of the active glowing cathode (sg < sMain), it subtly occludes it like real Nixie photography!
                   if (sg < sMain - 0.004) {
                     frontWireOcc *= (1.0 - wire * 0.44);
                   }
@@ -939,7 +1007,7 @@
             if (hp.y > TUBE_BOT && hp.y < 0.635 && abs(hp.x) < 0.152) {
               float pin = smoothstep(0.0052, 0.0020, abs(mod(hp.x + 0.022, 0.044) - 0.022));
               if (pin > 0.01) {
-                vec3 gold = vec3(0.46, 0.32, 0.12) * (0.38 + 0.62 * effCur) + colBody * 0.10 * effCur;
+                vec3 gold = vec3(0.48, 0.34, 0.13) * (0.38 + 0.62 * effCur) + colBody * 0.10 * effCur;
                 metalOut += gold * pin * 0.92 * (1.0 - metalAlpha);
                 metalAlpha += pin * 0.92 * (1.0 - metalAlpha);
               }
@@ -947,7 +1015,7 @@
           }
         }
 
-        // Trace all 7 blown borosilicate glass vacuum tubes WITH real refracted Matrix Katakana rain & barium getter flash!
+        // Trace all 7 blown borosilicate glass vacuum tubes WITH 3D refracted Katakana rain, curved internal glass reflections & barium getter!
         vec3 traceGlassTubes(
           vec3 ro, vec3 rd, float maxT, vec2 screenUv, vec3 bgBehind,
           vec3 colCore, vec3 colPlasma, vec3 colBody,
@@ -971,12 +1039,12 @@
               float fresnel = 0.04 + 0.96 * pow(1.0 - ndv, 4.4);
               float selfLum = getF7(uCurA0, uCurA1, i) * getF7(uVolt0, uVolt1, i);
 
-              // Real optical borosilicate glass refraction of the Matrix Katakana rain behind the curved glass dome!
+              // Real optical borosilicate glass refraction of the 3D parallax Matrix Katakana rain behind the curved glass dome!
               vec3 behind = accum;
               if (fullQuality && maxT > 1e4) {
-                vec2 bend = n1.xy * (0.044 + 0.036 * (1.0 - ndv));
-                vec3 rainRefr = sampleRainBg(screenUv + bend, 0.88);
-                behind = rainRefr * mix(vec3(0.52, 0.62, 0.56), vec3(0.16, 0.22, 0.19), fresnel);
+                vec3 rdRefrBg = normalize(rd + vec3(n1.xy * (0.14 + 0.12 * (1.0 - ndv)), 0.0));
+                vec3 rainRefr = sampleRain3D(ro, rdRefrBg, screenUv, 0.88, true);
+                behind = rainRefr * mix(vec3(0.54, 0.64, 0.58), vec3(0.16, 0.22, 0.19), fresnel);
               } else {
                 behind *= (1.0 - clamp(0.32 + fresnel * 0.55, 0.0, 0.92));
               }
@@ -984,16 +1052,22 @@
               // Authentic dark chrome/silver metallic BARIUM GETTER FLASH inside the top crown with organic vapor edge
               float getterWave = sin(atan(pLocal.z, pLocal.x) * 3.0 + float(i) * 1.7) * 0.014;
               float getterMask = smoothstep(DOME_CY + TUBE_R * 0.44 + getterWave, DOME_CY + TUBE_R * 0.90 + getterWave, pLocal.y);
-              vec3 glassRefl = evalCinemaEnv(reflect(rd, n1), colBody);
+              vec3 glassRefl = evalStudioHDRI(reflect(rd, n1), colBody);
 
-              // Double-wall borosilicate glass thickness rim (outer Fresnel + crisp inner wall refraction line + subtle glass prism!)
-              float innerWallRim = exp(-pow((ndv - 0.30) / 0.065, 2.0)) * 0.38;
-              float backRim = pow(1.0 - max(0.0, dot(rd, n2)), 4.8) * 0.25;
-              float rimCaustic = (pow(1.0 - ndv, 3.8) + innerWallRim + backRim) * (0.16 + 0.46 * selfLum) * uGlow;
+              // Double-wall borosilicate glass thickness rim + CURVED INTERNAL BACK-WALL PLASMA CAUSTIC REFLECTION!
+              float innerWallRim = exp(-pow((ndv - 0.30) / 0.062, 2.0)) * 0.40;
+              float backWallGrazing = pow(1.0 - max(0.0, dot(rd, n2)), 4.2);
+              float vertBand = smoothstep(0.58, 0.82, pLocal.y) * smoothstep(1.56, 1.30, pLocal.y);
+              // Curved crescent of glowing cathode light reflecting internally off the curved inside back wall of the glass!
+              float internalBounce = backWallGrazing * (0.35 + 0.65 * vertBand) * selfLum * uGlow;
+              float rimCaustic = (pow(1.0 - ndv, 3.8) + innerWallRim + backWallGrazing * 0.28) * (0.16 + 0.46 * selfLum) * uGlow;
 
-              vec3 glassSpec = glassRefl * (0.15 + fresnel * 1.18 + getterMask * 0.72);
-              glassSpec += colPlasma * rimCaustic * 0.44;
-              glassSpec += vec3(0.04, 0.15, 0.12) * innerWallRim * 0.62;
+              // Subtle physical borosilicate glass dispersion prism split along curved rim wall
+              vec3 prismTint = vec3(0.03, 0.15, 0.13) * innerWallRim * 0.65 + vec3(0.04, 0.01, 0.06) * pow(1.0 - ndv, 6.5) * 0.35;
+
+              vec3 glassSpec = glassRefl * (0.16 + fresnel * 1.22 + getterMask * 0.78);
+              glassSpec += colPlasma * (rimCaustic * 0.44 + internalBounce * 0.36) + colBody * internalBounce * 0.24;
+              glassSpec += prismTint;
 
               // Fine dark-steel cylindrical hexagonal anode wire screen catching green glints
               vec3 meshCol = vec3(0.0);
@@ -1036,12 +1110,15 @@
 
         vec3 shadeSurface(vec3 p, vec3 N, vec3 V, vec3 albedo, float rough, float f0, vec3 colBody, vec3 colPlasma, float keyScale) {
           vec3 col = vec3(0.0);
-          vec3 Lkey = normalize(vec3(-0.46, 0.82, 0.48));
-          // Low-angle grazing cinema key light to reveal sculpted volcanic obsidian facets crisply across the full monolith!
-          vec3 Lgraze = normalize(vec3(-0.78, 0.28, 0.56));
-          vec3 Lrim = normalize(vec3(0.62, 0.52, -0.58));
-          col += (albedo * max(0.0, dot(N, Lkey)) + vec3(f0) * ggxSpec(N, V, Lkey, rough) * 0.90) * vec3(0.56, 0.64, 0.60) * keyScale;
-          col += vec3(f0) * ggxSpec(N, V, Lgraze, max(0.055, rough)) * vec3(0.42, 0.52, 0.46) * keyScale * 0.62;
+          vec3 Lkey   = normalize(vec3(-0.46, 0.82, 0.48));
+          // Dual raking cinema lights (left & right low-angle) so sculpted volcanic obsidian facets gleam across the full slab!
+          vec3 LgrazeL = normalize(vec3(-0.76, 0.24, 0.60));
+          vec3 LgrazeR = normalize(vec3(0.68, 0.26, 0.68));
+          vec3 Lrim   = normalize(vec3(0.62, 0.52, -0.58));
+
+          col += (albedo * max(0.0, dot(N, Lkey)) + vec3(f0) * ggxSpec(N, V, Lkey, rough) * 0.90) * vec3(0.58, 0.66, 0.62) * keyScale;
+          col += vec3(f0) * ggxSpec(N, V, LgrazeL, max(0.055, rough)) * vec3(0.46, 0.56, 0.50) * keyScale * 0.72;
+          col += vec3(f0) * ggxSpec(N, V, LgrazeR, max(0.065, rough)) * (vec3(0.20, 0.32, 0.26) + colBody * 0.25) * keyScale * 0.55;
           col += vec3(f0) * ggxSpec(N, V, Lrim, max(0.08, rough)) * vec3(0.28, 0.36, 0.32) * keyScale;
 
           for (int i = 0; i < 7; i++) {
@@ -1050,7 +1127,7 @@
             vec3 toL = vec3(tubeCenterX(i), 0.98, 0.0) - p;
             vec3 L = normalize(toL);
             float atten = lum / (dot(toL, toL) + 0.14);
-            col += (albedo * colBody * max(0.0, dot(N, L)) * 0.50 + colPlasma * ggxSpec(N, V, L, rough) * f0 * 0.92) * atten;
+            col += (albedo * colBody * max(0.0, dot(N, L)) * 0.52 + colPlasma * ggxSpec(N, V, L, rough) * f0 * 0.98) * atten;
           }
           return col;
         }
@@ -1076,7 +1153,8 @@
           vec3 up = cross(right, fwd);
           vec3 rd = normalize(fwd * 1.64 + right * uv.x + up * uv.y);
 
-          vec3 bgCol = sampleRainBg(screenUv, 0.68);
+          // Real 3D parallax Matrix Katakana rain with cinema f/1.4 optical depth-of-field bokeh!
+          vec3 bgCol = sampleRain3D(ro, rd, screenUv, 0.68, false);
           vec3 color = bgCol;
 
           float solidT = 1e5;
@@ -1109,15 +1187,15 @@
               float rough, f0;
 
               if (isObs) {
-                float sideMask = smoothstep(0.55, 0.10, N.y) * smoothstep(0.025, 0.08, p.y);
+                float sideMask = smoothstep(0.55, 0.10, N.y) * smoothstep(0.025, 0.075, p.y);
                 N = obsidianConchoidalNormal(p, N);
-                albedo = vec3(0.0028, 0.0042, 0.0036);
-                rough = mix(0.032, 0.064, sideMask);
-                f0 = 0.085;
+                albedo = vec3(0.0030, 0.0046, 0.0038);
+                rough = mix(0.030, 0.062, sideMask);
+                f0 = 0.092;
               } else if (isBrass) {
-                albedo = vec3(0.16, 0.115, 0.048);
-                rough = 0.22;
-                f0 = 0.68;
+                albedo = vec3(0.17, 0.12, 0.050);
+                rough = 0.21;
+                f0 = 0.70;
               } else {
                 float xRep = clamp(floor(p.x / TUBE_SPACING + 3.5), 0.0, 6.0);
                 float cx = (xRep - 3.0) * TUBE_SPACING;
@@ -1133,17 +1211,16 @@
 
               vec3 reflDir = reflect(rd, N);
               float fres = f0 + (1.0 - f0) * pow(1.0 - max(0.0, dot(N, V)), 4.6);
-              vec3 envRefl = evalCinemaEnv(reflDir, colBody) * (isObs ? 0.84 : 0.48);
-              // Razor-crisp inverted tube reflections right across the diamond-lapped obsidian deck!
-              vec3 tubeRefl = traceGlassTubes(p + N * 0.005, reflDir, 10.0, screenUv, vec3(0.0), colCore, colPlasma, colBody, false, isObs ? 0.08 : 0.40);
+              vec3 envRefl = evalStudioHDRI(reflDir, colBody) * (isObs ? 0.92 : 0.50);
+              vec3 tubeRefl = traceGlassTubes(p + N * 0.005, reflDir, 10.0, screenUv, vec3(0.0), colCore, colPlasma, colBody, false, isObs ? 0.07 : 0.38);
 
-              surfCol += (envRefl + tubeRefl * 1.25) * (0.26 + fres * 1.52) * (isObs ? 1.02 : 0.50);
+              surfCol += (envRefl + tubeRefl * 1.28) * (0.28 + fres * 1.56) * (isObs ? 1.05 : 0.52);
 
               float brDummy;
               surfCol *= mix(0.30, 1.0, smoothstep(0.0, 0.12, sdSockets(p, brDummy)));
               color = surfCol;
             } else {
-              // Fine-grained honed wet dark volcanic basalt tabletop (razor-crisp photographic stone micro-grain!)
+              // Fine-grained honed wet dark volcanic basalt tabletop
               float n1 = valueNoise(p.xz * 15.0);
               float n2 = valueNoise(p.xz * 44.0);
               float basaltMicro = (n1 * 0.55 + n2 * 0.45) - 0.5;
@@ -1153,10 +1230,9 @@
 
               vec3 slateAlbedo = vec3(0.0035, 0.005, 0.0042) * (0.88 + 0.24 * n1);
               float slateRough = 0.085 + 0.065 * n2;
-              vec3 surfCol = shadeSurface(p, N, V, slateAlbedo, slateRough, 0.054, colBody, colPlasma, 0.40 * heroPool);
+              vec3 surfCol = shadeSurface(p, N, V, slateAlbedo, slateRough, 0.054, colBody, colPlasma, 0.38 * heroPool);
 
               float dBase = sdObsidianBase(vec3(p.x, 0.06, p.z));
-              // Sharper contact-hardening reflection: recognizable inverted glowing numerals breaking across fine basalt grain!
               float reflBlur = clamp(max(0.0, dBase) * 0.44 + 0.08, 0.08, 0.78);
               float reflFalloff = exp(-max(0.0, dBase) * 0.88) * smoothstep(3.2, 0.10, p.z);
               if (reflFalloff > 0.01) {
