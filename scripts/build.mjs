@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as esbuild from 'esbuild-wasm';
@@ -17,7 +18,8 @@ const result = await esbuild.build({
 });
 
 const bundleCode = fs.readFileSync(bundlePath, 'utf8');
-console.log(`Built app.bundle.js (${(bundleCode.length / 1024).toFixed(1)} KB)`);
+const bundleHash = crypto.createHash('sha256').update(bundleCode).digest('hex').slice(0, 10);
+console.log(`Built app.bundle.js (${(bundleCode.length / 1024).toFixed(1)} KB, v=${bundleHash})`);
 
 const standaloneHtml = `<!DOCTYPE html>
 <html lang="en">
@@ -142,15 +144,16 @@ const standaloneHtml = `<!DOCTYPE html>
     </div>
   </main>
 
-  <script src="./app.bundle.js"></script>
+  <script src="./app.bundle.js?v=${bundleHash}"></script>
 </body>
 </html>
 `;
 
 fs.writeFileSync(path.join(root, 'index.html'), standaloneHtml, 'utf8');
-console.log('Updated index.html');
+console.log(`Updated index.html (v=${bundleHash})`);
 
 const inlineTarget = '/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/6a18cc7b-935a-40ba-9f25-c69cdde7adaf/obsidian_3d_blockclock.html';
+const inlineFreshTarget = '/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/6a18cc7b-935a-40ba-9f25-c69cdde7adaf/obsidian_blockclock_steady.html';
 const inlineHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -232,4 +235,5 @@ const inlineHtml = `<!DOCTYPE html>
 `;
 
 fs.writeFileSync(inlineTarget, inlineHtml, 'utf8');
-console.log(`Updated inline artifact (${(inlineHtml.length / 1024).toFixed(1)} KB)`);
+fs.writeFileSync(inlineFreshTarget, inlineHtml, 'utf8');
+console.log(`Updated inline artifacts (${(inlineHtml.length / 1024).toFixed(1)} KB)`);

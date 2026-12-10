@@ -422,7 +422,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
       uRainTex: { value: rainTex },
       uOpacity: { value: 0.96 },
       uUvOffset: { value: new THREE.Vector2(0, 0) },
-      uDimCenter: { value: 0.18 }
+      uDimCenter: { value: 0.05 }
     },
     vertexShader: `
       varying vec2 vUv;
@@ -1503,15 +1503,13 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
   function charToIndex(ch) { return (ch >= '0' && ch <= '9') ? ch.charCodeAt(0) - 48 : (ch === '₿' ? 10 : (ch === '$' ? 11 : 12)); }
 
-  let mode = 'block', showRain = true, isBreach = false, breachMix = 0, glowIntensity = 0.92, rainSurge = 0, nextFlickerCountdown = 2.6;
-  const bayStates = Array.from({ length: BAY_COUNT }, () => ({ cur: 12, prev: 12, curA: 1, prevA: 0, ignition: 0, scrambleTimer: 0, scrambleTick: 0, scrambleIdx: 0, voltageDip: 0, dipTimer: 0 }));
+  let mode = 'block', showRain = true, isBreach = false, breachMix = 0, glowIntensity = 0.92, rainSurge = 0;
+  const bayStates = Array.from({ length: BAY_COUNT }, () => ({ cur: 12 }));
 
   function triggerBlockCascade(playAudio = false) {
-    rainSurge = 1.0;
-    for (let i = 0; i < BAY_COUNT; i++) { bayStates[i].scrambleTimer = 0.34 + i * 0.10; bayStates[i].scrambleTick = 0; }
+    rainSurge = 0.85;
     if (playAudio && audioEngine.enabled) {
-      for (let i = 0; i < BAY_COUNT; i++) setTimeout(() => playGeigerTick(0.72, 1300 + i * 240), Math.round((0.34 + i * 0.10) * 1000));
-      setTimeout(() => playBlockLockThump(), Math.round((0.34 + (BAY_COUNT - 1) * 0.10) * 1000));
+      playBlockLockThump();
     }
   }
   function mineSimulatedBlock() {
@@ -1590,22 +1588,13 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     else { audioEngine.pulseTimer = 0.2; }
 
     const disp = getTargetDisplay();
-    const bayEffs = [0, 0, 0, 0, 0, 0, 0];
+    const eff = glowIntensity;
+    colTmpA.copy(colCoreGreen).lerp(colCoreRed, breachMix);
+    colTmpB.copy(colPlasmaGreen).lerp(colPlasmaRed, breachMix);
     for (let i = 0; i < BAY_COUNT; i++) {
       const st = bayStates[i], targetIdx = charToIndex(disp.chars[i] || ' ');
-      if (st.scrambleTimer > 0) {
-        st.scrambleTimer = Math.max(0, st.scrambleTimer - dt); st.scrambleTick -= dt;
-        if (st.scrambleTick <= 0) { st.scrambleTick = 0.048; st.scrambleIdx = (i === 0 && targetIdx >= 10 && targetIdx <= 11) ? targetIdx : Math.floor(Math.random() * 10); }
-        st.cur = st.scrambleIdx; st.curA = 1.0; st.prevA = 0;
-        if (st.scrambleTimer === 0) { st.prev = st.cur; st.cur = targetIdx; st.prevA = 0; st.curA = 1.0; }
-      } else {
-        if (targetIdx !== st.cur) { st.prev = st.cur; st.prevA = 0; st.cur = targetIdx; st.curA = 1.0; }
-        st.curA = 1.0; st.prevA = 0;
-      }
-
+      st.cur = targetIdx;
       const asm = tubeAssemblies[i];
-      const eff = st.curA * glowIntensity;
-      bayEffs[i] = eff;
 
       if (st.cur !== asm.curIdx) {
         asm.curIdx = st.cur;
@@ -1625,27 +1614,18 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
         }
       }
 
-      if (st.prev !== asm.prevIdx) {
-        asm.prevIdx = st.prev;
-        if (st.prev < 12) asm.prevMesh.geometry = glyphCoreGeos[st.prev];
-      }
-
-      colTmpA.copy(colCoreGreen).lerp(colCoreRed, breachMix);
-      colTmpB.copy(colPlasmaGreen).lerp(colPlasmaRed, breachMix);
       asm.coreMat.uniforms.uCoreColor.value.copy(colTmpA);
       asm.coreMat.uniforms.uEdgeColor.value.copy(colTmpB);
       asm.coreMat.uniforms.uEff.value = eff;
-
       asm.prevMesh.visible = false;
     }
 
     // Drive soft orb-free emerald/red cathode bounce lighting across obsidian, brass & tabletop
-    const avgEff = (bayEffs[0] + bayEffs[1] + bayEffs[2] + bayEffs[3] + bayEffs[4] + bayEffs[5] + bayEffs[6]) / 7;
     colTmpA.copy(colLightGreen).lerp(colLightRed, breachMix);
     tubeBounceLight.color.copy(colTmpA);
-    tubeBounceLight.intensity = avgEff * 1.15;
+    tubeBounceLight.intensity = eff * 1.15;
     cathodeHemiLight.color.copy(colTmpA);
-    cathodeHemiLight.intensity = 0.22 + avgEff * 0.34;
+    cathodeHemiLight.intensity = 0.22 + eff * 0.34;
 
     // Steady colon bulbs in 24H Clock mode (zero blinking)
     colonMat.color.copy(colCoreGreen).lerp(colCoreRed, breachMix).multiplyScalar(glowIntensity);
