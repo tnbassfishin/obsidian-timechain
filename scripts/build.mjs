@@ -21,31 +21,12 @@ await esbuild.build({
 const bundleBuf = fs.readFileSync(bundlePath);
 const bundleHash = crypto.createHash('sha256').update(bundleBuf).digest('hex').slice(0, 10);
 const bundleSri = `sha384-${crypto.createHash('sha384').update(bundleBuf).digest('base64')}`;
-const icon64Path = path.join(root, 'assets', 'icon-64.png');
-const iconDataUri = fs.existsSync(icon64Path)
-  ? `data:image/png;base64,${fs.readFileSync(icon64Path).toString('base64')}`
+const iconPath = fs.existsSync(path.join(root, 'assets', 'icon-64.png'))
+  ? './assets/icon-64.png'
   : './assets/favicon.png';
 console.log(`Built app.bundle.js (${(bundleBuf.length / 1024).toFixed(1)} KB, v=${bundleHash})`);
 
-const standaloneHtml = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://mempool.space wss://mempool.space https://api.coinbase.com wss://ws-feed.exchange.coinbase.com wss://stream.binance.com:9443; base-uri 'none'; form-action 'none';" />
-  <title>Obsidian Timechain</title>
-  <link rel="icon" type="image/png" href="./assets/favicon.png" />
-  <meta name="description" content="Obsidian Timechain — 3D Volcanic Obsidian Matrix Bitcoin Blockclock with real 3D bent tubular metal cathodes, blown-glass vacuum tubes, physical hardware controls, wet basalt reflections, and live Bitcoin Mainnet sync." />
-  <meta property="og:title" content="Obsidian Timechain" />
-  <meta property="og:description" content="Interactive 3D Volcanic Obsidian Matrix Bitcoin Blockclock with real 3D bent tubular cathodes, blown-glass vacuum tubes, Sentinel Breach mode, and live Mempool Mainnet sync." />
-  <meta property="og:url" content="https://tnbassfishin.github.io/obsidian-timechain/" />
-  <meta property="og:image" content="https://tnbassfishin.github.io/obsidian-timechain/assets/logo.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Obsidian Timechain" />
-  <meta name="twitter:description" content="Interactive 3D Volcanic Obsidian Matrix Bitcoin Blockclock built with Three.js WebGL2 PBR." />
-  <meta name="twitter:image" content="https://tnbassfishin.github.io/obsidian-timechain/assets/logo.png" />
-  <style>
+const inlineCss = `
     :root {
       --bg: #020403;
       --panel: rgba(5, 9, 7, 0.88);
@@ -153,7 +134,28 @@ const standaloneHtml = `<!DOCTYPE html>
     :fullscreen body.breach-active .controls, :-webkit-full-screen body.breach-active .controls {
       background: rgba(18, 4, 6, 0.76); border-color: rgba(255, 58, 76, 0.42);
     }
-  </style>
+  `;
+const styleHash = `sha256-${crypto.createHash('sha256').update(inlineCss, 'utf8').digest('base64')}`;
+
+const standaloneHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src '${styleHash}'; img-src 'self'; connect-src https://mempool.space wss://mempool.space https://api.coinbase.com wss://ws-feed.exchange.coinbase.com wss://stream.binance.com:9443; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <title>Obsidian Timechain</title>
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <meta name="description" content="Obsidian Timechain — 3D Volcanic Obsidian Matrix Bitcoin Blockclock with real 3D bent tubular metal cathodes, blown-glass vacuum tubes, physical hardware controls, wet basalt reflections, and live Bitcoin Mainnet sync." />
+  <meta property="og:title" content="Obsidian Timechain" />
+  <meta property="og:description" content="Interactive 3D Volcanic Obsidian Matrix Bitcoin Blockclock with real 3D bent tubular cathodes, blown-glass vacuum tubes, Sentinel Breach mode, and live Mempool Mainnet sync." />
+  <meta property="og:url" content="https://tnbassfishin.github.io/obsidian-timechain/" />
+  <meta property="og:image" content="https://tnbassfishin.github.io/obsidian-timechain/assets/logo.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Obsidian Timechain" />
+  <meta name="twitter:description" content="Interactive 3D Volcanic Obsidian Matrix Bitcoin Blockclock built with Three.js WebGL2 PBR." />
+  <meta name="twitter:image" content="https://tnbassfishin.github.io/obsidian-timechain/assets/logo.png" />
+  <style>${inlineCss}</style>
 </head>
 <body>
   <main class="app-shell">
@@ -161,7 +163,7 @@ const standaloneHtml = `<!DOCTYPE html>
       <canvas id="glCanvas" aria-label="Obsidian Timechain — 3D Volcanic Obsidian Matrix Bitcoin Blockclock"></canvas>
       <div id="hud" class="hud-overlay">
         <span class="hud-brand">
-          <img class="hud-logo" src="${iconDataUri}" alt="Obsidian Timechain" />
+          <img class="hud-logo" src="${iconPath}" alt="Obsidian Timechain" />
           <span class="hud-title">OBSIDIAN TIMECHAIN</span>
           <span class="hud-sep">·</span>
           <span id="hudLeft">BITCOIN BLOCK HEIGHT</span>

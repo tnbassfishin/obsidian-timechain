@@ -1376,13 +1376,30 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   const BLOCK_AUDIO_COOLDOWN_MS = 1200;
   const audioEngine = {
     ctx: null, master: null, noiseBuf: null, enabled: false, pulseTimer: 0,
-    activeVoices: 0, lastBlockThumpAt: 0
+    activeVoices: 0, lastBlockThumpAt: 0, suspendTimer: null
   };
-  function claimAudioVoice(node) {
+  function startManagedAudioSource(node, startAt, stopAt, cleanupNodes = []) {
     if (audioEngine.activeVoices >= MAX_AUDIO_VOICES) return false;
     audioEngine.activeVoices += 1;
-    node.onended = () => { audioEngine.activeVoices = Math.max(0, audioEngine.activeVoices - 1); };
-    return true;
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      audioEngine.activeVoices = Math.max(0, audioEngine.activeVoices - 1);
+      for (const n of cleanupNodes) {
+        try { n.disconnect(); } catch (_) {}
+      }
+      try { node.disconnect(); } catch (_) {}
+    };
+    node.onended = release;
+    try {
+      node.start(startAt);
+      node.stop(stopAt);
+      return true;
+    } catch (_) {
+      release();
+      return false;
+    }
   }
   function ensureAudioContext() {
     if (audioEngine.ctx) return true;
@@ -1409,18 +1426,22 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     try {
       const ac = audioEngine.ctx, now = ac.currentTime;
       const clunk = ac.createBufferSource(); clunk.buffer = audioEngine.noiseBuf;
-      if (!claimAudioVoice(clunk)) return;
       const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(950, now); bp.Q.value = 2.5;
       const cg = ac.createGain(); cg.gain.setValueAtTime(0.45, now); cg.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-      clunk.connect(bp); bp.connect(cg); cg.connect(audioEngine.master); clunk.start(now); clunk.stop(now + 0.05);
+      clunk.connect(bp); bp.connect(cg); cg.connect(audioEngine.master);
+      if (!startManagedAudioSource(clunk, now, now + 0.05, [bp, cg])) return;
       const osc = ac.createOscillator(), og = ac.createGain();
-      if (!claimAudioVoice(osc)) return;
       osc.type = 'triangle'; osc.frequency.setValueAtTime(160, now + 0.02); osc.frequency.exponentialRampToValueAtTime(330, now + 0.24);
       og.gain.setValueAtTime(0.001, now + 0.02); og.gain.linearRampToValueAtTime(0.28, now + 0.07); og.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
-      osc.connect(og); og.connect(audioEngine.master); osc.start(now + 0.02); osc.stop(now + 0.36);
+      osc.connect(og); og.connect(audioEngine.master);
+      startManagedAudioSource(osc, now + 0.02, now + 0.36, [og]);
     } catch (_) {}
   }
   function toggleAudio() {
+    if (audioEngine.suspendTimer) {
+      clearTimeout(audioEngine.suspendTimer);
+      audioEngine.suspendTimer = null;
+    }
     if (!audioEngine.enabled) {
       if (!ensureAudioContext()) return;
       audioEngine.enabled = true;
@@ -1431,7 +1452,18 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
       playPowerOnChime();
     } else {
       audioEngine.enabled = false;
-      if (audioEngine.ctx) { const now = audioEngine.ctx.currentTime; audioEngine.master.gain.cancelScheduledValues(now); audioEngine.master.gain.setTargetAtTime(0.0001, now, 0.05); }
+      if (audioEngine.ctx) {
+        const ac = audioEngine.ctx;
+        const now = ac.currentTime;
+        audioEngine.master.gain.cancelScheduledValues(now);
+        audioEngine.master.gain.setTargetAtTime(0.0001, now, 0.05);
+        audioEngine.suspendTimer = setTimeout(() => {
+          audioEngine.suspendTimer = null;
+          if (!audioEngine.enabled && audioEngine.ctx === ac && ac.state === 'running') {
+            ac.suspend().catch(() => {});
+          }
+        }, 250);
+      }
     }
     audioBtn?.setAttribute('aria-pressed', String(audioEngine.enabled));
   }
@@ -1441,15 +1473,15 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
       const ac = audioEngine.ctx; if (ac.state === 'suspended') ac.resume().catch(() => {});
       const now = ac.currentTime;
       const src = ac.createBufferSource(); src.buffer = audioEngine.noiseBuf;
-      if (!claimAudioVoice(src)) return;
       const hp = ac.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = freq; hp.Q.value = 3.0;
       const ng = ac.createGain(); ng.gain.setValueAtTime(0.38 * intensity, now); ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
-      src.connect(hp); hp.connect(ng); ng.connect(audioEngine.master); src.start(now); src.stop(now + 0.032);
+      src.connect(hp); hp.connect(ng); ng.connect(audioEngine.master);
+      if (!startManagedAudioSource(src, now, now + 0.032, [hp, ng])) return;
       const osc = ac.createOscillator(), og = ac.createGain();
-      if (!claimAudioVoice(osc)) return;
       osc.type = 'square'; osc.frequency.setValueAtTime(freq * 0.65 + Math.random() * 280, now); osc.frequency.exponentialRampToValueAtTime(240, now + 0.032);
       og.gain.setValueAtTime(0.18 * intensity, now); og.gain.exponentialRampToValueAtTime(0.0001, now + 0.036);
-      osc.connect(og); og.connect(audioEngine.master); osc.start(now); osc.stop(now + 0.04);
+      osc.connect(og); og.connect(audioEngine.master);
+      startManagedAudioSource(osc, now, now + 0.04, [og]);
     } catch (_) {}
   }
   function playBlockLockThump() {
@@ -1461,15 +1493,15 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     try {
       const ac = audioEngine.ctx, now = ac.currentTime;
       const sub = ac.createOscillator(), sg = ac.createGain();
-      if (!claimAudioVoice(sub)) return;
       sub.type = 'triangle'; sub.frequency.setValueAtTime(175, now); sub.frequency.exponentialRampToValueAtTime(62, now + 0.28);
       sg.gain.setValueAtTime(0.48, now); sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
-      sub.connect(sg); sg.connect(audioEngine.master); sub.start(now); sub.stop(now + 0.36);
+      sub.connect(sg); sg.connect(audioEngine.master);
+      if (!startManagedAudioSource(sub, now, now + 0.36, [sg])) return;
       const ping = ac.createOscillator(), pg = ac.createGain();
-      if (!claimAudioVoice(ping)) return;
       ping.type = 'sine'; ping.frequency.setValueAtTime(880, now); ping.frequency.exponentialRampToValueAtTime(660, now + 0.22);
       pg.gain.setValueAtTime(0.18, now); pg.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
-      ping.connect(pg); pg.connect(audioEngine.master); ping.start(now); ping.stop(now + 0.28);
+      ping.connect(pg); pg.connect(audioEngine.master);
+      startManagedAudioSource(ping, now, now + 0.28, [pg]);
     } catch (_) {}
   }
   function playBreachPulse() {
@@ -1478,11 +1510,11 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
       const ac = audioEngine.ctx, now = ac.currentTime;
       for (const offset of [0, 0.22]) {
         const osc = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain();
-        if (!claimAudioVoice(osc)) break;
         osc.type = 'sawtooth'; osc.frequency.setValueAtTime(240, now + offset); osc.frequency.exponentialRampToValueAtTime(148, now + offset + 0.18);
         lp.type = 'lowpass'; lp.frequency.setValueAtTime(920, now + offset); lp.frequency.exponentialRampToValueAtTime(260, now + offset + 0.18); lp.Q.value = 3.2;
         g.gain.setValueAtTime(0.0001, now + offset); g.gain.linearRampToValueAtTime(0.26, now + offset + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.20);
-        osc.connect(lp); lp.connect(g); g.connect(audioEngine.master); osc.start(now + offset); osc.stop(now + offset + 0.22);
+        osc.connect(lp); lp.connect(g); g.connect(audioEngine.master);
+        if (!startManagedAudioSource(osc, now + offset, now + offset + 0.22, [lp, g])) break;
       }
     } catch (_) {}
   }
@@ -1492,6 +1524,9 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   // ============================================================
   const MAX_HTTP_BYTES = 262144;
   const MAX_WS_CHARS = 262144;
+  const WS_HANDSHAKE_TIMEOUT_MS = 10000;
+  const PRICE_WS_STALE_MS = 30000;
+  const MEMPOOL_WS_STALE_MS = 180000;
   const MIN_VALID_HEIGHT = 800000;
   const MAX_VALID_HEIGHT = 10000000;
   const MIN_VALID_FEE = 1;
@@ -1503,8 +1538,9 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   const btcState = {
     live: false, simulated: false, priceLive: false, priceStream: false, priceQuote: 'USD',
     height: 932418, liveHeight: 0, priceUsd: 96840, feeFast: 14,
-    lastBlockTime: Date.now() - 134000, lastBlockMsgAt: 0, lastWsBlockAt: 0, lastPriceTick: 0,
-    pendingReorgHeight: null,
+    lastBlockTime: Date.now() - 134000, lastBlockMsgAt: 0, lastWsBlockAt: 0,
+    lastWsMempoolAt: 0, lastWsPriceAt: 0, lastPriceTick: 0,
+    pendingReorgHeight: null, pendingJumpHeight: null,
     hashHex: '00000000000000000002a7f9c4e18b3d00000000000000000000000000000000'
   };
   function randomBlockHash() {
@@ -1523,7 +1559,10 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const clHeader = res.headers.get('content-length');
-      if (clHeader !== null && Number(clHeader) > MAX_HTTP_BYTES) {
+      const cl = clHeader !== null ? Number(clHeader) : NaN;
+      if (Number.isFinite(cl) && cl > MAX_HTTP_BYTES) {
+        try { res.body?.cancel?.().catch(() => {}); } catch (_) {}
+        ac.abort();
         throw new Error('Payload too large');
       }
       if (res.body && typeof res.body.getReader === 'function') {
@@ -1536,6 +1575,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
           total += value.byteLength;
           if (total > MAX_HTTP_BYTES) {
             reader.cancel().catch(() => {});
+            ac.abort();
             throw new Error('Payload too large');
           }
           chunks.push(value);
@@ -1550,8 +1590,13 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
       return txt;
     } finally { clearTimeout(t); }
   }
+  function parseStrictNumber(raw) {
+    if (typeof raw === 'number') return raw;
+    if (typeof raw === 'string' && raw.trim() !== '') return Number(raw);
+    return NaN;
+  }
   function applyFeeRate(rawFee) {
-    const f = Number(rawFee);
+    const f = parseStrictNumber(rawFee);
     if (!Number.isFinite(f) || f < MIN_VALID_FEE || f > MAX_VALID_FEE) return;
     btcState.feeFast = Math.round(f);
   }
@@ -1560,11 +1605,10 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     const h = tip.height;
     if (!Number.isSafeInteger(h) || h < MIN_VALID_HEIGHT || h > MAX_VALID_HEIGHT) return;
     const nowMs = Date.now();
-    btcState.lastBlockMsgAt = nowMs;
-    if (source === 'ws') btcState.lastWsBlockAt = nowMs;
 
-    // Prevent stale REST responses or single anomalous messages from rolling back tip height
+    // Prevent stale REST responses or single anomalous messages from rolling back or poisoning tip height
     if (btcState.live && h < btcState.liveHeight) {
+      btcState.pendingJumpHeight = null;
       const drop = btcState.liveHeight - h;
       if (drop > 6) return;
       if (source === 'rest' && nowMs - btcState.lastWsBlockAt < 120000) return;
@@ -1572,8 +1616,18 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
         btcState.pendingReorgHeight = h;
         return;
       }
+    } else if (btcState.live && h - btcState.liveHeight > 6) {
+      btcState.pendingReorgHeight = null;
+      if (source === 'rest' && nowMs - btcState.lastWsBlockAt < 120000) return;
+      if (btcState.pendingJumpHeight !== h) {
+        btcState.pendingJumpHeight = h;
+        return;
+      }
     }
     btcState.pendingReorgHeight = null;
+    btcState.pendingJumpHeight = null;
+    btcState.lastBlockMsgAt = nowMs;
+    if (source === 'ws') btcState.lastWsBlockAt = nowMs;
 
     const changed = btcState.live && h > btcState.liveHeight;
     btcState.liveHeight = h;
@@ -1589,7 +1643,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     if (changed) triggerBlockCascade(true);
   }
   function applyLivePrice(rawPrice, fromStream = false, quote = 'USD') {
-    const p = Number(rawPrice);
+    const p = parseStrictNumber(rawPrice);
     if (!Number.isFinite(p) || p < 1000 || p > 10000000) return;
     const now = Date.now();
     // Smooth 350ms throttle on high-frequency WS trades so digits tick cleanly in real time
@@ -1645,40 +1699,70 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     return Math.round(curMs * jitter);
   }
   // Real-time live exchange WebSocket ticker (Coinbase primary, Binance automatic fallback)
-  let priceWs = null, wsProviderIdx = 0, priceReconnectTimer = null, priceBackoffMs = 2000;
+  let priceWs = null, wsProviderIdx = 0, priceReconnectTimer = null, priceConnectTimer = null, priceBackoffMs = 2000;
+  function closePriceStream() {
+    if (priceReconnectTimer) { clearTimeout(priceReconnectTimer); priceReconnectTimer = null; }
+    if (priceConnectTimer) { clearTimeout(priceConnectTimer); priceConnectTimer = null; }
+    try {
+      if (priceWs) {
+        priceWs.onopen = null;
+        priceWs.onmessage = null;
+        priceWs.onclose = null;
+        priceWs.onerror = null;
+        priceWs.close();
+      }
+    } catch (_) {}
+    priceWs = null;
+    btcState.priceStream = false;
+  }
   function schedulePriceReconnect() {
     if (priceReconnectTimer) { clearTimeout(priceReconnectTimer); priceReconnectTimer = null; }
-    if (navigator.onLine === false) return;
+    if (document.hidden || navigator.onLine === false) return;
     const delay = nextBackoffDelay(priceBackoffMs);
     priceBackoffMs = Math.min(60000, priceBackoffMs * 2);
     priceReconnectTimer = setTimeout(() => { priceReconnectTimer = null; connectPriceStream(); }, delay);
   }
   function connectPriceStream() {
-    if (typeof WebSocket === 'undefined' || navigator.onLine === false) return;
-    if (priceReconnectTimer) { clearTimeout(priceReconnectTimer); priceReconnectTimer = null; }
-    try { if (priceWs) { priceWs.onclose = null; priceWs.onerror = null; priceWs.close(); } } catch (_) {}
+    if (typeof WebSocket === 'undefined' || document.hidden || navigator.onLine === false) return;
+    closePriceStream();
     const useCoinbase = (wsProviderIdx % 2) === 0;
     try {
       const ws = new WebSocket(useCoinbase ? 'wss://ws-feed.exchange.coinbase.com' : 'wss://stream.binance.com:9443/ws/btcusdt@trade');
       priceWs = ws;
+      priceConnectTimer = setTimeout(() => {
+        priceConnectTimer = null;
+        if (priceWs === ws && ws.readyState === WebSocket.CONNECTING) {
+          try { ws.close(); } catch (_) {}
+        }
+      }, WS_HANDSHAKE_TIMEOUT_MS);
       ws.onopen = () => {
+        if (priceConnectTimer) { clearTimeout(priceConnectTimer); priceConnectTimer = null; }
         priceBackoffMs = 2000;
+        btcState.lastWsPriceAt = Date.now();
         if (useCoinbase) {
           ws.send(JSON.stringify({ type: 'subscribe', product_ids: ['BTC-USD'], channels: ['ticker'] }));
         }
       };
       ws.onmessage = (ev) => {
-        if (typeof ev.data !== 'string' || ev.data.length > MAX_WS_CHARS) return;
+        if (document.hidden || typeof ev.data !== 'string' || ev.data.length > MAX_WS_CHARS) return;
+        const now = Date.now();
+        btcState.lastWsPriceAt = now;
+        // Skip JSON.parse entirely during the 350ms UI throttle window to protect the main thread
+        if (btcState.priceStream && now - btcState.lastPriceTick < 350) return;
         try {
           const msg = JSON.parse(ev.data);
           if (!msg || typeof msg !== 'object') return;
-          if (useCoinbase && msg.type === 'ticker' && msg.price) applyLivePrice(msg.price, true, 'USD');
-          else if (!useCoinbase && msg.p) applyLivePrice(msg.p, true, 'USDT');
+          if (useCoinbase && msg.type === 'ticker' && msg.product_id === 'BTC-USD' && msg.price) {
+            applyLivePrice(msg.price, true, 'USD');
+          } else if (!useCoinbase && msg.e === 'trade' && msg.s === 'BTCUSDT' && msg.p) {
+            applyLivePrice(msg.p, true, 'USDT');
+          }
         } catch (_) {}
       };
       ws.onerror = () => { try { ws.close(); } catch (_) {} };
       ws.onclose = () => {
         if (priceWs !== ws) return;
+        if (priceConnectTimer) { clearTimeout(priceConnectTimer); priceConnectTimer = null; }
         btcState.priceStream = false;
         wsProviderIdx += 1;
         schedulePriceReconnect();
@@ -1689,27 +1773,53 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     }
   }
   // Real-time Mempool.space WebSocket for instant live Bitcoin blocks & fee rate updates
-  let mempoolWs = null, mempoolReconnectTimer = null, mempoolBackoffMs = 2000;
+  let mempoolWs = null, mempoolReconnectTimer = null, mempoolConnectTimer = null, mempoolBackoffMs = 2000, lastMempoolParseAt = 0;
+  function closeMempoolStream() {
+    if (mempoolReconnectTimer) { clearTimeout(mempoolReconnectTimer); mempoolReconnectTimer = null; }
+    if (mempoolConnectTimer) { clearTimeout(mempoolConnectTimer); mempoolConnectTimer = null; }
+    try {
+      if (mempoolWs) {
+        mempoolWs.onopen = null;
+        mempoolWs.onmessage = null;
+        mempoolWs.onclose = null;
+        mempoolWs.onerror = null;
+        mempoolWs.close();
+      }
+    } catch (_) {}
+    mempoolWs = null;
+  }
   function scheduleMempoolReconnect() {
     if (mempoolReconnectTimer) { clearTimeout(mempoolReconnectTimer); mempoolReconnectTimer = null; }
-    if (navigator.onLine === false) return;
+    if (document.hidden || navigator.onLine === false) return;
     const delay = nextBackoffDelay(mempoolBackoffMs);
     mempoolBackoffMs = Math.min(60000, mempoolBackoffMs * 2);
     mempoolReconnectTimer = setTimeout(() => { mempoolReconnectTimer = null; connectMempoolStream(); }, delay);
   }
   function connectMempoolStream() {
-    if (typeof WebSocket === 'undefined' || navigator.onLine === false) return;
-    if (mempoolReconnectTimer) { clearTimeout(mempoolReconnectTimer); mempoolReconnectTimer = null; }
-    try { if (mempoolWs) { mempoolWs.onclose = null; mempoolWs.onerror = null; mempoolWs.close(); } } catch (_) {}
+    if (typeof WebSocket === 'undefined' || document.hidden || navigator.onLine === false) return;
+    closeMempoolStream();
     try {
       const ws = new WebSocket('wss://mempool.space/api/v1/ws');
       mempoolWs = ws;
+      mempoolConnectTimer = setTimeout(() => {
+        mempoolConnectTimer = null;
+        if (mempoolWs === ws && ws.readyState === WebSocket.CONNECTING) {
+          try { ws.close(); } catch (_) {}
+        }
+      }, WS_HANDSHAKE_TIMEOUT_MS);
       ws.onopen = () => {
+        if (mempoolConnectTimer) { clearTimeout(mempoolConnectTimer); mempoolConnectTimer = null; }
         mempoolBackoffMs = 2000;
+        btcState.lastWsMempoolAt = Date.now();
         ws.send(JSON.stringify({ action: 'want', data: ['blocks', 'stats'] }));
       };
       ws.onmessage = (ev) => {
-        if (typeof ev.data !== 'string' || ev.data.length > MAX_WS_CHARS) return;
+        if (document.hidden || typeof ev.data !== 'string' || ev.data.length > MAX_WS_CHARS) return;
+        const now = Date.now();
+        btcState.lastWsMempoolAt = now;
+        // Throttle rapid non-block stat bursts before JSON.parse while always allowing block updates through
+        if (now - lastMempoolParseAt < 150 && ev.data.indexOf('"block') === -1) return;
+        lastMempoolParseAt = now;
         try {
           const msg = JSON.parse(ev.data);
           if (!msg || typeof msg !== 'object') return;
@@ -1726,30 +1836,63 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
       ws.onerror = () => { try { ws.close(); } catch (_) {} };
       ws.onclose = () => {
         if (mempoolWs !== ws) return;
+        if (mempoolConnectTimer) { clearTimeout(mempoolConnectTimer); mempoolConnectTimer = null; }
         scheduleMempoolReconnect();
       };
     } catch (_) {
       scheduleMempoolReconnect();
     }
   }
-  window.addEventListener('online', () => {
+  function resumeNetworkStreams() {
+    if (document.hidden || navigator.onLine === false) return;
     priceBackoffMs = 2000;
     mempoolBackoffMs = 2000;
     fetchLiveBlocks();
     fetchLivePriceRest();
     if (!priceWs || priceWs.readyState >= WebSocket.CLOSING) connectPriceStream();
     if (!mempoolWs || mempoolWs.readyState >= WebSocket.CLOSING) connectMempoolStream();
+  }
+  window.addEventListener('online', resumeNetworkStreams);
+  window.addEventListener('offline', () => {
+    closePriceStream();
+    closeMempoolStream();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      closePriceStream();
+      closeMempoolStream();
+    } else {
+      resumeNetworkStreams();
+    }
   });
   fetchLiveBlocks();
   fetchLivePriceRest();
   connectPriceStream();
   connectMempoolStream();
-  setInterval(() => {
-    const wsHealthy = mempoolWs && mempoolWs.readyState === WebSocket.OPEN && (Date.now() - btcState.lastBlockMsgAt < 90000);
+  const blocksPollId = setInterval(() => {
+    if (document.hidden || navigator.onLine === false) return;
+    const now = Date.now();
+    if (mempoolWs && mempoolWs.readyState === WebSocket.OPEN && btcState.lastWsMempoolAt > 0 && now - btcState.lastWsMempoolAt > MEMPOOL_WS_STALE_MS) {
+      connectMempoolStream();
+    }
+    const lastMempoolActivity = Math.max(btcState.lastBlockMsgAt, btcState.lastWsMempoolAt);
+    const wsHealthy = mempoolWs && mempoolWs.readyState === WebSocket.OPEN && (now - lastMempoolActivity < 90000);
     if (!wsHealthy) fetchLiveBlocks();
   }, 15000);
-  setInterval(() => { if (!btcState.priceStream || Date.now() - btcState.lastPriceTick > 5000) fetchLivePriceRest(); }, 4000);
-  setInterval(() => { if (!btcState.priceLive) btcState.priceUsd = Math.max(40000, btcState.priceUsd + Math.round((Math.random() - 0.49) * 18)); }, 2200);
+  const pricePollId = setInterval(() => {
+    if (document.hidden || navigator.onLine === false) return;
+    const now = Date.now();
+    if (priceWs && priceWs.readyState === WebSocket.OPEN && btcState.lastWsPriceAt > 0 && now - btcState.lastWsPriceAt > PRICE_WS_STALE_MS) {
+      wsProviderIdx += 1;
+      connectPriceStream();
+    }
+    if (!btcState.priceStream || now - btcState.lastPriceTick > 5000) fetchLivePriceRest();
+  }, 4000);
+  const simPollId = setInterval(() => {
+    if (!document.hidden && !btcState.priceLive) {
+      btcState.priceUsd = Math.max(40000, btcState.priceUsd + Math.round((Math.random() - 0.49) * 18));
+    }
+  }, 2200);
 
   function charToIndex(ch) { return (ch >= '0' && ch <= '9') ? ch.charCodeAt(0) - 48 : (ch === '₿' ? 10 : (ch === '$' ? 11 : 12)); }
   function formatTubeValue(prefix, rawVal) {
@@ -1834,16 +1977,33 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   const colTmpA = new THREE.Color();
   const colTmpB = new THREE.Color();
 
-  let lastTime = performance.now(), hudTick = 0;
+  let lastTime = performance.now(), hudTick = 0, contextLost = false, rafId = 0, frameTimer = null;
   function scheduleNextFrame(frameMs) {
+    if (contextLost) return;
     if (frameMs > 65) {
-      setTimeout(() => requestAnimationFrame(animate), 40);
+      frameTimer = setTimeout(() => { frameTimer = null; if (!contextLost) rafId = requestAnimationFrame(animate); }, 40);
     } else {
-      requestAnimationFrame(animate);
+      rafId = requestAnimationFrame(animate);
     }
   }
 
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    contextLost = true;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    if (frameTimer) { clearTimeout(frameTimer); frameTimer = null; }
+    if (hudLeft) hudLeft.textContent = 'WEBGL CONTEXT LOST — RESTORING';
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    contextLost = false;
+    lastTime = performance.now();
+    resize();
+    rafId = requestAnimationFrame(animate);
+  });
+
   function animate(now) {
+    rafId = 0;
+    if (contextLost) return;
     const frameStart = performance.now();
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
@@ -1980,7 +2140,10 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   };
   document.addEventListener('fullscreenchange', onFsChange);
   document.addEventListener('webkitfullscreenchange', onFsChange);
-  glowSlider?.addEventListener('input', (e) => { glowIntensity = Number(e.target.value) / 100; });
+  glowSlider?.addEventListener('input', (e) => {
+    const v = parseStrictNumber(e.target.value);
+    if (Number.isFinite(v)) glowIntensity = Math.min(1, Math.max(0.45, v / 100));
+  });
 
   stageWrap.addEventListener('dblclick', () => {
     camera.position.copy(HERO_POS);
@@ -1989,7 +2152,9 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   });
 
   window.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT') return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
     const k = e.key.toLowerCase();
     if (e.key === '1') switchMode('block');
     else if (e.key === '2') switchMode('price');
@@ -2005,6 +2170,18 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   const ro = new ResizeObserver(() => resize());
   ro.observe(stageWrap);
   window.addEventListener('resize', resize);
+  window.addEventListener('pagehide', () => {
+    closePriceStream();
+    closeMempoolStream();
+    clearInterval(blocksPollId);
+    clearInterval(pricePollId);
+    clearInterval(simPollId);
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    if (frameTimer) { clearTimeout(frameTimer); frameTimer = null; }
+    if (audioEngine.suspendTimer) { clearTimeout(audioEngine.suspendTimer); audioEngine.suspendTimer = null; }
+    try { ro.disconnect(); } catch (_) {}
+    try { audioEngine.ctx?.close?.().catch(() => {}); } catch (_) {}
+  });
   resize();
-  requestAnimationFrame(animate);
+  rafId = requestAnimationFrame(animate);
 })();

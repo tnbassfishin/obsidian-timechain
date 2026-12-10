@@ -1,0 +1,11 @@
+# Default repository owner for all changes
+* @tnbassfishin
+
+# Security-sensitive paths
+/.github/ @tnbassfishin
+/scripts/ @tnbassfishin
+/SECURITY.md @tnbassfishin
+/package.json @tnbassfishin
+/package-lock.json @tnbassfishin
+/index.html @tnbassfishin
+/app.bundle.js @tnbassfishin

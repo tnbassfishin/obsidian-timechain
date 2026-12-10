@@ -1,6 +1,8 @@
 {
   "name": "obsidian-timechain",
   "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
   "description": "Obsidian Timechain — 3D Volcanic Obsidian Matrix Bitcoin Blockclock built with Three.js WebGL2 PBR.",
   "main": "src/main.js",
   "scripts": {
