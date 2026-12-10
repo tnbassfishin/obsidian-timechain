@@ -5,23 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>3D Obsidian Matrix Bitcoin BLOCKCLOCK</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040806'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='40' font-weight='bold' fill='%2322ea64'%3E%E2%82%BF%3C/text%3E%3C/svg%3E" />
-  <meta name="description" content="Real-time 3D WebGL raytraced Volcanic Obsidian Bitcoin BLOCKCLOCK with seven crystal-clear refracting blown-glass vacuum light tubes, true 3D obsidian reflections, interactive orbit camera, Sentinel Breach mode, Web Audio synth, and live Mempool sync." />
+  <meta name="description" content="Real-time 3D WebGL raytraced Obsidian Bitcoin BLOCKCLOCK with razor-sharp glowing light-tube numerals, authentic cascading Matrix Katakana rain visible through crystal-clear 3D glass domes, interactive orbit camera, Sentinel Breach mode, and live Mempool sync." />
   <style>
     :root {
-      --bg: #010202;
-      --panel: rgba(6, 10, 8, 0.82);
-      --border: rgba(58, 178, 98, 0.22);
-      --border-active: rgba(118, 255, 164, 0.78);
-      --text: #d6f4e1;
-      --muted: rgba(146, 196, 164, 0.62);
+      --bg: #020403;
+      --panel: rgba(5, 9, 7, 0.86);
+      --border: rgba(46, 172, 92, 0.24);
+      --border-active: rgba(120, 255, 168, 0.82);
+      --text: #d8f6e3;
+      --muted: rgba(142, 194, 160, 0.65);
       --accent: #22ea64;
-      --breach-border: rgba(255, 62, 78, 0.82);
-      --breach-bg: rgba(96, 12, 20, 0.58);
+      --breach-border: rgba(255, 60, 76, 0.84);
+      --breach-bg: rgba(92, 10, 18, 0.62);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -58,54 +56,59 @@
       width: 100%;
       border-radius: 12px;
       overflow: hidden;
-      background: #010202;
-      border: 1px solid rgba(72, 186, 112, 0.14);
-      box-shadow: 0 28px 85px rgba(0, 0, 0, 0.94);
+      background: #010302;
+      border: 1px solid rgba(56, 182, 102, 0.16);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.95);
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
       cursor: grab;
     }
 
-    .stage-wrap:active {
-      cursor: grabbing;
+    .stage-wrap:active { cursor: grabbing; }
+
+    canvas#rainCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
     }
 
     canvas#glCanvas {
+      position: relative;
       display: block;
       width: 100%;
+      z-index: 2;
     }
 
     .hud-overlay {
       position: absolute;
       left: 0;
       right: 0;
-      top: 10px;
+      top: 0;
+      z-index: 3;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 14px;
+      padding: 10px 16px 24px;
+      background: linear-gradient(to bottom, rgba(1, 3, 2, 0.92) 0%, rgba(1, 3, 2, 0.54) 55%, rgba(1, 3, 2, 0) 100%);
       pointer-events: none;
       font-size: 11px;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: rgba(154, 232, 178, 0.56);
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+      color: rgba(168, 246, 192, 0.78);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.98);
       gap: 10px;
     }
 
-    .hud-center {
-      display: none;
-    }
-
-    @media (min-width: 720px) {
-      .hud-center {
-        display: inline;
-      }
-    }
+    .hud-center { display: none; }
+    @media (min-width: 720px) { .hud-center { display: inline; } }
 
     body.breach-active .hud-overlay {
-      color: rgba(255, 134, 144, 0.74);
+      background: linear-gradient(to bottom, rgba(8, 1, 2, 0.92) 0%, rgba(8, 1, 2, 0.52) 55%, rgba(8, 1, 2, 0) 100%);
+      color: rgba(255, 148, 158, 0.86);
     }
 
     .controls {
@@ -119,12 +122,12 @@
       background: var(--panel);
       border: 1px solid var(--border);
       font-size: 12px;
-      transition: border-color 260ms ease, background-color 260ms ease;
+      transition: border-color 240ms ease, background-color 240ms ease;
     }
 
     body.breach-active .controls {
-      border-color: rgba(255, 58, 76, 0.34);
-      background: rgba(16, 5, 7, 0.84);
+      border-color: rgba(255, 58, 76, 0.36);
+      background: rgba(16, 5, 7, 0.86);
     }
 
     .btn-group {
@@ -143,7 +146,7 @@
       padding: 6px 9px;
       border-radius: 4px;
       border: 1px solid var(--border);
-      background: rgba(4, 8, 6, 0.72);
+      background: rgba(4, 8, 6, 0.74);
       color: var(--muted);
       cursor: pointer;
       transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
@@ -151,40 +154,22 @@
     }
 
     .ctrl-btn:hover {
-      background: rgba(16, 40, 24, 0.55);
+      background: rgba(16, 40, 24, 0.6);
       color: var(--text);
-      border-color: rgba(88, 224, 134, 0.44);
+      border-color: rgba(88, 224, 134, 0.48);
     }
 
     .ctrl-btn[aria-pressed="true"] {
-      background: rgba(18, 58, 32, 0.58);
+      background: rgba(18, 58, 32, 0.62);
       color: #eafff1;
       border-color: var(--border-active);
-      box-shadow: 0 0 14px rgba(30, 230, 96, 0.22);
+      box-shadow: 0 0 14px rgba(30, 230, 96, 0.24);
     }
 
-    .mine-btn {
-      color: #c2ffd6;
-      border-color: rgba(74, 234, 128, 0.34);
-    }
-
-    .breach-btn {
-      color: rgba(255, 152, 160, 0.84);
-      border-color: rgba(255, 68, 86, 0.32);
-    }
-
-    .breach-btn:hover {
-      background: rgba(86, 14, 22, 0.6);
-      color: #ffe2e5;
-      border-color: rgba(255, 86, 102, 0.6);
-    }
-
-    .breach-btn[aria-pressed="true"] {
-      background: var(--breach-bg);
-      color: #ffe8ea;
-      border-color: var(--breach-border);
-      box-shadow: 0 0 18px rgba(255, 38, 58, 0.34);
-    }
+    .mine-btn { color: #c4ffd8; border-color: rgba(74, 234, 128, 0.36); }
+    .breach-btn { color: rgba(255, 152, 160, 0.86); border-color: rgba(255, 68, 86, 0.34); }
+    .breach-btn:hover { background: rgba(86, 14, 22, 0.62); color: #ffe4e6; border-color: rgba(255, 86, 102, 0.64); }
+    .breach-btn[aria-pressed="true"] { background: var(--breach-bg); color: #ffeaec; border-color: var(--breach-border); box-shadow: 0 0 18px rgba(255, 38, 58, 0.35); }
 
     .slider-label {
       display: inline-flex;
@@ -205,31 +190,18 @@
       accent-color: var(--accent);
     }
 
-    body.breach-active input[type="range"].dimmer-slider {
-      accent-color: #ff2a3c;
-    }
+    body.breach-active input[type="range"].dimmer-slider { accent-color: #ff2a3c; }
 
-    :fullscreen .controls {
-      display: none;
-    }
-
-    :fullscreen .app-shell {
-      max-width: none;
-      width: 100vw;
-      height: 100vh;
-      justify-content: center;
-    }
-
-    :fullscreen .stage-wrap {
-      border-radius: 0;
-      border: none;
-    }
+    :fullscreen .controls { display: none; }
+    :fullscreen .app-shell { max-width: none; width: 100vw; height: 100vh; justify-content: center; }
+    :fullscreen .stage-wrap { border-radius: 0; border: none; }
   </style>
 </head>
 <body>
   <main class="app-shell">
     <div id="stageWrap" class="stage-wrap">
-      <canvas id="glCanvas" aria-label="Real-time 3D raytraced Volcanic Obsidian Matrix Bitcoin Blockclock"></canvas>
+      <canvas id="rainCanvas" aria-hidden="true"></canvas>
+      <canvas id="glCanvas" aria-label="Real-time 3D raytraced Obsidian Matrix Bitcoin Blockclock"></canvas>
       <div class="hud-overlay">
         <span id="hudLeft">BITCOIN BLOCK HEIGHT</span>
         <span class="hud-center">DRAG TO ORBIT 3D · DOUBLE-CLICK RESET</span>
@@ -249,11 +221,11 @@
         <button id="mineBtn" class="ctrl-btn mine-btn" title="Trigger a Matrix new-block hash surge (Space)">Mine</button>
         <button id="breachBtn" class="ctrl-btn breach-btn" aria-pressed="false" title="Toggle Red-Alert Sentinel Breach mode (B)">Breach</button>
         <button id="audioBtn" class="ctrl-btn" aria-pressed="false" title="Toggle analog ballast hum & Geiger relay audio (A)">Audio</button>
-        <button id="rainBtn" class="ctrl-btn" aria-pressed="true" title="Toggle Matrix rain threads (R)">Rain</button>
+        <button id="rainBtn" class="ctrl-btn" aria-pressed="true" title="Toggle Matrix digital rain (R)">Rain</button>
         <button id="fsBtn" class="ctrl-btn" title="Toggle fullscreen display (F)">Full</button>
         <label class="slider-label">
           <span>HV</span>
-          <input id="glowSlider" class="dimmer-slider" type="range" min="40" max="100" value="92" aria-label="Cathode voltage brightness" />
+          <input id="glowSlider" class="dimmer-slider" type="range" min="45" max="100" value="90" aria-label="Cathode voltage brightness" />
         </label>
       </div>
     </div>
@@ -261,6 +233,8 @@
 
   <script>
     (() => {
+      const rainCanvas = document.getElementById('rainCanvas');
+      const rainCtx = rainCanvas.getContext('2d', { alpha: false });
       const canvas = document.getElementById('glCanvas');
       const stageWrap = document.getElementById('stageWrap');
       const hudLeft = document.getElementById('hudLeft');
@@ -274,7 +248,8 @@
       const glowSlider = document.getElementById('glowSlider');
 
       const gl = canvas.getContext('webgl', {
-        alpha: false,
+        alpha: true,
+        premultipliedAlpha: true,
         antialias: false,
         depth: false,
         stencil: false,
@@ -287,8 +262,130 @@
       }
 
       // ============================================================
-      // 1. BAKE HIGH-RES 512x512 EUCLIDEAN SDF ATLAS FOR 12 BENT-TUBE GLYPHS
-      //    Indices: 0..9 = '0'..'9', 10 = '₿', 11 = '$', 12 = blank
+      // 1. AUTHENTIC 1999 MATRIX DIGITAL RAIN LAYER (NATIVE RETINA CRISP!)
+      //    Renders behind AND visibly through the crystal-clear 3D glass domes!
+      // ============================================================
+      const MATRIX_CHARS = 'ｦｧｨｩｪｫｬｭｮｯｰｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789Z:."=*+-<>';
+      let rainCols = [];
+      let rainW = 800, rainH = 400, rainDpr = 1;
+
+      function initRainColumns(w, h) {
+        rainCols = [];
+        // Two depth planes: distant dim fine columns + closer sharp hero katakana streams
+        const planes = [
+          { fontSize: Math.max(10, Math.round(w * 0.011)), speedMin: 38, speedMax: 78, alphaScale: 0.42 },
+          { fontSize: Math.max(13, Math.round(w * 0.015)), speedMin: 72, speedMax: 138, alphaScale: 0.92 }
+        ];
+        for (const pl of planes) {
+          const step = Math.round(pl.fontSize * 1.18);
+          const count = Math.ceil(w / step);
+          for (let i = 0; i < count; i++) {
+            const trail = 10 + Math.floor(Math.random() * 14);
+            const chars = Array.from({ length: trail }, () => MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)]);
+            rainCols.push({
+              x: i * step + step * 0.5,
+              y: Math.random() * (h + trail * pl.fontSize) - trail * pl.fontSize * 0.5,
+              speed: pl.speedMin + Math.random() * (pl.speedMax - pl.speedMin),
+              fontSize: pl.fontSize,
+              alphaScale: pl.alphaScale,
+              trail,
+              chars,
+              mutTimer: Math.random() * 0.14
+            });
+          }
+        }
+      }
+
+      function renderMatrixRain(dt, breach, surge, active) {
+        rainCtx.save();
+        rainCtx.scale(rainDpr, rainDpr);
+
+        // Deep cinema Matrix obsidian-emerald / crimson void
+        const bgGrad = rainCtx.createRadialGradient(
+          rainW * 0.5, rainH * 0.38, rainW * 0.04,
+          rainW * 0.5, rainH * 0.46, rainW * 0.76
+        );
+        const r0 = Math.round(2 + breach * 14);
+        const g0 = Math.round(11 * (1 - breach) + 2 * breach);
+        const b0 = Math.round(5 * (1 - breach) + 3 * breach);
+        bgGrad.addColorStop(0, `rgb(${r0},${g0},${b0})`);
+        bgGrad.addColorStop(0.58, '#010302');
+        bgGrad.addColorStop(1, '#000101');
+        rainCtx.fillStyle = bgGrad;
+        rainCtx.fillRect(0, 0, rainW, rainH);
+
+        if (active || surge > 0.04) {
+          const masterAlpha = (active ? 1.0 : 0.0) + surge * 0.65;
+          const speedBoost = (1 + surge * 2.4) * (1 + breach * 0.45);
+          rainCtx.textAlign = 'center';
+          rainCtx.textBaseline = 'middle';
+
+          const leadR = Math.round(198 + 57 * breach);
+          const leadG = Math.round(255 - 52 * breach);
+          const leadB = Math.round(212 - 12 * breach);
+
+          const nearR = Math.round(42 * (1 - breach) + 255 * breach);
+          const nearG = Math.round(255 * (1 - breach) + 56 * breach);
+          const nearB = Math.round(104 * (1 - breach) + 64 * breach);
+
+          const bodyR = Math.round(6 * (1 - breach) + 215 * breach);
+          const bodyG = Math.round(196 * (1 - breach) + 22 * breach);
+          const bodyB = Math.round(54 * (1 - breach) + 32 * breach);
+
+          const headGlow = breach > 0.5 ? 'rgba(255,48,64,0.85)' : 'rgba(18,255,82,0.85)';
+
+          for (let i = 0; i < rainCols.length; i++) {
+            const c = rainCols[i];
+            c.y += c.speed * speedBoost * dt;
+            c.mutTimer -= dt;
+            if (c.mutTimer <= 0) {
+              c.mutTimer = 0.06 + Math.random() * 0.12;
+              const idx = Math.floor(Math.random() * c.trail);
+              c.chars[idx] = MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)];
+            }
+            if (c.y - c.trail * c.fontSize > rainH + 20) {
+              c.y = -Math.random() * rainH * 0.35;
+            }
+
+            rainCtx.font = `600 ${c.fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+            const lineH = c.fontSize * 1.08;
+
+            // Gentle atmospheric depth-of-field attenuation directly behind the 7 tubes so digits stay razor-legible
+            const nx = (c.x - rainW * 0.5) / (rainW * 0.36);
+            const centerAtten = 0.58 + 0.42 * Math.min(1, nx * nx);
+
+            for (let k = 0; k < c.trail; k++) {
+              const gy = c.y - k * lineH;
+              if (gy < -c.fontSize || gy > rainH * 0.78) continue;
+              const fade = Math.pow(1 - k / c.trail, 1.5);
+              // Fade cleanly into the obsidian tabletop horizon
+              const horizMask = gy > rainH * 0.54 ? Math.max(0, 1 - (gy - rainH * 0.54) / (rainH * 0.24)) : 1.0;
+              // Soft top mask behind HUD bar
+              const topMask = gy < 32 ? Math.max(0.18, gy / 32) : 1.0;
+              const a = Math.min(0.95, fade * c.alphaScale * masterAlpha * horizMask * topMask * centerAtten);
+              if (a < 0.025) continue;
+
+              if (k === 0) {
+                rainCtx.shadowColor = headGlow;
+                rainCtx.shadowBlur = 7;
+                rainCtx.fillStyle = `rgba(${leadR},${leadG},${leadB},${Math.min(1, a * 1.25).toFixed(3)})`;
+                rainCtx.fillText(c.chars[k], c.x, gy);
+                rainCtx.shadowBlur = 0;
+              } else if (k === 1) {
+                rainCtx.fillStyle = `rgba(${nearR},${nearG},${nearB},${(a * 0.96).toFixed(3)})`;
+                rainCtx.fillText(c.chars[k], c.x, gy);
+              } else {
+                rainCtx.fillStyle = `rgba(${bodyR},${bodyG},${bodyB},${(a * 0.84).toFixed(3)})`;
+                rainCtx.fillText(c.chars[k], c.x, gy);
+              }
+            }
+          }
+        }
+        rainCtx.restore();
+      }
+
+      // ============================================================
+      // 2. HIGH-PRECISION 512x512 EUCLIDEAN SDF ATLAS (maxDist=0.28 for 2x sharper edges!)
       // ============================================================
       function sampleCubic(p0, p1, p2, p3, n) {
         const pts = [];
@@ -315,94 +412,88 @@
       }
 
       function ptsToSegs(pts, out) {
-        for (let i = 0; i < pts.length - 1; i++) {
-          out.push([pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]]);
-        }
+        for (let i = 0; i < pts.length - 1; i++) out.push([pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]]);
       }
 
       function getGlyphSegments(idx) {
         const segs = [];
         const addLine = (a, b) => segs.push([a[0], 1 - a[1], b[0], 1 - b[1]]);
-        const addCubic = (a, b, c, d, n = 10) => {
-          ptsToSegs(sampleCubic([a[0], 1 - a[1]], [b[0], 1 - b[1]], [c[0], 1 - c[1]], [d[0], 1 - d[1]], n), segs);
-        };
-        const addQuad = (a, b, c, n = 8) => {
-          ptsToSegs(sampleQuad([a[0], 1 - a[1]], [b[0], 1 - b[1]], [c[0], 1 - c[1]], n), segs);
-        };
+        const addCubic = (a, b, c, d, n = 12) => ptsToSegs(sampleCubic([a[0], 1 - a[1]], [b[0], 1 - b[1]], [c[0], 1 - c[1]], [d[0], 1 - d[1]], n), segs);
+        const addQuad = (a, b, c, n = 8) => ptsToSegs(sampleQuad([a[0], 1 - a[1]], [b[0], 1 - b[1]], [c[0], 1 - c[1]], n), segs);
 
         switch (idx) {
           case 0:
-            addCubic([0.50, 0.12], [0.80, 0.12], [0.80, 0.36], [0.80, 0.50], 10);
-            addCubic([0.80, 0.50], [0.80, 0.64], [0.80, 0.88], [0.50, 0.88], 10);
-            addCubic([0.50, 0.88], [0.20, 0.88], [0.20, 0.64], [0.20, 0.50], 10);
-            addCubic([0.20, 0.50], [0.20, 0.36], [0.20, 0.12], [0.50, 0.12], 10);
+            addCubic([0.50, 0.11], [0.80, 0.11], [0.80, 0.35], [0.80, 0.50]);
+            addCubic([0.80, 0.50], [0.80, 0.65], [0.80, 0.89], [0.50, 0.89]);
+            addCubic([0.50, 0.89], [0.20, 0.89], [0.20, 0.65], [0.20, 0.50]);
+            addCubic([0.20, 0.50], [0.20, 0.35], [0.20, 0.11], [0.50, 0.11]);
             break;
           case 1:
-            addQuad([0.31, 0.27], [0.46, 0.19], [0.54, 0.12], 6);
-            addLine([0.54, 0.12], [0.54, 0.88]);
+            addQuad([0.30, 0.27], [0.46, 0.19], [0.54, 0.11], 8);
+            addLine([0.54, 0.11], [0.54, 0.89]);
             break;
           case 2:
-            addCubic([0.21, 0.30], [0.21, 0.09], [0.79, 0.09], [0.79, 0.31], 12);
-            addCubic([0.79, 0.31], [0.79, 0.48], [0.54, 0.58], [0.21, 0.86], 10);
-            addLine([0.21, 0.86], [0.81, 0.86]);
+            addCubic([0.21, 0.30], [0.21, 0.08], [0.79, 0.08], [0.79, 0.31], 14);
+            addCubic([0.79, 0.31], [0.79, 0.48], [0.54, 0.58], [0.20, 0.87]);
+            addLine([0.20, 0.87], [0.81, 0.87]);
             break;
           case 3:
-            addCubic([0.23, 0.25], [0.26, 0.10], [0.78, 0.10], [0.78, 0.29], 10);
-            addCubic([0.78, 0.29], [0.78, 0.44], [0.60, 0.47], [0.43, 0.48], 8);
-            addCubic([0.43, 0.48], [0.65, 0.49], [0.81, 0.56], [0.81, 0.71], 8);
-            addCubic([0.81, 0.71], [0.81, 0.90], [0.25, 0.91], [0.20, 0.75], 10);
+            addCubic([0.23, 0.24], [0.26, 0.09], [0.78, 0.09], [0.78, 0.29]);
+            addCubic([0.78, 0.29], [0.78, 0.44], [0.60, 0.47], [0.42, 0.48], 10);
+            addCubic([0.42, 0.48], [0.65, 0.49], [0.81, 0.56], [0.81, 0.71], 10);
+            addCubic([0.81, 0.71], [0.81, 0.91], [0.25, 0.92], [0.20, 0.75]);
             break;
           case 4:
-            addLine([0.65, 0.88], [0.65, 0.13]);
-            addLine([0.64, 0.13], [0.19, 0.64]);
-            addLine([0.19, 0.64], [0.82, 0.64]);
+            addLine([0.65, 0.89], [0.65, 0.12]);
+            addLine([0.64, 0.12], [0.18, 0.64]);
+            addLine([0.18, 0.64], [0.82, 0.64]);
             break;
           case 5:
-            addLine([0.76, 0.13], [0.28, 0.13]);
-            addLine([0.27, 0.13], [0.24, 0.46]);
-            addCubic([0.24, 0.46], [0.36, 0.38], [0.80, 0.39], [0.80, 0.66], 10);
-            addCubic([0.80, 0.66], [0.80, 0.90], [0.27, 0.91], [0.20, 0.76], 10);
+            addLine([0.76, 0.12], [0.27, 0.12]);
+            addLine([0.27, 0.12], [0.24, 0.46]);
+            addCubic([0.24, 0.46], [0.36, 0.38], [0.80, 0.39], [0.80, 0.66]);
+            addCubic([0.80, 0.66], [0.80, 0.91], [0.27, 0.92], [0.20, 0.76]);
             break;
           case 6:
-            addCubic([0.73, 0.19], [0.64, 0.09], [0.24, 0.10], [0.20, 0.47], 10);
-            addCubic([0.20, 0.47], [0.18, 0.76], [0.29, 0.88], [0.51, 0.88], 10);
-            addCubic([0.51, 0.88], [0.76, 0.88], [0.81, 0.74], [0.81, 0.65], 8);
-            addCubic([0.81, 0.65], [0.81, 0.47], [0.43, 0.41], [0.24, 0.55], 10);
+            addCubic([0.73, 0.18], [0.64, 0.08], [0.24, 0.09], [0.20, 0.47]);
+            addCubic([0.20, 0.47], [0.18, 0.76], [0.29, 0.89], [0.51, 0.89]);
+            addCubic([0.51, 0.89], [0.76, 0.89], [0.81, 0.74], [0.81, 0.65], 10);
+            addCubic([0.81, 0.65], [0.81, 0.46], [0.43, 0.41], [0.24, 0.55]);
             break;
           case 7:
-            addLine([0.20, 0.13], [0.80, 0.13]);
-            addCubic([0.80, 0.13], [0.63, 0.40], [0.48, 0.63], [0.39, 0.88], 10);
+            addLine([0.19, 0.12], [0.81, 0.12]);
+            addCubic([0.81, 0.12], [0.63, 0.40], [0.48, 0.63], [0.39, 0.89]);
             break;
           case 8:
-            addCubic([0.50, 0.47], [0.22, 0.45], [0.22, 0.12], [0.50, 0.12], 10);
-            addCubic([0.50, 0.12], [0.78, 0.12], [0.78, 0.45], [0.50, 0.47], 10);
-            addCubic([0.50, 0.47], [0.18, 0.49], [0.18, 0.88], [0.50, 0.88], 10);
-            addCubic([0.50, 0.88], [0.82, 0.88], [0.82, 0.49], [0.50, 0.47], 10);
+            addCubic([0.50, 0.47], [0.22, 0.45], [0.22, 0.11], [0.50, 0.11]);
+            addCubic([0.50, 0.11], [0.78, 0.11], [0.78, 0.45], [0.50, 0.47]);
+            addCubic([0.50, 0.47], [0.18, 0.49], [0.18, 0.89], [0.50, 0.89]);
+            addCubic([0.50, 0.89], [0.82, 0.89], [0.82, 0.49], [0.50, 0.47]);
             break;
           case 9:
-            addCubic([0.27, 0.81], [0.36, 0.91], [0.76, 0.90], [0.80, 0.53], 10);
-            addCubic([0.80, 0.53], [0.82, 0.24], [0.71, 0.12], [0.49, 0.12], 10);
-            addCubic([0.49, 0.12], [0.24, 0.12], [0.19, 0.26], [0.19, 0.35], 8);
-            addCubic([0.19, 0.35], [0.19, 0.53], [0.57, 0.59], [0.76, 0.45], 10);
+            addCubic([0.27, 0.82], [0.36, 0.92], [0.76, 0.91], [0.80, 0.53]);
+            addCubic([0.80, 0.53], [0.82, 0.24], [0.71, 0.11], [0.49, 0.11]);
+            addCubic([0.49, 0.11], [0.24, 0.11], [0.19, 0.26], [0.19, 0.35], 10);
+            addCubic([0.19, 0.35], [0.19, 0.54], [0.57, 0.59], [0.76, 0.45]);
             break;
           case 10:
-            addLine([0.28, 0.81], [0.28, 0.19]);
-            addLine([0.28, 0.19], [0.56, 0.19]);
-            addCubic([0.56, 0.19], [0.78, 0.19], [0.78, 0.48], [0.56, 0.48], 10);
-            addLine([0.56, 0.48], [0.32, 0.48]);
-            addCubic([0.55, 0.48], [0.82, 0.48], [0.82, 0.81], [0.56, 0.81], 10);
-            addLine([0.56, 0.81], [0.28, 0.81]);
-            addLine([0.40, 0.08], [0.40, 0.18]);
-            addLine([0.55, 0.08], [0.55, 0.18]);
-            addLine([0.40, 0.82], [0.40, 0.92]);
-            addLine([0.55, 0.82], [0.55, 0.92]);
+            addLine([0.28, 0.82], [0.28, 0.18]);
+            addLine([0.28, 0.18], [0.56, 0.18]);
+            addCubic([0.56, 0.18], [0.78, 0.18], [0.78, 0.48], [0.56, 0.48]);
+            addLine([0.56, 0.48], [0.31, 0.48]);
+            addCubic([0.55, 0.48], [0.82, 0.48], [0.82, 0.82], [0.56, 0.82]);
+            addLine([0.56, 0.82], [0.28, 0.82]);
+            addLine([0.40, 0.07], [0.40, 0.17]);
+            addLine([0.55, 0.07], [0.55, 0.17]);
+            addLine([0.40, 0.83], [0.40, 0.93]);
+            addLine([0.55, 0.83], [0.55, 0.93]);
             break;
           case 11:
-            addCubic([0.75, 0.26], [0.72, 0.13], [0.24, 0.13], [0.24, 0.30], 10);
-            addCubic([0.24, 0.30], [0.24, 0.47], [0.77, 0.46], [0.77, 0.67], 10);
-            addCubic([0.77, 0.67], [0.77, 0.85], [0.26, 0.85], [0.23, 0.72], 10);
-            addLine([0.50, 0.08], [0.50, 0.16]);
-            addLine([0.50, 0.83], [0.50, 0.92]);
+            addCubic([0.75, 0.25], [0.72, 0.12], [0.24, 0.12], [0.24, 0.30]);
+            addCubic([0.24, 0.30], [0.24, 0.47], [0.77, 0.46], [0.77, 0.67]);
+            addCubic([0.77, 0.67], [0.77, 0.86], [0.26, 0.86], [0.23, 0.72]);
+            addLine([0.50, 0.07], [0.50, 0.16]);
+            addLine([0.50, 0.83], [0.50, 0.93]);
             break;
         }
         return segs;
@@ -415,7 +506,7 @@
         const pixels = new Uint8Array(SIZE * SIZE * 4);
         pixels.fill(255);
 
-        const maxDist = 0.55;
+        const maxDist = 0.28; // 2x tighter range = 2x sharper anti-aliased SDF edge precision!
         for (let g = 0; g < 12; g++) {
           const segs = getGlyphSegments(g);
           const ox = (g % COLS) * CELL;
@@ -440,10 +531,7 @@
               }
               const enc = Math.min(255, Math.max(0, Math.round((Math.sqrt(minD2) / maxDist) * 255)));
               const idx = (rowOff + ox + px) * 4;
-              pixels[idx] = enc;
-              pixels[idx + 1] = enc;
-              pixels[idx + 2] = enc;
-              pixels[idx + 3] = 255;
+              pixels[idx] = enc; pixels[idx + 1] = enc; pixels[idx + 2] = enc; pixels[idx + 3] = 255;
             }
           }
         }
@@ -459,174 +547,121 @@
       }
 
       // ============================================================
-      // 2. RAZOR-SHARP ANALYTIC 3D RAYTRACED WEBGL GLSL SHADER
-      //    - Exact refraction origin at glass entry pEntry (ZERO mirroring / ZERO dome smear!)
-      //    - Exact analytic Z-plane filament intersection (ZERO step banding, ultra-crisp 60fps!)
-      //    - Real 3D stacked unlit metallic cathode wire parallax + brass stem pins + anode cage
-      //    - Chiseled 3D Volcanic Obsidian Monolith with true 3D mirror reflections & GGX specular
+      // 3. ARCHITECTURAL 3D WEBGL RAYTRACER (PREMULTIPLIED ALPHA OVER MATRIX RAIN!)
+      //    - Razor-sharp precision-chamfered mirror-black obsidian monolith (zero plastic bump!)
+      //    - Seamless crystal-clear 3D blown-glass vacuum tubes (zero dome cutoff!)
+      //    - Surgical, crisp incandescent light-tube filaments (zero milky haze!)
       // ============================================================
       const VERT_SRC = `
         attribute vec2 aPos;
         varying vec2 vUv;
-        void main() {
-          vUv = aPos * 0.5 + 0.5;
-          gl_Position = vec4(aPos, 0.0, 1.0);
-        }
+        void main() { vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }
       `;
 
       const FRAG_SRC = `
         precision highp float;
 
         varying vec2 vUv;
-
         uniform vec2 uRes;
         uniform float uTime;
         uniform sampler2D uAtlas;
         uniform vec2 uCamAngles;
-        uniform float uGlow;
-        uniform float uBreach;
-        uniform float uRain;
-        uniform float uSurge;
-
-        uniform vec4 uCur0;
-        uniform vec4 uCur1;
-        uniform vec4 uPrev0;
-        uniform vec4 uPrev1;
-        uniform vec4 uCurA0;
-        uniform vec4 uCurA1;
-        uniform vec4 uPrevA0;
-        uniform vec4 uPrevA1;
-        uniform vec4 uVolt0;
-        uniform vec4 uVolt1;
-        uniform float uColonPulse;
+        uniform float uGlow, uBreach, uSurge, uColonPulse;
+        uniform vec4 uCur0, uCur1, uPrev0, uPrev1, uCurA0, uCurA1, uPrevA0, uPrevA1, uVolt0, uVolt1;
 
         const float PI = 3.14159265;
-        const float TUBE_SPACING = 0.72;
-        const float TUBE_R = 0.255;
-        const float BASE_H = 0.42;
-        const float SOCKET_H = 0.11;
-        const float TUBE_BOT = 0.50;
-        const float DOME_CY = 1.62;
+        const float TUBE_SPACING = 0.70;
+        const float TUBE_R = 0.245;
+        const float BASE_H = 0.36;
+        const float SOCKET_H = 0.10;
+        const float TUBE_BOT = 0.44;
+        const float DOME_CY = 1.54;
 
         float getF7(vec4 a, vec4 b, int idx) {
-          if (idx == 0) return a.x;
-          if (idx == 1) return a.y;
-          if (idx == 2) return a.z;
-          if (idx == 3) return a.w;
-          if (idx == 4) return b.x;
-          if (idx == 5) return b.y;
+          if (idx == 0) return a.x; if (idx == 1) return a.y; if (idx == 2) return a.z;
+          if (idx == 3) return a.w; if (idx == 4) return b.x; if (idx == 5) return b.y;
           return b.z;
         }
-
-        float tubeCenterX(int i) {
-          return (float(i) - 3.0) * TUBE_SPACING;
-        }
-
-        float hash31(vec3 p) {
-          p = fract(p * 0.1031);
-          p += dot(p, p.yzx + 33.33);
-          return fract((p.x + p.y) * p.z);
-        }
-
-        float noise3(vec3 p) {
-          vec3 i = floor(p);
-          vec3 f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          float n000 = hash31(i + vec3(0.0, 0.0, 0.0));
-          float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
-          float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
-          float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
-          float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
-          float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
-          float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
-          float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
-          return mix(
-            mix(mix(n000, n100, f.x), mix(n010, n110, f.x), f.y),
-            mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y),
-            f.z
-          );
-        }
-
-        // Authentic volcanic obsidian conchoidal cleavage facets + sharp glassy ridges
-        float obsidianRelief(vec3 p) {
-          float n1 = noise3(p * 2.5);
-          float n2 = noise3(p * 7.2 + vec3(4.1, 1.7, 2.9));
-          float n3 = noise3(p * 19.0);
-          float conch = abs(n1 - 0.5) * 2.0;
-          float ridge = 1.0 - abs(n2 - 0.5) * 2.0;
-          return conch * 0.56 + ridge * ridge * 0.30 + n3 * 0.14;
-        }
+        float tubeCenterX(int i) { return (float(i) - 3.0) * TUBE_SPACING; }
 
         float sampleGlyphSdf(float glyphIdx, vec2 uv) {
           float gi = floor(glyphIdx + 0.5);
-          if (gi > 11.5) return 0.55;
+          if (gi > 11.5) return 0.28;
           float col = mod(gi, 4.0);
           float row = floor((gi + 0.1) * 0.25);
           if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
             vec2 clamped = clamp(uv, 0.0, 1.0);
-            return texture2D(uAtlas, (vec2(col, row) + clamped) * 0.25).r * 0.55 + length(uv - clamped);
+            return texture2D(uAtlas, (vec2(col, row) + clamped) * 0.25).r * 0.28 + length(uv - clamped);
           }
-          return texture2D(uAtlas, (vec2(col, row) + uv) * 0.25).r * 0.55;
+          return texture2D(uAtlas, (vec2(col, row) + uv) * 0.25).r * 0.28;
         }
 
-        float sdRoundBox(vec3 p, vec3 b, float r) {
+        // Precision-machined 45-degree chamfered obsidian monolith (razor-flat volcanic glass!)
+        float sdChamferBox(vec3 p, vec3 b, float ch) {
           vec3 q = abs(p) - b;
-          return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
+          float dBox = length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0);
+          float bevelYZ = (q.y + q.z + ch) * 0.7071;
+          float bevelXY = (q.x + q.y + ch) * 0.7071;
+          float bevelXZ = (q.x + q.z + ch) * 0.7071;
+          return max(dBox, max(bevelYZ, max(bevelXY, bevelXZ))) - 0.004;
         }
 
-        // Sculpted 3D chiseled volcanic obsidian monolith plinth
         float sdObsidianBase(vec3 p) {
-          vec3 q = p - vec3(0.0, BASE_H * 0.5, 0.0);
-          float taper = 1.0 + 0.07 * (BASE_H * 0.5 - q.y);
-          float dBox = sdRoundBox(q, vec3(2.74 * taper, BASE_H * 0.5 - 0.028, 0.56 * taper), 0.028);
-          float groove = abs(p.y - 0.13) - 0.011;
-          return mix(dBox, max(dBox, -max(groove, -(abs(p.z) - 0.55))), 0.35);
+          // Upper precision-lapped volcanic obsidian monolith deck
+          vec3 qTop = p - vec3(0.0, 0.255, 0.0);
+          float upperSlab = sdChamferBox(qTop, vec3(2.68, 0.135, 0.51), 0.036);
+          // Stepped recessed sub-plinth (creates a crisp luxury architectural shadow line!)
+          vec3 qMid = p - vec3(0.0, 0.082, 0.0);
+          float midPlinth = sdChamferBox(qMid, vec3(2.58, 0.052, 0.45), 0.014);
+          // Shadow floating foot
+          vec3 qFoot = p - vec3(0.0, 0.018, 0.0);
+          float foot = sdChamferBox(qFoot, vec3(2.48, 0.018, 0.39), 0.006);
+          return min(upperSlab, min(midPlinth, foot));
         }
 
-        // 7 Machined dark titanium/brass cylindrical tube sockets
+        // 7 Precision-milled blackened-titanium cylindrical sockets with stepped lip collar
         float sdSockets(vec3 p) {
           float xRep = clamp(floor(p.x / TUBE_SPACING + 3.5), 0.0, 6.0);
           float cx = (xRep - 3.0) * TUBE_SPACING;
-          vec3 q = p - vec3(cx, BASE_H + SOCKET_H * 0.45, 0.0);
-          float rCyl = length(q.xz) - (TUBE_R * 1.07);
-          float yCyl = abs(q.y) - SOCKET_H * 0.5;
-          return length(max(vec2(rCyl, yCyl), 0.0)) + min(max(rCyl, yCyl), 0.0) - 0.014;
+          vec3 q = p - vec3(cx, 0.415, 0.0);
+          float rCyl = length(q.xz) - (TUBE_R * 1.055);
+          float yCyl = abs(q.y) - 0.048;
+          float dMain = length(max(vec2(rCyl, yCyl), 0.0)) + min(max(rCyl, yCyl), 0.0) - 0.007;
+          // Subtle base flange ring seating into the obsidian deck
+          vec3 qRim = p - vec3(cx, 0.388, 0.0);
+          float rRim = length(qRim.xz) - (TUBE_R * 1.13);
+          float yRim = abs(qRim.y) - 0.013;
+          float dRim = length(max(vec2(rRim, yRim), 0.0)) + min(max(rRim, yRim), 0.0) - 0.004;
+          return min(dMain, dRim);
         }
 
         float mapSolid(vec3 p, out float matId) {
           float dObs = sdObsidianBase(p);
           float dSock = sdSockets(p);
-          if (dSock < dObs) {
-            matId = 2.0;
-            return dSock;
-          }
-          matId = 1.0;
-          return dObs;
+          if (dSock < dObs) { matId = 2.0; return dSock; }
+          matId = 1.0; return dObs;
         }
 
-        vec3 calcSolidNormal(vec3 p, float matId) {
-          vec2 e = vec2(0.0025, 0.0);
+        vec3 calcSolidNormal(vec3 p) {
+          vec2 e = vec2(0.0018, 0.0);
           float m;
-          vec3 n = normalize(vec3(
+          return normalize(vec3(
             mapSolid(p + e.xyy, m) - mapSolid(p - e.xyy, m),
             mapSolid(p + e.yxy, m) - mapSolid(p - e.yxy, m),
             mapSolid(p + e.yyx, m) - mapSolid(p - e.yyx, m)
           ));
-          if (matId < 1.5) {
-            float eps = 0.014;
-            float r0 = obsidianRelief(p);
-            vec3 grad = vec3(
-              obsidianRelief(p + vec3(eps, 0.0, 0.0)) - r0,
-              obsidianRelief(p + vec3(0.0, eps, 0.0)) - r0,
-              obsidianRelief(p + vec3(0.0, 0.0, eps)) - r0
-            ) / eps;
-            float facetStrength = mix(0.095, 0.014, smoothstep(0.60, 0.94, n.y));
-            n = normalize(n - grad * facetStrength);
-          }
-          return n;
         }
 
-        // Exact analytic ray intersection with blown-glass vacuum tube (cylinder + hemispherical dome)
+        // Subtle volcanic obsidian glassy conchoidal flow-band micro-sheen (ultra-smooth mineral sheen, never bumpy!)
+        vec3 obsidianSheenNormal(vec3 p, vec3 N) {
+          float f1 = sin(p.x * 2.4 + p.y * 5.2 + sin(p.x * 1.15 - p.z * 2.2) * 1.6);
+          float f2 = cos(p.x * 4.1 - p.z * 3.4 + f1 * 0.7);
+          float frontMask = smoothstep(0.35, 0.85, abs(N.z)) * smoothstep(0.11, 0.16, p.y);
+          vec3 pert = vec3(f1 * 0.011, f2 * 0.013, 0.0) * (0.35 + 0.65 * frontMask);
+          return normalize(N + pert);
+        }
+
+        // Analytic blown-glass vacuum bulb + authentic top glass evacuation pip (exhaust tip!)
         bool intersectGlassTube(vec3 ro, vec3 rd, float cx, out float tEnter, out float tExit, out vec3 nEnter, out vec3 nExit) {
           vec3 lro = ro - vec3(cx, 0.0, 0.0);
           float a = dot(rd.xz, rd.xz);
@@ -643,46 +678,46 @@
           float cs = dot(sro, sro) - TUBE_R * TUBE_R;
           float discS = bs * bs - cs;
 
-          tEnter = 1e5;
-          tExit = -1e5;
-          nEnter = vec3(0.0, 1.0, 0.0);
-          nExit = vec3(0.0, 1.0, 0.0);
+          tEnter = 1e5; tExit = -1e5;
+          nEnter = vec3(0.0, 1.0, 0.0); nExit = vec3(0.0, 1.0, 0.0);
 
           if (tc0 > 0.0) {
             vec3 p = lro + rd * tc0;
-            if (p.y >= TUBE_BOT && p.y <= DOME_CY) {
-              tEnter = tc0;
-              nEnter = normalize(vec3(p.x, 0.0, p.z));
-            }
+            if (p.y >= TUBE_BOT && p.y <= DOME_CY) { tEnter = tc0; nEnter = normalize(vec3(p.x, 0.0, p.z)); }
           }
           if (tc1 > 0.0) {
             vec3 p = lro + rd * tc1;
-            if (p.y >= TUBE_BOT && p.y <= DOME_CY) {
-              tExit = tc1;
-              nExit = normalize(vec3(p.x, 0.0, p.z));
-            }
+            if (p.y >= TUBE_BOT && p.y <= DOME_CY) { tExit = tc1; nExit = normalize(vec3(p.x, 0.0, p.z)); }
           }
-
           if (discS >= 0.0) {
             float ss = sqrt(discS);
-            float ts0 = -bs - ss;
-            float ts1 = -bs + ss;
+            float ts0 = -bs - ss, ts1 = -bs + ss;
             if (ts0 > 0.0) {
               vec3 p = lro + rd * ts0;
-              if (p.y >= DOME_CY && ts0 < tEnter) {
-                tEnter = ts0;
-                nEnter = normalize(p - vec3(0.0, DOME_CY, 0.0));
-              }
+              if (p.y >= DOME_CY && ts0 < tEnter) { tEnter = ts0; nEnter = normalize(p - vec3(0.0, DOME_CY, 0.0)); }
             }
             if (ts1 > 0.0) {
               vec3 p = lro + rd * ts1;
-              if (p.y >= DOME_CY && ts1 > tExit) {
-                tExit = ts1;
-                nExit = normalize(p - vec3(0.0, DOME_CY, 0.0));
-              }
+              if (p.y >= DOME_CY && ts1 > tExit) { tExit = ts1; nExit = normalize(p - vec3(0.0, DOME_CY, 0.0)); }
             }
           }
-
+          // Blown-glass evacuation tip (tiny glass nipple at crown apex like authentic IN-14 / IN-18 tubes)
+          vec3 pro = lro - vec3(0.0, DOME_CY + TUBE_R + 0.012, 0.0);
+          float bp = dot(pro, rd);
+          float cp = dot(pro, pro) - 0.032 * 0.032;
+          float discP = bp * bp - cp;
+          if (discP >= 0.0) {
+            float sp = sqrt(discP);
+            float tp0 = -bp - sp, tp1 = -bp + sp;
+            if (tp0 > 0.0 && tp0 < tEnter) {
+              vec3 p = lro + rd * tp0;
+              if (p.y > DOME_CY + TUBE_R * 0.94) { tEnter = tp0; nEnter = normalize(p - vec3(0.0, DOME_CY + TUBE_R + 0.012, 0.0)); }
+            }
+            if (tp1 > 0.0 && tp1 > tExit) {
+              vec3 p = lro + rd * tp1;
+              if (p.y > DOME_CY + TUBE_R * 0.94) { tExit = tp1; nExit = normalize(p - vec3(0.0, DOME_CY + TUBE_R + 0.012, 0.0)); }
+            }
+          }
           if (abs(rd.y) > 1e-5) {
             float tb = (TUBE_BOT - lro.y) / rd.y;
             if (tb > 0.0) {
@@ -693,47 +728,38 @@
               }
             }
           }
-
           return (tEnter < tExit && tExit > 0.0);
         }
 
-        // Studio softbox lighting environment for crisp 3D glass & obsidian specular reflections
-        vec3 evalStudioEnv(vec3 rd, vec3 colBody, vec3 colHalo) {
-          vec3 env = vec3(0.003, 0.005, 0.004);
-          // Overhead softbox strip
-          float topStrip = smoothstep(0.62, 0.90, rd.y) * smoothstep(0.58, 0.14, abs(rd.z - 0.15));
-          env += vec3(0.45, 0.52, 0.48) * topStrip * 0.55;
-          // Crisp side key strip (gives authentic cylindrical vertical specular highlight on every glass tube!)
-          float sideKey = smoothstep(0.76, 0.96, dot(rd, normalize(vec3(-0.78, 0.32, 0.48))));
-          env += vec3(0.32, 0.40, 0.36) * sideKey * 0.72;
-          // Subtle warm rim edge on right
-          float rightRim = smoothstep(0.80, 0.97, dot(rd, normalize(vec3(0.82, 0.25, 0.38))));
-          env += vec3(0.18, 0.24, 0.22) * rightRim * 0.45;
+        // Photographic studio softboxes tailored for obsidian bevels (tapered laterally so chamfers never look flat!)
+        vec3 evalObsidianEnv(vec3 rd, vec3 colBody) {
+          vec3 env = vec3(0.001, 0.002, 0.0015);
+          float latTaper = smoothstep(0.92, 0.12, abs(rd.x));
+          float topStrip = smoothstep(0.70, 0.94, rd.y) * smoothstep(0.45, 0.08, abs(rd.z - 0.18)) * latTaper;
+          env += mix(vec3(0.26, 0.36, 0.30), colBody * 0.65, 0.25) * topStrip * 0.52;
+          float leftKey = smoothstep(0.86, 0.985, dot(rd, normalize(vec3(-0.72, 0.42, 0.52))));
+          env += vec3(0.42, 0.52, 0.46) * leftKey * 0.65;
+          float rightRim = smoothstep(0.88, 0.99, dot(rd, normalize(vec3(0.76, 0.34, 0.48))));
+          env += colBody * 0.48 * rightRim;
           return env;
         }
 
-        // Ultra-fine atmospheric Matrix rain threads far behind the monolith (no blocky squares!)
-        vec3 evalMatrixBackdrop(vec3 rd, vec3 colBody, vec3 colPlasma) {
-          if (uRain < 0.01 && uSurge < 0.02) return vec3(0.0);
-          if (rd.y < -0.02 || rd.z > 0.1) return vec3(0.0);
-          vec2 p = vec2(rd.x / max(0.35, -rd.z), rd.y / max(0.35, -rd.z));
-          float xScaled = p.x * 48.0;
-          float colId = floor(xScaled);
-          float colDist = abs(fract(xScaled) - 0.5);
-          float thread = smoothstep(0.14, 0.02, colDist);
-          float speed = 0.25 + fract(sin(colId * 91.7) * 43758.5) * 0.45;
-          float phase = fract(p.y * 0.65 + uTime * speed * (0.45 + uSurge * 1.4) + fract(sin(colId * 17.3) * 2931.7));
-          float tail = pow(smoothstep(0.42, 1.0, phase), 3.0);
-          float headSpark = smoothstep(0.965, 1.0, phase);
-          float pulseDash = 0.55 + 0.45 * sin(p.y * 55.0 + colId * 7.1 + floor(uTime * 8.0));
-          float fadeEdge = exp(-p.x * p.x * 0.14) * smoothstep(0.0, 0.14, rd.y) * smoothstep(0.95, 0.25, rd.y);
-          float strength = (uRain * 0.12 + uSurge * 0.26) * uGlow * fadeEdge;
-          vec3 col = mix(colBody, colPlasma, headSpark);
-          return col * thread * (tail * pulseDash + headSpark * 1.4) * strength;
+        // Crisp photographic product-lighting softboxes for blown borosilicate glass cylinders & domes
+        vec3 evalGlassEnv(vec3 rd) {
+          vec3 env = vec3(0.001, 0.002, 0.0015);
+          // Narrow vertical studio key softbox reflection strip on left glass shoulder
+          float leftStrip = smoothstep(0.935, 0.992, dot(normalize(vec2(rd.x, rd.z)), normalize(vec2(-0.74, 0.67)))) * smoothstep(-0.25, 0.18, rd.y) * smoothstep(0.96, 0.60, rd.y);
+          env += vec3(0.78, 0.88, 0.82) * leftStrip * 0.92;
+          // Crisp dome crown studio highlight
+          float crownSpot = smoothstep(0.88, 0.985, dot(rd, normalize(vec3(-0.38, 0.82, 0.42))));
+          env += vec3(0.85, 0.94, 0.88) * crownSpot * 0.85;
+          // Delicate secondary right rim streak
+          float rightStrip = smoothstep(0.945, 0.994, dot(normalize(vec2(rd.x, rd.z)), normalize(vec2(0.82, 0.57)))) * smoothstep(-0.2, 0.25, rd.y) * smoothstep(0.92, 0.52, rd.y);
+          env += vec3(0.32, 0.44, 0.38) * rightStrip * 0.56;
+          return env;
         }
 
-        // Exact analytic evaluation of glowing 3D cathode plane + stacked unlit cathode planes inside Tube i!
-        // ZERO step-banding, ZERO mirroring, ZERO dome smear, 5x faster!
+        // Razor-sharp analytic 3D cathode filament + stacked metal wire digits + brass stem pins
         void evalTubeInteriorExact(
           vec3 pEntryWorld, vec3 rdIn, float segLen, int idx,
           vec3 colCore, vec3 colPlasma, vec3 colBody, vec3 colHalo,
@@ -742,217 +768,188 @@
         ) {
           float cx = tubeCenterX(idx);
           vec3 p0 = pEntryWorld - vec3(cx, 0.0, 0.0);
+          float curDigit = getF7(uCur0, uCur1, idx), prevDigit = getF7(uPrev0, uPrev1, idx);
+          float curA = getF7(uCurA0, uCurA1, idx), prevA = getF7(uPrevA0, uPrevA1, idx), volt = getF7(uVolt0, uVolt1, idx);
+          float effCur = curA * uGlow * volt, effPrev = prevA * uGlow * volt;
 
-          float curDigit = getF7(uCur0, uCur1, idx);
-          float prevDigit = getF7(uPrev0, uPrev1, idx);
-          float curA = getF7(uCurA0, uCurA1, idx);
-          float prevA = getF7(uPrevA0, uPrevA1, idx);
-          float volt = getF7(uVolt0, uVolt1, idx);
-          float effCur = curA * uGlow * volt;
-          float effPrev = prevA * uGlow * volt;
+          emitOut = vec3(0.0); metalOut = vec3(0.0); metalAlpha = 0.0;
 
-          emitOut = vec3(0.0);
-          metalOut = vec3(0.0);
-          metalAlpha = 0.0;
-
-          const float GW = 0.37;
-          const float GH = 0.74;
-          const float GY0 = 0.74;
+          const float GW = 0.355;
+          const float GH = 0.72;
+          const float GY0 = 0.69;
 
           float invRdz = 1.0 / (abs(rdIn.z) < 0.08 ? (rdIn.z >= 0.0 ? 0.08 : -0.08) : rdIn.z);
-          float angleFactor = clamp(1.0 / max(0.32, abs(rdIn.z)), 1.0, 2.2);
 
-          // 1. Exact analytic hit on active glowing cathode plane z = 0.0
+          // 1. Exact hit on active glowing filament plane z = 0.0 (NO hard dome cutoff!)
           float sMain = (0.0 - p0.z) * invRdz;
           if (sMain >= -0.02 && sMain <= segLen + 0.02) {
             vec3 hp = p0 + rdIn * clamp(sMain, 0.0, segLen);
-            // Only inside the cylinder body below the dome curvature (no dome smearing!)
-            if (length(hp.xz) < TUBE_R * 0.96 && hp.y > TUBE_BOT + 0.05 && hp.y < DOME_CY + 0.04) {
+            float radialMask = smoothstep(TUBE_R * 0.98, TUBE_R * 0.80, length(hp.xz));
+            float topFade = smoothstep(DOME_CY + TUBE_R * 0.7, DOME_CY - 0.14, hp.y);
+            float botFade = smoothstep(TUBE_BOT + 0.02, TUBE_BOT + 0.16, hp.y);
+            float mask = radialMask * topFade * botFade;
+
+            if (mask > 0.002) {
               vec2 guv = vec2((hp.x / GW) + 0.5, (hp.y - GY0) / GH);
 
               if (effCur > 0.01) {
                 float d = sampleGlyphSdf(curDigit, guv) * GW;
-                // Razor-sharp incandescent filament core + rich glowing cathode plasma sheath + soft gas halo
-                float filCore = smoothstep(0.0155, 0.0045, d);
-                float plasma = exp(-d * 42.0) * 1.45 + 0.0014 / (d * d + 0.00028);
-                float gasHalo = exp(-d * 11.5) * 0.34;
-                vec3 lit = colCore * filCore * 3.2 + colPlasma * plasma * 0.62 + colBody * gasHalo * 1.25 + colHalo * gasHalo * 0.35;
-                emitOut += lit * effCur * mix(1.0, angleFactor, 0.25);
+                if (includeDetails) {
+                  // SURGICAL RAZOR-SHARP INCANDESCENT CATHODE WIRE (saturated Matrix emerald, zero milky washout!)
+                  float wireCore = smoothstep(0.0086, 0.0044, d);
+                  float tightPlasma = exp(-d * 135.0) * 1.45;
+                  float microBloom = 0.00014 / (d * d + 0.00013);
+                  float softAir = exp(-d * 24.0) * 0.065;
+
+                  vec3 lit = colCore * wireCore * 2.85 + colPlasma * (tightPlasma * 0.72 + microBloom * 0.34) + colBody * (tightPlasma * 0.85 + softAir * 1.15);
+                  emitOut += lit * effCur * mask;
+                } else {
+                  // SATIN-DIFFUSED REFLECTION (for glossy obsidian deck & tabletop — never razor wireframe sticks!)
+                  float reflCore = exp(-d * 34.0) * 0.95;
+                  float reflGlow = exp(-d * 12.5) * 0.32;
+                  vec3 lit = colPlasma * reflCore + colBody * (reflCore * 0.6 + reflGlow * 1.1);
+                  emitOut += lit * effCur * mask;
+                }
               }
 
               if (effPrev > 0.02 && abs(prevDigit - curDigit) > 0.5) {
                 float dp = sampleGlyphSdf(prevDigit, guv) * GW;
-                float pGlow = exp(-dp * 38.0) * 1.1 + exp(-dp * 12.0) * 0.28;
-                emitOut += (colBody * 0.95 + colPlasma * 0.35) * pGlow * effPrev;
+                float pWire = includeDetails ? (smoothstep(0.0085, 0.0042, dp) + exp(-dp * 95.0) * 0.65) : exp(-dp * 28.0) * 0.5;
+                emitOut += (colBody * 1.1 + colPlasma * 0.35) * pWire * effPrev * mask;
               }
             }
           }
 
           if (!includeDetails) return;
 
-          // 2. Two real 3D stacked unlit metallic cathode wire digits at z = -0.068 and z = +0.068!
+          // 2. Crisp unlit dark-metal cathode numerals stacked physically behind/ahead in 3D Z-depth
           float ghost1 = mod(floor(curDigit + 0.5) + 3.0, 10.0);
           float ghost2 = mod(floor(curDigit + 0.5) + 7.0, 10.0);
           for (int g = 0; g < 2; g++) {
-            float gz = (g == 0) ? -0.068 : 0.068;
-            float sg = (gz - p0.z) * invRdz;
+            float sg = ((g == 0 ? -0.068 : 0.068) - p0.z) * invRdz;
             if (sg > 0.0 && sg < segLen) {
               vec3 hp = p0 + rdIn * sg;
-              if (length(hp.xz) < TUBE_R * 0.90 && hp.y > GY0 - 0.02 && hp.y < GY0 + GH + 0.02) {
-                vec2 guv = vec2((hp.x / GW) + 0.5, (hp.y - GY0) / GH);
-                float dg = sampleGlyphSdf(g == 0 ? ghost1 : ghost2, guv) * GW;
-                float wire = smoothstep(0.0085, 0.0032, dg);
+              if (length(hp.xz) < TUBE_R * 0.88 && hp.y > GY0 - 0.02 && hp.y < GY0 + GH + 0.02) {
+                float dg = sampleGlyphSdf(g == 0 ? ghost1 : ghost2, vec2((hp.x / GW) + 0.5, (hp.y - GY0) / GH)) * GW;
+                float wire = smoothstep(0.0068, 0.0034, dg);
                 if (wire > 0.01) {
-                  float wA = wire * (g == 0 ? 0.55 : 0.32);
-                  vec3 wireShade = vec3(0.032, 0.038, 0.035) + colBody * (0.14 * effCur);
-                  metalOut += wireShade * wA * (1.0 - metalAlpha);
+                  float wA = wire * (g == 0 ? 0.64 : 0.38);
+                  metalOut += (vec3(0.024, 0.030, 0.027) + colBody * (0.11 * effCur)) * wA * (1.0 - metalAlpha);
                   metalAlpha += wA * (1.0 - metalAlpha);
                 }
               }
             }
           }
 
-          // 3. Dark ceramic insulator disc wafer at y = 0.69 & vertical brass stem pins below it
+          // 3. Dark ceramic insulator wafer at y = 0.63 + crisp vertical gold/brass cathode pins below it
           if (abs(rdIn.y) > 0.01) {
-            float sWafer = (0.69 - p0.y) / rdIn.y;
+            float sWafer = (0.63 - p0.y) / rdIn.y;
             if (sWafer > 0.0 && sWafer < segLen) {
               vec3 pw = p0 + rdIn * sWafer;
               if (length(pw.xz) < TUBE_R * 0.78) {
-                vec3 waferCol = vec3(0.018, 0.022, 0.020) + colHalo * (0.16 * effCur) * smoothstep(TUBE_R * 0.85, 0.0, length(pw.xz));
-                metalOut += waferCol * 0.82 * (1.0 - metalAlpha);
-                metalAlpha += 0.82 * (1.0 - metalAlpha);
+                vec3 wCol = vec3(0.016, 0.019, 0.017) + colBody * (0.09 * effCur) * smoothstep(TUBE_R * 0.8, 0.0, length(pw.xz));
+                metalOut += wCol * 0.90 * (1.0 - metalAlpha);
+                metalAlpha += 0.90 * (1.0 - metalAlpha);
               }
             }
           }
 
-          // Brass stem pins on z = 0 plane below the insulator wafer
           if (sMain > 0.0 && sMain < segLen) {
             vec3 hp = p0 + rdIn * sMain;
-            if (hp.y > TUBE_BOT && hp.y < 0.69 && abs(hp.x) < 0.15) {
-              float pinDist = abs(mod(hp.x + 0.025, 0.05) - 0.025);
-              float pin = smoothstep(0.007, 0.0025, pinDist);
+            if (hp.y > TUBE_BOT && hp.y < 0.63 && abs(hp.x) < 0.148) {
+              float pin = smoothstep(0.0058, 0.0024, abs(mod(hp.x + 0.024, 0.048) - 0.024));
               if (pin > 0.01) {
-                vec3 brass = vec3(0.24, 0.17, 0.08) * (0.28 + 0.75 * effCur) + colBody * 0.10 * effCur;
-                metalOut += brass * pin * 0.75 * (1.0 - metalAlpha);
-                metalAlpha += pin * 0.75 * (1.0 - metalAlpha);
+                vec3 brass = vec3(0.32, 0.23, 0.10) * (0.34 + 0.66 * effCur) + colBody * 0.08 * effCur;
+                metalOut += brass * pin * 0.86 * (1.0 - metalAlpha);
+                metalAlpha += pin * 0.86 * (1.0 - metalAlpha);
               }
             }
           }
         }
 
-        // Trace all 7 3D glass tubes along a ray (used for primary rays AND 3D obsidian mirror reflections!)
-        vec3 traceGlassTubes(
+        // Trace all 7 crystal-clear 3D blown-glass tubes (returns RGB + optical alpha so Matrix rain shines through!)
+        vec4 traceGlassTubes(
           vec3 ro, vec3 rd, float maxT,
           vec3 colCore, vec3 colPlasma, vec3 colBody, vec3 colHalo,
           bool fullQuality
         ) {
-          vec3 accum = vec3(0.0);
+          vec3 accumCol = vec3(0.0);
+          float accumAlpha = 0.0;
 
           for (int i = 0; i < 7; i++) {
-            float cx = tubeCenterX(i);
-            float t1, t2;
-            vec3 n1, n2;
+            float cx = tubeCenterX(i), t1, t2; vec3 n1, n2;
             if (intersectGlassTube(ro, rd, cx, t1, t2, n1, n2) && t1 < maxT) {
-              float tExit = min(t2, maxT);
-              float segLen = max(0.001, tExit - t1);
-
-              // CRITICAL: Refract starting FROM the glass entry point pEntryWorld (not ro)!
+              float segLen = max(0.001, min(t2, maxT) - t1);
               vec3 pEntryWorld = ro + rd * t1;
               vec3 refr = refract(rd, n1, 1.0 / 1.48);
-              // Gentle thin-walled borosilicate bulb refraction (physical curved edge distortion without flipping!)
-              vec3 rdIn = length(refr) > 0.01 ? normalize(mix(rd, refr, 0.18)) : rd;
+              vec3 rdIn = length(refr) > 0.01 ? normalize(mix(rd, refr, 0.14)) : rd;
 
-              vec3 emitInside, metalCol;
-              float metalA;
-              evalTubeInteriorExact(
-                pEntryWorld, rdIn, segLen, i,
-                colCore, colPlasma, colBody, colHalo,
-                fullQuality,
-                emitInside, metalCol, metalA
-              );
+              vec3 emitInside, metalCol; float metalA;
+              evalTubeInteriorExact(pEntryWorld, rdIn, segLen, i, colCore, colPlasma, colBody, colHalo, fullQuality, emitInside, metalCol, metalA);
 
-              // Ultra-delicate fine hexagonal anode mesh inside cylinder wall
+              // Crystal-clear blown borosilicate glass: dark glossy vacuum center that still reveals Matrix rain behind!
+              float ndv = max(0.0, dot(-rd, n1));
+              float fresnel = 0.04 + 0.96 * pow(1.0 - ndv, 4.2);
+              float glassOpacity = clamp(0.24 + fresnel * 0.58 + metalA * 0.78, 0.0, 0.96);
+
+              // Crisp photographic studio reflection streaks curving seamlessly over cylinder, dome crown & pip
+              vec3 glassRefl = evalGlassEnv(reflect(rd, n1));
+              float backRim = pow(1.0 - max(0.0, dot(rd, n2)), 4.6) * 0.22;
+              float selfLum = getF7(uCurA0, uCurA1, i) * getF7(uVolt0, uVolt1, i);
+              float rimCaustic = (pow(1.0 - ndv, 3.6) + backRim) * (0.14 + 0.38 * selfLum) * uGlow;
+              glassRefl += colPlasma * rimCaustic * 0.40;
+
+              // Ultra-delicate fine hexagonal anode wire mesh (smoothly faded at top & bottom — zero hard line!)
               vec3 meshCol = vec3(0.0);
               if (fullQuality) {
                 vec3 pLocal = pEntryWorld - vec3(cx, 0.0, 0.0);
-                if (pLocal.y > 0.71 && pLocal.y < 1.54) {
-                  vec2 mUv = vec2(atan(pLocal.z, pLocal.x) * 16.0, pLocal.y * 42.0);
-                  float h1 = abs(fract(mUv.x + mUv.y * 0.5) - 0.5);
-                  float h2 = abs(fract(mUv.x - mUv.y * 0.5) - 0.5);
-                  float grid = smoothstep(0.06, 0.015, min(h1, h2));
-                  float lum = getF7(uCurA0, uCurA1, i) * getF7(uVolt0, uVolt1, i);
-                  meshCol = (vec3(0.02, 0.026, 0.023) + colBody * 0.08 * lum * uGlow) * grid * 0.22;
+                float meshEnv = smoothstep(0.64, 0.76, pLocal.y) * smoothstep(1.52, 1.38, pLocal.y);
+                if (meshEnv > 0.01) {
+                  vec2 mUv = vec2(atan(pLocal.z, pLocal.x) * 18.0, pLocal.y * 46.0);
+                  float grid = smoothstep(0.055, 0.012, min(abs(fract(mUv.x + mUv.y * 0.5) - 0.5), abs(fract(mUv.x - mUv.y * 0.5) - 0.5)));
+                  meshCol = (vec3(0.022, 0.028, 0.025) + colBody * 0.065 * selfLum * uGlow) * grid * meshEnv * (0.20 + 0.35 * fresnel);
                 }
               }
 
-              // Crisp 3D Schlick Fresnel glass reflection on front & back curved glass walls
-              float ndv = max(0.0, dot(-rd, n1));
-              float fresnel = 0.038 + 0.962 * pow(1.0 - ndv, 4.6);
-              vec3 glassRefl = evalStudioEnv(reflect(rd, n1), colBody, colHalo);
-
-              float ndvBack = max(0.0, dot(rd, n2));
-              float backRim = pow(1.0 - ndvBack, 4.2) * 0.24;
-
-              // Subtle internal colored glass-edge caustic catching light from the glowing numeral
-              float selfLum = getF7(uCurA0, uCurA1, i) * getF7(uVolt0, uVolt1, i);
-              float edgeCaustic = (pow(1.0 - ndv, 3.4) + backRim) * (0.18 + 0.44 * selfLum) * uGlow;
-              glassRefl += colPlasma * edgeCaustic * 0.48;
-
-              // Tiny sharp blown-glass dome crown highlight
-              vec3 pFront = pEntryWorld - vec3(cx, 0.0, 0.0);
-              float domeGlint = exp(-length(pFront - vec3(-0.04, DOME_CY + TUBE_R * 0.96, 0.06)) * 24.0) * 0.48;
-
-              accum += metalCol * metalA + meshCol + emitInside + glassRefl * fresnel * 1.12 + vec3(domeGlint);
+              vec3 tubeCol = metalCol * metalA + meshCol + emitInside + glassRefl * (0.16 + fresnel * 1.12);
+              accumCol += tubeCol;
+              accumAlpha = max(accumAlpha, glassOpacity);
             }
           }
 
-          // Miniature glowing neon colon beads ONLY in Clock mode (clean zero-clutter in Block/BTC/Sats modes!)
           if (uColonPulse > 0.05) {
-            for (int c = 0; c < 2; c++) {
-              float sx = (c == 0 ? -0.5 : 1.5) * TUBE_SPACING;
-              for (int k = 0; k < 2; k++) {
-                float sy = (k == 0 ? 0.98 : 1.28);
-                vec3 sepPos = vec3(sx, sy, 0.04);
-                float d = length(ro + rd * max(0.0, -dot(ro - sepPos, rd)) - sepPos);
-                float g = exp(-d * 42.0) * 2.0 + 0.0008 / (d * d + 0.0004);
-                accum += (colCore * 0.7 + colBody * 1.2) * g * 0.42 * uColonPulse * uGlow;
-              }
+            for (int c = 0; c < 2; c++) for (int k = 0; k < 2; k++) {
+              vec3 sepPos = vec3((c == 0 ? -0.5 : 1.5) * TUBE_SPACING, (k == 0 ? 0.94 : 1.22), 0.04);
+              float d = length(ro + rd * max(0.0, -dot(ro - sepPos, rd)) - sepPos);
+              float g = smoothstep(0.014, 0.006, d) * 2.4 + exp(-d * 54.0) * 1.0;
+              accumCol += (colCore * 0.8 + colBody * 1.1) * g * 0.45 * uColonPulse * uGlow;
             }
           }
 
-          return accum;
+          return vec4(accumCol, accumAlpha);
         }
 
         float ggxSpec(vec3 N, vec3 V, vec3 L, float rough) {
-          vec3 H = normalize(V + L);
-          float ndh = max(0.0, dot(N, H));
-          float ndl = max(0.0, dot(N, L));
-          float ndv = max(0.001, dot(N, V));
-          float a = rough * rough;
-          float a2 = a * a;
-          float denom = ndh * ndh * (a2 - 1.0) + 1.0;
-          float D = a2 / (PI * denom * denom + 1e-5);
-          float k = (rough + 1.0) * (rough + 1.0) * 0.125;
-          float G = (ndl / (ndl * (1.0 - k) + k)) * (ndv / (ndv * (1.0 - k) + k));
-          return (D * G) / (4.0 * ndl * ndv + 1e-4);
+          vec3 H = normalize(V + L); float ndh = max(0.0, dot(N, H)), ndl = max(0.0, dot(N, L)), ndv = max(0.001, dot(N, V));
+          float a2 = rough * rough * rough * rough, denom = ndh * ndh * (a2 - 1.0) + 1.0;
+          float D = a2 / (PI * denom * denom + 1e-5), k = (rough + 1.0) * (rough + 1.0) * 0.125;
+          return (D * (ndl / (ndl * (1.0 - k) + k)) * (ndv / (ndv * (1.0 - k) + k))) / (4.0 * ndl * ndv + 1e-4);
         }
 
         vec3 shadeSurface(vec3 p, vec3 N, vec3 V, vec3 albedo, float rough, float f0, vec3 colBody, vec3 colPlasma) {
           vec3 col = vec3(0.0);
-
-          vec3 Lkey = normalize(vec3(-0.35, 0.88, 0.45));
-          col += (albedo * max(0.0, dot(N, Lkey)) + vec3(f0) * ggxSpec(N, V, Lkey, rough) * 0.85) * vec3(0.62, 0.68, 0.64);
-
-          vec3 Lrim = normalize(vec3(0.55, 0.62, -0.68));
-          col += vec3(f0) * ggxSpec(N, V, Lrim, max(0.12, rough)) * vec3(0.32, 0.40, 0.36);
+          vec3 Lkey = normalize(vec3(-0.42, 0.84, 0.48));
+          vec3 Lrim = normalize(vec3(0.58, 0.56, -0.64));
+          col += (albedo * max(0.0, dot(N, Lkey)) + vec3(f0) * ggxSpec(N, V, Lkey, rough) * 0.85) * vec3(0.56, 0.64, 0.59);
+          col += vec3(f0) * ggxSpec(N, V, Lrim, max(0.08, rough)) * vec3(0.28, 0.36, 0.32);
 
           for (int i = 0; i < 7; i++) {
             float lum = getF7(uCurA0, uCurA1, i) * getF7(uVolt0, uVolt1, i) * uGlow;
             if (lum < 0.02) continue;
-            vec3 toL = vec3(tubeCenterX(i), 1.08, 0.0) - p;
-            float dist2 = dot(toL, toL) + 0.20;
+            vec3 toL = vec3(tubeCenterX(i), 0.98, 0.0) - p;
             vec3 L = normalize(toL);
-            col += (albedo * colBody * max(0.0, dot(N, L)) * 0.42 + colPlasma * ggxSpec(N, V, L, rough) * f0 * 0.46) * (lum / dist2);
+            float atten = lum / (dot(toL, toL) + 0.16);
+            col += (albedo * colBody * max(0.0, dot(N, L)) * 0.42 + colPlasma * ggxSpec(N, V, L, rough) * f0 * 0.72) * atten;
           }
           return col;
         }
@@ -965,55 +962,43 @@
           vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
           float aspect = uRes.x / max(uRes.y, 1.0);
 
-          vec3 colCore   = mix(vec3(0.95, 1.00, 0.96), vec3(1.00, 0.92, 0.93), uBreach);
-          vec3 colPlasma = mix(vec3(0.42, 1.00, 0.58), vec3(1.00, 0.34, 0.40), uBreach);
-          vec3 colBody   = mix(vec3(0.08, 0.92, 0.34), vec3(0.96, 0.10, 0.16), uBreach);
-          vec3 colHalo   = mix(vec3(0.05, 0.84, 0.28), vec3(0.92, 0.07, 0.12), uBreach);
+          // Saturated iconic 1999 Matrix emerald phosphor palette (zero washed-out pastel mint!)
+          vec3 colCore   = mix(vec3(0.90, 1.00, 0.91), vec3(1.00, 0.92, 0.92), uBreach);
+          vec3 colPlasma = mix(vec3(0.05, 1.00, 0.26), vec3(1.00, 0.16, 0.22), uBreach);
+          vec3 colBody   = mix(vec3(0.00, 0.82, 0.18), vec3(0.92, 0.04, 0.08), uBreach);
+          vec3 colHalo   = mix(vec3(0.00, 0.72, 0.14), vec3(0.88, 0.03, 0.06), uBreach);
 
-          // Balanced 3/4 studio camera with clean breathing room around the entire monolith & reflections
-          float yaw = uCamAngles.x + sin(uTime * 0.26) * 0.014;
-          float pitch = uCamAngles.y + cos(uTime * 0.20) * 0.007;
-          float camDist = max(5.65, 11.4 / max(aspect, 1.15));
-          vec3 target = vec3(0.0, 0.80, 0.0);
-          vec3 ro = target + vec3(
-            sin(yaw) * cos(pitch) * camDist,
-            sin(pitch) * camDist,
-            cos(yaw) * cos(pitch) * camDist
-          );
-          ro.y = max(0.25, ro.y);
+          float yaw = uCamAngles.x + sin(uTime * 0.26) * 0.012;
+          float pitch = uCamAngles.y + cos(uTime * 0.20) * 0.006;
+          float camDist = max(5.95, 11.75 / max(aspect, 1.15));
+          vec3 target = vec3(0.0, 0.66, 0.0);
+          vec3 ro = target + vec3(sin(yaw) * cos(pitch) * camDist, sin(pitch) * camDist, cos(yaw) * cos(pitch) * camDist);
+          ro.y = max(0.24, ro.y);
 
           vec3 fwd = normalize(target - ro);
           vec3 right = normalize(cross(fwd, vec3(0.0, 1.0, 0.0)));
           vec3 up = cross(right, fwd);
-          vec3 rd = normalize(fwd * 1.58 + right * uv.x + up * uv.y);
+          vec3 rd = normalize(fwd * 1.62 + right * uv.x + up * uv.y);
 
-          vec3 color = evalStudioEnv(rd, colBody, colHalo) * 0.16;
-          color += evalMatrixBackdrop(rd, colBody, colPlasma);
+          // Transparent background (alpha = 0) so native-DPI Matrix Katakana rain shines through!
+          vec3 color = vec3(0.0);
+          float alpha = 0.0;
 
           float solidT = 1e5;
           float hitMat = 0.0;
-
           if (rd.y < -0.001) {
             float tf = -ro.y / rd.y;
-            if (tf > 0.0 && tf < 32.0) {
-              solidT = tf;
-              hitMat = 3.0;
-            }
+            if (tf > 0.0 && tf < 28.0) { solidT = tf; hitMat = 3.0; }
           }
 
-          // Fast sphere-trace for 3D Volcanic Obsidian Monolith & Machined Sockets
-          float t = 0.8;
-          for (int step = 0; step < 44; step++) {
+          float t = 1.0;
+          for (int step = 0; step < 42; step++) {
             vec3 p = ro + rd * t;
-            if (t > solidT || t > 16.0) break;
+            if (t > solidT || t > 15.0) break;
             float m;
             float d = mapSolid(p, m);
-            if (d < 0.002) {
-              solidT = t;
-              hitMat = m;
-              break;
-            }
-            t += d * 0.94;
+            if (d < 0.0015) { solidT = t; hitMat = m; break; }
+            t += d * 0.96;
           }
 
           if (hitMat > 0.5) {
@@ -1021,73 +1006,77 @@
             vec3 V = -rd;
 
             if (hitMat < 2.5) {
-              vec3 N = calcSolidNormal(p, hitMat);
-              float relief = obsidianRelief(p);
-
+              // Opaque 3D Volcanic Obsidian Monolith & Precision-Milled Dark Titanium Sockets
+              vec3 N = calcSolidNormal(p);
               bool isObs = hitMat < 1.5;
-              vec3 albedo = isObs ? vec3(0.006, 0.009, 0.008) : vec3(0.036, 0.033, 0.030);
-              float rough = isObs ? mix(0.055, 0.19, relief) : 0.24;
-              float f0 = isObs ? 0.072 : 0.36;
+              if (isObs) N = obsidianSheenNormal(p, N);
+
+              vec3 albedo = isObs ? vec3(0.004, 0.006, 0.005) : vec3(0.036, 0.034, 0.030);
+              float rough = isObs ? 0.068 : 0.24;
+              float f0 = isObs ? 0.068 : 0.42;
 
               vec3 surfCol = shadeSurface(p, N, V, albedo, rough, f0, colBody, colPlasma);
 
-              // True 3D raytraced reflection on the glossy volcanic obsidian plinth
+              // Subtle recessed emerald/crimson shadow-groove accent between upper obsidian slab & sub-plinth
+              if (isObs) {
+                float groove = smoothstep(0.024, 0.002, abs(p.y - 0.125)) * smoothstep(0.35, 0.9, abs(N.z) + abs(N.x));
+                surfCol += colBody * groove * 0.18 * uGlow;
+              }
+
+              // Satin-gloss reflection of the 7 glowing tubes + studio highlights on the volcanic obsidian!
               vec3 reflDir = reflect(rd, N);
-              float fres = f0 + (1.0 - f0) * pow(1.0 - max(0.0, dot(N, V)), 4.5);
-              vec3 envRefl = evalStudioEnv(reflDir, colBody, colHalo) * 0.42;
-              vec3 tubeRefl = traceGlassTubes(p + N * 0.006, reflDir, 10.0, colCore, colPlasma, colBody, colHalo, false);
+              float fres = f0 + (1.0 - f0) * pow(1.0 - max(0.0, dot(N, V)), 4.6);
+              vec3 envRefl = evalObsidianEnv(reflDir, colBody) * (isObs ? 0.72 : 0.45);
+              vec4 tubeRefl = traceGlassTubes(p + N * 0.005, reflDir, 10.0, colCore, colPlasma, colBody, colHalo, false);
 
-              float reflBoost = isObs ? mix(0.90, 0.35, rough * 3.0) : 0.36;
-              surfCol += (envRefl + tubeRefl * 0.88) * (0.28 + fres * 1.45) * reflBoost;
+              surfCol += (envRefl + tubeRefl.rgb * 1.15) * (0.28 + fres * 1.35) * (isObs ? 0.95 : 0.48);
+              surfCol *= mix(0.36, 1.0, smoothstep(0.0, 0.12, sdSockets(p)));
 
-              float ao = smoothstep(0.0, 0.16, sdSockets(p));
-              surfCol *= mix(0.45, 1.0, ao);
               color = surfCol;
+              alpha = 1.0;
             } else {
-              // Dark satin studio surface beneath the obsidian block
+              // Solid dark satin-obsidian tabletop in foreground, fading seamlessly into Matrix rain behind the monolith!
               vec3 N = vec3(0.0, 1.0, 0.0);
-              float grain = noise3(vec3(p.x * 8.5, 0.0, p.z * 8.5));
-              N = normalize(N + vec3(grain - 0.5, 0.0, noise3(vec3(p.x * 8.5 + 7.1, 0.0, p.z * 8.5)) - 0.5) * 0.015);
-
-              vec3 surfCol = shadeSurface(p, N, V, vec3(0.010, 0.012, 0.011), 0.20, 0.045, colBody, colPlasma);
-
-              vec3 reflDir = reflect(rd, N);
-              float fres = 0.04 + 0.96 * pow(1.0 - max(0.0, dot(N, V)), 5.0);
-              vec3 tubeRefl = traceGlassTubes(p + vec3(0.0, 0.005, 0.0), reflDir, 12.0, colCore, colPlasma, colBody, colHalo, false);
-              surfCol += tubeRefl * (0.18 + fres * 0.65) * 0.55;
+              vec3 surfCol = shadeSurface(p, N, V, vec3(0.005, 0.007, 0.006), 0.16, 0.048, colBody, colPlasma);
 
               float dBase = sdObsidianBase(vec3(p.x, 0.08, p.z));
-              surfCol *= mix(0.06, 1.0, smoothstep(-0.04, 0.72, dBase));
+              // Soft, realistic distance-faded satin reflection of the glowing tubes on the dark tabletop (zero clipped sticks!)
+              float reflFalloff = exp(-max(0.0, dBase) * 1.25) * smoothstep(2.6, 0.15, p.z);
+              if (reflFalloff > 0.015) {
+                vec3 reflDir = reflect(rd, N);
+                float fres = 0.04 + 0.96 * pow(1.0 - max(0.0, dot(N, V)), 4.5);
+                vec4 tubeRefl = traceGlassTubes(p + vec3(0.0, 0.004, 0.0), reflDir, 12.0, colCore, colPlasma, colBody, colHalo, false);
+                surfCol += tubeRefl.rgb * (0.22 + fres * 0.65) * 0.58 * reflFalloff;
+              }
 
-              float fog = exp(-solidT * solidT * 0.014);
-              color = mix(vec3(0.003, 0.005, 0.004), surfCol, fog);
+              // Grounded contact ambient occlusion directly beneath the obsidian monolith
+              surfCol *= mix(0.03, 1.0, smoothstep(-0.04, 0.52, dBase));
+
+              // Opaque foreground tabletop so Matrix rain stays BEHIND the desk, melting smoothly into rain behind the clock!
+              float zHorizon = smoothstep(-2.4, -0.35, p.z);
+              float xMask = exp(-p.x * p.x * 0.042);
+              alpha = clamp(max(zHorizon * 0.98, exp(-dot(p.xz * vec2(0.22, 0.34), p.xz * vec2(0.22, 0.34))) * 0.96) * mix(0.72, 1.0, xMask), 0.0, 0.98);
+              color = surfCol * alpha;
             }
           }
 
-          // Composite all 7 3D Refracting Blown-Glass Tubes & Razor-Sharp Glowing Numerals
-          color += traceGlassTubes(ro, rd, solidT, colCore, colPlasma, colBody, colHalo, true);
+          // Composite the 7 crystal-clear 3D glass tubes & razor-sharp glowing filaments over solid/rain
+          vec4 glass = traceGlassTubes(ro, rd, solidT, colCore, colPlasma, colBody, colHalo, true);
 
-          // ACES Filmic Tone Mapping + Gamma + subtle dithered noise (eliminates dark gradient banding!)
-          color = acesFilm(color * 1.15);
-          color = pow(color, vec3(1.0 / 2.2));
+          // Tone-map RGB independently, then output premultiplied alpha so glow adds cleanly over Matrix rain!
+          vec3 finalLinear = color + glass.rgb;
+          vec3 mapped = pow(acesFilm(finalLinear * 1.08), vec3(1.0 / 2.2));
+          float finalAlpha = clamp(max(alpha, glass.a), 0.0, 1.0);
 
-          float vig = 1.0 - dot(uv * vec2(0.54, 0.78), uv * vec2(0.54, 0.78)) * 0.48;
-          color *= clamp(vig, 0.48, 1.0);
-
-          float dither = (fract(sin(dot(gl_FragCoord.xy + uTime * 29.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.014;
-          color = clamp(color + dither, 0.0, 1.0);
-
-          gl_FragColor = vec4(color, 1.0);
+          // Premultiplied output: opaque areas mask rain, glowing filaments add pure light over rain!
+          vec3 premul = mapped * max(finalAlpha, smoothstep(0.0, 0.06, max(mapped.r, max(mapped.g, mapped.b))));
+          gl_FragColor = vec4(premul, finalAlpha);
         }
       `;
 
       function compileShader(type, src) {
-        const sh = gl.createShader(type);
-        gl.shaderSource(sh, src);
-        gl.compileShader(sh);
-        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-          throw new Error(gl.getShaderInfoLog(sh) || 'Shader compile error');
-        }
+        const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) || 'Shader error');
         return sh;
       }
 
@@ -1095,9 +1084,7 @@
       gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VERT_SRC));
       gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FRAG_SRC));
       gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-        throw new Error(gl.getProgramInfoLog(prog) || 'Program link error');
-      }
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || 'Link error');
       gl.useProgram(prog);
 
       const buf = gl.createBuffer();
@@ -1112,77 +1099,41 @@
       gl.uniform1i(gl.getUniformLocation(prog, 'uAtlas'), 0);
 
       const U = {
-        res: gl.getUniformLocation(prog, 'uRes'),
-        time: gl.getUniformLocation(prog, 'uTime'),
-        cam: gl.getUniformLocation(prog, 'uCamAngles'),
-        glow: gl.getUniformLocation(prog, 'uGlow'),
-        breach: gl.getUniformLocation(prog, 'uBreach'),
-        rain: gl.getUniformLocation(prog, 'uRain'),
-        surge: gl.getUniformLocation(prog, 'uSurge'),
-        cur0: gl.getUniformLocation(prog, 'uCur0'),
-        cur1: gl.getUniformLocation(prog, 'uCur1'),
-        prev0: gl.getUniformLocation(prog, 'uPrev0'),
-        prev1: gl.getUniformLocation(prog, 'uPrev1'),
-        curA0: gl.getUniformLocation(prog, 'uCurA0'),
-        curA1: gl.getUniformLocation(prog, 'uCurA1'),
-        prevA0: gl.getUniformLocation(prog, 'uPrevA0'),
-        prevA1: gl.getUniformLocation(prog, 'uPrevA1'),
-        volt0: gl.getUniformLocation(prog, 'uVolt0'),
-        volt1: gl.getUniformLocation(prog, 'uVolt1'),
+        res: gl.getUniformLocation(prog, 'uRes'), time: gl.getUniformLocation(prog, 'uTime'),
+        cam: gl.getUniformLocation(prog, 'uCamAngles'), glow: gl.getUniformLocation(prog, 'uGlow'),
+        breach: gl.getUniformLocation(prog, 'uBreach'), surge: gl.getUniformLocation(prog, 'uSurge'),
+        cur0: gl.getUniformLocation(prog, 'uCur0'), cur1: gl.getUniformLocation(prog, 'uCur1'),
+        prev0: gl.getUniformLocation(prog, 'uPrev0'), prev1: gl.getUniformLocation(prog, 'uPrev1'),
+        curA0: gl.getUniformLocation(prog, 'uCurA0'), curA1: gl.getUniformLocation(prog, 'uCurA1'),
+        prevA0: gl.getUniformLocation(prog, 'uPrevA0'), prevA1: gl.getUniformLocation(prog, 'uPrevA1'),
+        volt0: gl.getUniformLocation(prog, 'uVolt0'), volt1: gl.getUniformLocation(prog, 'uVolt1'),
         colonPulse: gl.getUniformLocation(prog, 'uColonPulse')
       };
 
       // ============================================================
-      // 3. AUDIBLE SPEAKER-TUNED WEB AUDIO SYNTH
+      // 4. AUDIBLE SPEAKER-TUNED WEB AUDIO SYNTH
       // ============================================================
       const audioEngine = { ctx: null, master: null, noiseBuf: null, enabled: false, pulseTimer: 0 };
-
       function ensureAudioContext() {
         if (audioEngine.ctx) return true;
         try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return false;
-          const ac = new AC();
-          const master = ac.createGain();
-          master.gain.value = 0.0001;
-          master.connect(ac.destination);
-
-          const bufLen = ac.sampleRate * 2;
-          const noiseBuf = ac.createBuffer(1, bufLen, ac.sampleRate);
-          const data = noiseBuf.getChannelData(0);
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+          const ac = new AC(), master = ac.createGain(); master.gain.value = 0.0001; master.connect(ac.destination);
+          const bufLen = ac.sampleRate * 2, noiseBuf = ac.createBuffer(1, bufLen, ac.sampleRate), data = noiseBuf.getChannelData(0);
           for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
-
-          const humBus = ac.createGain();
-          humBus.gain.value = 0.24;
-          const humFilter = ac.createBiquadFilter();
-          humFilter.type = 'lowpass';
-          humFilter.frequency.value = 520;
-          humFilter.Q.value = 2.2;
-          humBus.connect(humFilter);
-          humFilter.connect(master);
-
-          for (const spec of [
-            { f: 110, type: 'sawtooth', g: 0.42 },
-            { f: 220.6, type: 'triangle', g: 0.34 },
-            { f: 330.2, type: 'sine', g: 0.14 }
-          ]) {
-            const osc = ac.createOscillator(), og = ac.createGain();
-            osc.type = spec.type; osc.frequency.value = spec.f; og.gain.value = spec.g;
-            osc.connect(og); og.connect(humBus); osc.start();
+          const humBus = ac.createGain(); humBus.gain.value = 0.24;
+          const humFilter = ac.createBiquadFilter(); humFilter.type = 'lowpass'; humFilter.frequency.value = 520; humFilter.Q.value = 2.2;
+          humBus.connect(humFilter); humFilter.connect(master);
+          for (const spec of [{ f: 110, type: 'sawtooth', g: 0.42 }, { f: 220.6, type: 'triangle', g: 0.34 }, { f: 330.2, type: 'sine', g: 0.14 }]) {
+            const osc = ac.createOscillator(), og = ac.createGain(); osc.type = spec.type; osc.frequency.value = spec.f; og.gain.value = spec.g; osc.connect(og); og.connect(humBus); osc.start();
           }
-
-          const hissSrc = ac.createBufferSource();
-          hissSrc.buffer = noiseBuf; hissSrc.loop = true;
-          const band = ac.createBiquadFilter();
-          band.type = 'bandpass'; band.frequency.value = 2600; band.Q.value = 1.4;
+          const hissSrc = ac.createBufferSource(); hissSrc.buffer = noiseBuf; hissSrc.loop = true;
+          const band = ac.createBiquadFilter(); band.type = 'bandpass'; band.frequency.value = 2600; band.Q.value = 1.4;
           const hissGain = ac.createGain(); hissGain.gain.value = 0.03;
           hissSrc.connect(band); band.connect(hissGain); hissGain.connect(master); hissSrc.start();
-
-          audioEngine.ctx = ac; audioEngine.master = master; audioEngine.noiseBuf = noiseBuf;
-          return true;
+          audioEngine.ctx = ac; audioEngine.master = master; audioEngine.noiseBuf = noiseBuf; return true;
         } catch (_) { return false; }
       }
-
       function playPowerOnChime() {
         if (!audioEngine.ctx) return;
         try {
@@ -1191,36 +1142,27 @@
           const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(950, now); bp.Q.value = 2.5;
           const cg = ac.createGain(); cg.gain.setValueAtTime(0.45, now); cg.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
           clunk.connect(bp); bp.connect(cg); cg.connect(audioEngine.master); clunk.start(now); clunk.stop(now + 0.05);
-
           const osc = ac.createOscillator(), og = ac.createGain();
           osc.type = 'triangle'; osc.frequency.setValueAtTime(160, now + 0.02); osc.frequency.exponentialRampToValueAtTime(330, now + 0.24);
           og.gain.setValueAtTime(0.001, now + 0.02); og.gain.linearRampToValueAtTime(0.28, now + 0.07); og.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
           osc.connect(og); og.connect(audioEngine.master); osc.start(now + 0.02); osc.stop(now + 0.36);
         } catch (_) {}
       }
-
       function toggleAudio() {
         if (!audioEngine.enabled) {
           if (!ensureAudioContext()) return;
           audioEngine.enabled = true;
-          const ac = audioEngine.ctx;
-          if (ac.state === 'suspended') ac.resume().catch(() => {});
-          const now = ac.currentTime;
-          audioEngine.master.gain.cancelScheduledValues(now);
+          const ac = audioEngine.ctx; if (ac.state === 'suspended') ac.resume().catch(() => {});
+          const now = ac.currentTime; audioEngine.master.gain.cancelScheduledValues(now);
           audioEngine.master.gain.setValueAtTime(Math.max(0.001, audioEngine.master.gain.value), now);
           audioEngine.master.gain.linearRampToValueAtTime(0.72, now + 0.08);
           playPowerOnChime();
         } else {
           audioEngine.enabled = false;
-          if (audioEngine.ctx) {
-            const now = audioEngine.ctx.currentTime;
-            audioEngine.master.gain.cancelScheduledValues(now);
-            audioEngine.master.gain.setTargetAtTime(0.0001, now, 0.05);
-          }
+          if (audioEngine.ctx) { const now = audioEngine.ctx.currentTime; audioEngine.master.gain.cancelScheduledValues(now); audioEngine.master.gain.setTargetAtTime(0.0001, now, 0.05); }
         }
         audioBtn.setAttribute('aria-pressed', String(audioEngine.enabled));
       }
-
       function playGeigerTick(intensity = 0.65, freq = 1850) {
         if (!audioEngine.enabled || !audioEngine.ctx) return;
         try {
@@ -1236,7 +1178,6 @@
           osc.connect(og); og.connect(audioEngine.master); osc.start(now); osc.stop(now + 0.04);
         } catch (_) {}
       }
-
       function playBlockLockThump() {
         if (!audioEngine.enabled || !audioEngine.ctx) return;
         try {
@@ -1251,7 +1192,6 @@
           ping.connect(pg); pg.connect(audioEngine.master); ping.start(now); ping.stop(now + 0.28);
         } catch (_) {}
       }
-
       function playBreachPulse() {
         if (!audioEngine.enabled || !audioEngine.ctx) return;
         try {
@@ -1267,33 +1207,22 @@
       }
 
       // ============================================================
-      // 4. BITCOIN MEMPOOL SYNC + STATE + INTERACTIVE 3D ORBIT CAMERA
+      // 5. LIVE BITCOIN MEMPOOL SYNC + STATE + INTERACTIVE 3D CAMERA
       // ============================================================
       const btcState = {
-        live: false,
-        height: 932418,
-        priceUsd: 96840,
-        feeFast: 14,
-        lastBlockTime: Date.now() - 134000,
-        hashHex: '00000000000000000002a7f9c4e18b3d'
+        live: false, height: 932418, priceUsd: 96840, feeFast: 14,
+        lastBlockTime: Date.now() - 134000, hashHex: '00000000000000000002a7f9c4e18b3d'
       };
-
       function randomBlockHash() {
-        const hex = '0123456789abcdef';
-        let out = '0000000000000000000';
+        const hex = '0123456789abcdef'; let out = '0000000000000000000';
         for (let i = 0; i < 13; i++) out += hex[Math.floor(Math.random() * 16)];
         return out;
       }
-
       async function fetchLiveBitcoin() {
         const timeoutFetch = async (url) => {
-          const ac = new AbortController();
-          const t = setTimeout(() => ac.abort(), 4500);
-          try {
-            const res = await fetch(url, { signal: ac.signal });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return await res.text();
-          } finally { clearTimeout(t); }
+          const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 4500);
+          try { const res = await fetch(url, { signal: ac.signal }); if (!res.ok) throw new Error('HTTP ' + res.status); return await res.text(); }
+          finally { clearTimeout(t); }
         };
         try {
           const [blocksText, priceText, feesText] = await Promise.all([
@@ -1301,14 +1230,10 @@
             timeoutFetch('https://mempool.space/api/v1/prices'),
             timeoutFetch('https://mempool.space/api/v1/fees/recommended')
           ]);
-          const blocks = JSON.parse(blocksText);
-          const prices = JSON.parse(priceText);
-          const fees = JSON.parse(feesText);
+          const blocks = JSON.parse(blocksText), prices = JSON.parse(priceText), fees = JSON.parse(feesText);
           if (Array.isArray(blocks) && blocks.length > 0 && Number.isFinite(blocks[0].height)) {
-            const tip = blocks[0];
-            const changed = btcState.live && tip.height > btcState.height;
-            btcState.height = tip.height;
-            btcState.live = true;
+            const tip = blocks[0], changed = btcState.live && tip.height > btcState.height;
+            btcState.height = tip.height; btcState.live = true;
             if (typeof tip.id === 'string' && tip.id.length >= 16) btcState.hashHex = tip.id;
             if (Number.isFinite(tip.timestamp)) btcState.lastBlockTime = tip.timestamp * 1000;
             if (prices && Number.isFinite(prices.USD)) btcState.priceUsd = Math.round(prices.USD);
@@ -1319,171 +1244,116 @@
       }
       fetchLiveBitcoin();
       setInterval(fetchLiveBitcoin, 30000);
-      setInterval(() => {
-        if (!btcState.live) btcState.priceUsd = Math.max(40000, btcState.priceUsd + Math.round((Math.random() - 0.49) * 34));
-      }, 4500);
+      setInterval(() => { if (!btcState.live) btcState.priceUsd = Math.max(40000, btcState.priceUsd + Math.round((Math.random() - 0.49) * 34)); }, 4500);
 
-      function charToIndex(ch) {
-        if (ch >= '0' && ch <= '9') return ch.charCodeAt(0) - 48;
-        if (ch === '₿') return 10;
-        if (ch === '$') return 11;
-        return 12;
-      }
+      function charToIndex(ch) { return (ch >= '0' && ch <= '9') ? ch.charCodeAt(0) - 48 : (ch === '₿' ? 10 : (ch === '$' ? 11 : 12)); }
 
       const BAY_COUNT = 7;
-      let mode = 'block';
-      let showRain = true;
-      let isBreach = false;
-      let breachMix = 0;
-      let glowIntensity = 0.92;
-      let rainSurge = 0;
-      let nextFlickerCountdown = 2.4;
-
-      const HERO_YAW = -0.20;
-      const HERO_PITCH = 0.21;
-      let camYaw = HERO_YAW, camPitch = HERO_PITCH;
-      let targetYaw = HERO_YAW, targetPitch = HERO_PITCH;
+      let mode = 'block', showRain = true, isBreach = false, breachMix = 0, glowIntensity = 0.90, rainSurge = 0, nextFlickerCountdown = 2.6;
+      const HERO_YAW = -0.18, HERO_PITCH = 0.20;
+      let camYaw = HERO_YAW, camPitch = HERO_PITCH, targetYaw = HERO_YAW, targetPitch = HERO_PITCH;
       let dragging = false, lastDragX = 0, lastDragY = 0;
 
-      const bayStates = Array.from({ length: BAY_COUNT }, () => ({
-        cur: 12, prev: 12, curA: 1, prevA: 0,
-        ignition: 0, scrambleTimer: 0, scrambleTick: 0, scrambleIdx: 0,
-        voltageDip: 0, dipTimer: 0
-      }));
+      const bayStates = Array.from({ length: BAY_COUNT }, () => ({ cur: 12, prev: 12, curA: 1, prevA: 0, ignition: 0, scrambleTimer: 0, scrambleTick: 0, scrambleIdx: 0, voltageDip: 0, dipTimer: 0 }));
 
       function triggerBlockCascade(playAudio = false) {
         rainSurge = 1.0;
-        for (let i = 0; i < BAY_COUNT; i++) {
-          bayStates[i].scrambleTimer = 0.36 + i * 0.11;
-          bayStates[i].scrambleTick = 0;
-        }
+        for (let i = 0; i < BAY_COUNT; i++) { bayStates[i].scrambleTimer = 0.36 + i * 0.11; bayStates[i].scrambleTick = 0; }
         if (playAudio && audioEngine.enabled) {
-          for (let i = 0; i < BAY_COUNT; i++) {
-            setTimeout(() => playGeigerTick(0.72, 1300 + i * 240), Math.round((0.36 + i * 0.11) * 1000));
-          }
+          for (let i = 0; i < BAY_COUNT; i++) setTimeout(() => playGeigerTick(0.72, 1300 + i * 240), Math.round((0.36 + i * 0.11) * 1000));
           setTimeout(() => playBlockLockThump(), Math.round((0.36 + (BAY_COUNT - 1) * 0.11) * 1000));
         }
       }
-
       function mineSimulatedBlock() {
-        btcState.height += 1;
-        btcState.lastBlockTime = Date.now();
-        btcState.hashHex = randomBlockHash();
+        btcState.height += 1; btcState.lastBlockTime = Date.now(); btcState.hashHex = randomBlockHash();
         btcState.feeFast = Math.max(3, Math.min(64, btcState.feeFast + Math.round((Math.random() - 0.5) * 6)));
         if (mode !== 'block') { mode = 'block'; syncModeButtons(); }
         triggerBlockCascade(true);
       }
-
       function getTargetDisplay() {
-        if (mode === 'block') {
-          const s = String(btcState.height).padStart(6, ' ').slice(-6);
-          return { chars: ['₿', s[0], s[1], s[2], s[3], s[4], s[5]], colons: 0, subtitle: isBreach ? 'SENTINEL BREACH // TIMECHAIN LOCK' : 'BITCOIN BLOCK HEIGHT' };
-        }
-        if (mode === 'price') {
-          const s = String(Math.round(btcState.priceUsd)).padStart(6, ' ').slice(-6);
-          return { chars: ['$', s[0], s[1], s[2], s[3], s[4], s[5]], colons: 0, subtitle: isBreach ? 'SENTINEL BREACH // FIAT INDEX' : 'BTC / USD SPOT' };
-        }
-        if (mode === 'sats') {
-          const sats = Math.round(100000000 / Math.max(1, btcState.priceUsd));
-          const s = String(sats).padStart(6, ' ').slice(-6);
-          return { chars: ['₿', s[0], s[1], s[2], s[3], s[4], s[5]], colons: 0, subtitle: 'MOSCOW TIME · SATS PER $1' };
-        }
+        if (mode === 'block') { const s = String(btcState.height).padStart(6, ' ').slice(-6); return { chars: ['₿', s[0], s[1], s[2], s[3], s[4], s[5]], colons: 0, subtitle: isBreach ? 'SENTINEL BREACH // TIMECHAIN LOCK' : 'BITCOIN BLOCK HEIGHT' }; }
+        if (mode === 'price') { const s = String(Math.round(btcState.priceUsd)).padStart(6, ' ').slice(-6); return { chars: ['$', s[0], s[1], s[2], s[3], s[4], s[5]], colons: 0, subtitle: isBreach ? 'SENTINEL BREACH // FIAT INDEX' : 'BTC / USD SPOT' }; }
+        if (mode === 'sats') { const sats = Math.round(100000000 / Math.max(1, btcState.priceUsd)); const s = String(sats).padStart(6, ' ').slice(-6); return { chars: ['₿', s[0], s[1], s[2], s[3], s[4], s[5]], colons: 0, subtitle: 'MOSCOW TIME · SATS PER $1' }; }
         const now = new Date();
-        const hh = String(now.getHours()).padStart(2, '0');
-        const mm = String(now.getMinutes()).padStart(2, '0');
-        const ss = String(now.getSeconds()).padStart(2, '0');
-        return { chars: ['₿', hh[0], hh[1], mm[0], mm[1], ss[0], ss[1]], colons: 1, subtitle: isBreach ? 'ALERT // EMP CHRONO' : 'LOCAL TIME · 24H' };
+        return { chars: ['₿', String(now.getHours()).padStart(2, '0')[0], String(now.getHours()).padStart(2, '0')[1], String(now.getMinutes()).padStart(2, '0')[0], String(now.getMinutes()).padStart(2, '0')[1], String(now.getSeconds()).padStart(2, '0')[0], String(now.getSeconds()).padStart(2, '0')[1]], colons: 1, subtitle: isBreach ? 'ALERT // EMP CHRONO' : 'LOCAL TIME · 24H' };
       }
 
       function resize() {
         const isFs = Boolean(document.fullscreenElement);
         const rect = stageWrap.getBoundingClientRect();
         const cssW = Math.max(280, Math.round(isFs ? window.innerWidth : rect.width));
-        const cssH = isFs
-          ? Math.max(260, window.innerHeight)
-          : Math.round(Math.min(Math.max(cssW * 0.48, 215), Math.min(window.innerHeight * 0.74, 560)));
-        const renderScale = Math.min(window.devicePixelRatio || 1, 1.4);
-        canvas.width = Math.round(cssW * renderScale);
-        canvas.height = Math.round(cssH * renderScale);
+        const cssH = isFs ? Math.max(260, window.innerHeight) : Math.round(Math.min(Math.max(cssW * 0.48, 220), Math.min(window.innerHeight * 0.75, 560)));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+
+        rainW = cssW; rainH = cssH; rainDpr = dpr;
+        rainCanvas.width = Math.round(cssW * dpr);
+        rainCanvas.height = Math.round(cssH * dpr);
+        initRainColumns(cssW, cssH);
+
+        // Crisp high-res WebGL buffer
+        const glScale = Math.min(window.devicePixelRatio || 1, 1.75);
+        canvas.width = Math.round(cssW * glScale);
+        canvas.height = Math.round(cssH * glScale);
         canvas.style.width = `${cssW}px`;
         canvas.style.height = `${cssH}px`;
         gl.viewport(0, 0, canvas.width, canvas.height);
       }
 
-      let lastTime = performance.now();
-      let hudTick = 0;
-
+      let lastTime = performance.now(), hudTick = 0;
       function render(now) {
-        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
-        lastTime = now;
-
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000)); lastTime = now;
         camYaw += (targetYaw - camYaw) * Math.min(1, dt * 8);
         camPitch += (targetPitch - camPitch) * Math.min(1, dt * 8);
         rainSurge *= Math.exp(-dt * 1.4);
         breachMix += ((isBreach ? 1 : 0) - breachMix) * Math.min(1, dt * 6.5);
 
-        if (isBreach && audioEngine.enabled) {
-          audioEngine.pulseTimer -= dt;
-          if (audioEngine.pulseTimer <= 0) { audioEngine.pulseTimer = 1.5; playBreachPulse(); }
-        } else { audioEngine.pulseTimer = 0.2; }
+        if (isBreach && audioEngine.enabled) { audioEngine.pulseTimer -= dt; if (audioEngine.pulseTimer <= 0) { audioEngine.pulseTimer = 1.5; playBreachPulse(); } }
+        else { audioEngine.pulseTimer = 0.2; }
 
         nextFlickerCountdown -= dt;
         if (nextFlickerCountdown <= 0) {
           nextFlickerCountdown = isBreach ? (0.7 + Math.random() * 1.8) : (2.8 + Math.random() * 5.0);
           const idx = Math.floor(Math.random() * BAY_COUNT);
           bayStates[idx].dipTimer = 0.065 + Math.random() * 0.095;
-          bayStates[idx].voltageDip = (isBreach ? 0.36 : 0.24) + Math.random() * 0.24;
+          bayStates[idx].voltageDip = (isBreach ? 0.36 : 0.22) + Math.random() * 0.22;
           playGeigerTick(isBreach ? 0.72 : 0.45, isBreach ? 1400 : 2100);
         }
 
         const disp = getTargetDisplay();
         for (let i = 0; i < BAY_COUNT; i++) {
-          const st = bayStates[i];
-          const targetIdx = charToIndex(disp.chars[i] || ' ');
-          if (st.dipTimer > 0) {
-            st.dipTimer = Math.max(0, st.dipTimer - dt);
-            if (st.dipTimer === 0) { st.voltageDip = 0; st.ignition = Math.max(st.ignition, 0.32); }
-          }
+          const st = bayStates[i], targetIdx = charToIndex(disp.chars[i] || ' ');
+          if (st.dipTimer > 0) { st.dipTimer = Math.max(0, st.dipTimer - dt); if (st.dipTimer === 0) { st.voltageDip = 0; st.ignition = Math.max(st.ignition, 0.32); } }
           if (st.scrambleTimer > 0) {
-            st.scrambleTimer = Math.max(0, st.scrambleTimer - dt);
-            st.scrambleTick -= dt;
-            if (st.scrambleTick <= 0) {
-              st.scrambleTick = 0.048;
-              st.scrambleIdx = (i === 0 && targetIdx >= 10 && targetIdx <= 11) ? targetIdx : Math.floor(Math.random() * 10);
-            }
+            st.scrambleTimer = Math.max(0, st.scrambleTimer - dt); st.scrambleTick -= dt;
+            if (st.scrambleTick <= 0) { st.scrambleTick = 0.048; st.scrambleIdx = (i === 0 && targetIdx >= 10 && targetIdx <= 11) ? targetIdx : Math.floor(Math.random() * 10); }
             st.cur = st.scrambleIdx; st.curA = 0.94; st.prevA = 0;
             if (st.scrambleTimer === 0) { st.prev = st.cur; st.cur = targetIdx; st.prevA = 0.48; st.curA = 0.25; st.ignition = 1.0; }
           } else {
             if (targetIdx !== st.cur) { st.prev = st.cur; st.prevA = Math.max(st.prevA, st.curA); st.cur = targetIdx; st.curA = 0.08; st.ignition = 0.85; }
-            st.curA += (1 - st.curA) * (1 - Math.exp(-dt * 20));
-            st.prevA *= Math.exp(-dt * 7.5);
-            st.ignition *= Math.exp(-dt * 9.5);
+            st.curA += (1 - st.curA) * (1 - Math.exp(-dt * 20)); st.prevA *= Math.exp(-dt * 7.5); st.ignition *= Math.exp(-dt * 9.5);
           }
         }
 
         hudTick += dt;
         if (hudTick > 0.25) {
-          hudTick = 0;
-          hudLeft.textContent = disp.subtitle;
-          const elapsedSec = Math.max(0, Math.floor((Date.now() - btcState.lastBlockTime) / 1000));
-          const tag = btcState.live ? 'MAINNET LIVE' : 'SIM';
-          hudRight.textContent = `${btcState.feeFast} SAT/vB · ${Math.floor(elapsedSec / 60)}m${String(elapsedSec % 60).padStart(2, '0')}s · ${tag}`;
+          hudTick = 0; hudLeft.textContent = disp.subtitle;
+          const el = Math.max(0, Math.floor((Date.now() - btcState.lastBlockTime) / 1000));
+          hudRight.textContent = `${btcState.feeFast} SAT/vB · ${Math.floor(el / 60)}m${String(el % 60).padStart(2, '0')}s · ${btcState.live ? 'MAINNET LIVE' : 'SIM'}`;
         }
 
+        // Layer 1: Razor-sharp native-DPI authentic Matrix Katakana Digital Rain
+        renderMatrixRain(dt, breachMix, rainSurge, showRain);
+
+        // Layer 2: Real-time 3D WebGL Obsidian Monolith & Crystal Glass Tubes composited over Matrix rain!
         const tSec = now * 0.001;
-        const volts = bayStates.map((st, idx) =>
-          Math.max(0.28, (1 - st.voltageDip) * (1 + st.ignition * 0.24 + Math.sin(tSec * 28 + idx * 1.9) * 0.015))
-        );
+        const volts = bayStates.map((st, idx) => Math.max(0.28, (1 - st.voltageDip) * (1 + st.ignition * 0.24 + Math.sin(tSec * 28 + idx * 1.9) * 0.014)));
         const colonPulse = disp.colons ? (0.48 + 0.52 * Math.pow(0.5 + 0.5 * Math.cos((Date.now() % 1000) / 1000 * Math.PI * 2), 1.4)) : 0;
 
-        gl.uniform2f(U.res, canvas.width, canvas.height);
-        gl.uniform1f(U.time, tSec);
-        gl.uniform2f(U.cam, camYaw, camPitch);
-        gl.uniform1f(U.glow, glowIntensity);
-        gl.uniform1f(U.breach, breachMix);
-        gl.uniform1f(U.rain, showRain ? 1.0 : 0.0);
-        gl.uniform1f(U.surge, rainSurge);
-
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform2f(U.res, canvas.width, canvas.height); gl.uniform1f(U.time, tSec);
+        gl.uniform2f(U.cam, camYaw, camPitch); gl.uniform1f(U.glow, glowIntensity);
+        gl.uniform1f(U.breach, breachMix); gl.uniform1f(U.surge, rainSurge);
         gl.uniform4f(U.cur0, bayStates[0].cur, bayStates[1].cur, bayStates[2].cur, bayStates[3].cur);
         gl.uniform4f(U.cur1, bayStates[4].cur, bayStates[5].cur, bayStates[6].cur, 12);
         gl.uniform4f(U.prev0, bayStates[0].prev, bayStates[1].prev, bayStates[2].prev, bayStates[3].prev);
@@ -1500,16 +1370,13 @@
         requestAnimationFrame(render);
       }
 
-      function syncModeButtons() {
-        modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-      }
+      function syncModeButtons() { modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode))); }
       function switchMode(nextMode) {
         mode = nextMode; syncModeButtons(); rainSurge = Math.max(rainSurge, 0.5); playGeigerTick(0.6, 1950);
         for (let i = 0; i < BAY_COUNT; i++) { bayStates[i].scrambleTimer = 0.14 + i * 0.048; bayStates[i].scrambleTick = 0; }
       }
       function toggleBreach() {
-        isBreach = !isBreach;
-        breachBtn.setAttribute('aria-pressed', String(isBreach));
+        isBreach = !isBreach; breachBtn.setAttribute('aria-pressed', String(isBreach));
         document.body.classList.toggle('breach-active', isBreach);
         rainSurge = Math.max(rainSurge, 0.85);
         for (let i = 0; i < BAY_COUNT; i++) { bayStates[i].dipTimer = 0.11; bayStates[i].voltageDip = 0.45; }
@@ -1528,10 +1395,7 @@
       document.addEventListener('fullscreenchange', () => { fsBtn.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement))); resize(); });
       glowSlider.addEventListener('input', (e) => { glowIntensity = Number(e.target.value) / 100; });
 
-      stageWrap.addEventListener('pointerdown', (e) => {
-        dragging = true; lastDragX = e.clientX; lastDragY = e.clientY;
-        stageWrap.setPointerCapture?.(e.pointerId);
-      });
+      stageWrap.addEventListener('pointerdown', (e) => { dragging = true; lastDragX = e.clientX; lastDragY = e.clientY; stageWrap.setPointerCapture?.(e.pointerId); });
       stageWrap.addEventListener('pointermove', (e) => {
         if (!dragging) return;
         const dx = e.clientX - lastDragX, dy = e.clientY - lastDragY;
