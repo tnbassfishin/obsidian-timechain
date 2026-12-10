@@ -1465,41 +1465,135 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   // 11. LIVE BITCOIN MEMPOOL SYNC + STATE + RENDER LOOP
   // ============================================================
   const btcState = {
-    live: false, height: 932418, priceUsd: 96840, feeFast: 14,
-    lastBlockTime: Date.now() - 134000, hashHex: '00000000000000000002a7f9c4e18b3d'
+    live: false, priceLive: false, priceStream: false, height: 932418, priceUsd: 96840, feeFast: 14,
+    lastBlockTime: Date.now() - 134000, lastPriceTick: 0, hashHex: '00000000000000000002a7f9c4e18b3d'
   };
   function randomBlockHash() {
     const hex = '0123456789abcdef'; let out = '0000000000000000000';
     for (let i = 0; i < 13; i++) out += hex[Math.floor(Math.random() * 16)];
     return out;
   }
-  async function fetchLiveBitcoin() {
-    const timeoutFetch = async (url) => {
-      const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 4500);
-      try { const res = await fetch(url, { signal: ac.signal }); if (!res.ok) throw new Error('HTTP ' + res.status); return await res.text(); }
-      finally { clearTimeout(t); }
-    };
+  async function timeoutFetch(url, ms = 4500) {
+    const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
+    try { const res = await fetch(url, { signal: ac.signal, cache: 'no-store' }); if (!res.ok) throw new Error('HTTP ' + res.status); return await res.text(); }
+    finally { clearTimeout(t); }
+  }
+  function applyLivePrice(rawPrice, fromStream = false) {
+    const p = Number(rawPrice);
+    if (!Number.isFinite(p) || p < 1000 || p > 10000000) return;
+    const now = Date.now();
+    // Smooth 350ms throttle on high-frequency WS trades so digits tick cleanly in real time
+    if (fromStream && now - btcState.lastPriceTick < 350) return;
+    btcState.priceUsd = Math.round(p);
+    btcState.priceLive = true;
+    btcState.lastPriceTick = now;
+    if (fromStream) btcState.priceStream = true;
+  }
+  async function fetchLivePriceRest() {
     try {
-      const [blocksText, priceText, feesText] = await Promise.all([
+      const txt = await timeoutFetch('https://api.coinbase.com/v2/prices/BTC-USD/spot', 3500);
+      const data = JSON.parse(txt);
+      if (data?.data?.amount) { applyLivePrice(data.data.amount, false); return; }
+    } catch (_) {}
+    try {
+      const txt = await timeoutFetch('https://mempool.space/api/v1/prices', 3500);
+      const prices = JSON.parse(txt);
+      if (prices && Number.isFinite(prices.USD)) applyLivePrice(prices.USD, false);
+    } catch (_) {}
+  }
+  async function fetchLiveBlocks() {
+    try {
+      const [blocksText, feesText] = await Promise.all([
         timeoutFetch('https://mempool.space/api/v1/blocks'),
-        timeoutFetch('https://mempool.space/api/v1/prices'),
         timeoutFetch('https://mempool.space/api/v1/fees/recommended')
       ]);
-      const blocks = JSON.parse(blocksText), prices = JSON.parse(priceText), fees = JSON.parse(feesText);
+      const blocks = JSON.parse(blocksText), fees = JSON.parse(feesText);
       if (Array.isArray(blocks) && blocks.length > 0 && Number.isFinite(blocks[0].height)) {
         const tip = blocks[0], changed = btcState.live && tip.height > btcState.height;
         btcState.height = tip.height; btcState.live = true;
         if (typeof tip.id === 'string' && tip.id.length >= 16) btcState.hashHex = tip.id;
         if (Number.isFinite(tip.timestamp)) btcState.lastBlockTime = tip.timestamp * 1000;
-        if (prices && Number.isFinite(prices.USD)) btcState.priceUsd = Math.round(prices.USD);
         if (fees && Number.isFinite(fees.fastestFee)) btcState.feeFast = Math.round(fees.fastestFee);
         if (changed) triggerBlockCascade(true);
       }
     } catch (_) {}
   }
-  fetchLiveBitcoin();
-  setInterval(fetchLiveBitcoin, 30000);
-  setInterval(() => { if (!btcState.live) btcState.priceUsd = Math.max(40000, btcState.priceUsd + Math.round((Math.random() - 0.49) * 34)); }, 4500);
+  // Real-time live exchange WebSocket ticker (Coinbase primary, Binance automatic fallback)
+  let priceWs = null, wsProviderIdx = 0;
+  function connectPriceStream() {
+    if (typeof WebSocket === 'undefined') return;
+    try { if (priceWs) { priceWs.onclose = null; priceWs.close(); } } catch (_) {}
+    const useCoinbase = (wsProviderIdx % 2) === 0;
+    try {
+      const ws = new WebSocket(useCoinbase ? 'wss://ws-feed.exchange.coinbase.com' : 'wss://stream.binance.com:9443/ws/btcusdt@trade');
+      priceWs = ws;
+      ws.onopen = () => {
+        if (useCoinbase) {
+          ws.send(JSON.stringify({ type: 'subscribe', product_ids: ['BTC-USD'], channels: ['ticker'] }));
+        }
+      };
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (useCoinbase && msg.type === 'ticker' && msg.price) applyLivePrice(msg.price, true);
+          else if (!useCoinbase && msg.p) applyLivePrice(msg.p, true);
+        } catch (_) {}
+      };
+      ws.onerror = () => { try { ws.close(); } catch (_) {} };
+      ws.onclose = () => {
+        btcState.priceStream = false;
+        wsProviderIdx += 1;
+        setTimeout(connectPriceStream, 5000);
+      };
+    } catch (_) {
+      wsProviderIdx += 1;
+      setTimeout(connectPriceStream, 8000);
+    }
+  }
+  // Real-time Mempool.space WebSocket for instant live Bitcoin blocks & fee rate updates
+  let mempoolWs = null;
+  function connectMempoolStream() {
+    if (typeof WebSocket === 'undefined') return;
+    try { if (mempoolWs) { mempoolWs.onclose = null; mempoolWs.close(); } } catch (_) {}
+    try {
+      const ws = new WebSocket('wss://mempool.space/api/v1/ws');
+      mempoolWs = ws;
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ action: 'want', data: ['blocks', 'stats'] }));
+      };
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          const tip = msg.block || (Array.isArray(msg.blocks) && msg.blocks.length > 0 ? msg.blocks[0] : null);
+          if (tip && Number.isFinite(tip.height)) {
+            const changed = btcState.live && tip.height > btcState.height;
+            btcState.height = tip.height;
+            btcState.live = true;
+            if (typeof tip.id === 'string' && tip.id.length >= 16) btcState.hashHex = tip.id;
+            if (Number.isFinite(tip.timestamp)) btcState.lastBlockTime = tip.timestamp * 1000;
+            if (changed) triggerBlockCascade(true);
+          }
+          if (msg.fees && Number.isFinite(msg.fees.fastestFee)) {
+            btcState.feeFast = Math.round(msg.fees.fastestFee);
+          }
+          if (msg.conversions && Number.isFinite(msg.conversions.USD) && !btcState.priceStream) {
+            applyLivePrice(msg.conversions.USD, false);
+          }
+        } catch (_) {}
+      };
+      ws.onerror = () => { try { ws.close(); } catch (_) {} };
+      ws.onclose = () => { setTimeout(connectMempoolStream, 6000); };
+    } catch (_) {
+      setTimeout(connectMempoolStream, 8000);
+    }
+  }
+  fetchLiveBlocks();
+  fetchLivePriceRest();
+  connectPriceStream();
+  connectMempoolStream();
+  setInterval(fetchLiveBlocks, 12000);
+  setInterval(() => { if (!btcState.priceStream || Date.now() - btcState.lastPriceTick > 5000) fetchLivePriceRest(); }, 4000);
+  setInterval(() => { if (!btcState.priceLive) btcState.priceUsd = Math.max(40000, btcState.priceUsd + Math.round((Math.random() - 0.49) * 18)); }, 2200);
 
   function charToIndex(ch) { return (ch >= '0' && ch <= '9') ? ch.charCodeAt(0) - 48 : (ch === '₿' ? 10 : (ch === '$' ? 11 : 12)); }
 
@@ -1651,7 +1745,15 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
       hudTick = 0;
       if (hudLeft) hudLeft.textContent = disp.subtitle;
       const el = Math.max(0, Math.floor((Date.now() - btcState.lastBlockTime) / 1000));
-      if (hudRight) hudRight.textContent = `${btcState.feeFast} SAT/vB · ${Math.floor(el / 60)}m${String(el % 60).padStart(2, '0')}s · ${btcState.live ? 'MAINNET LIVE' : 'SIM'}`;
+      const age = `${Math.floor(el / 60)}m${String(el % 60).padStart(2, '0')}s`;
+      const isAnyLive = btcState.live || btcState.priceLive;
+      if (hudRight) {
+        if (mode === 'price' || mode === 'sats') {
+          hudRight.textContent = `₿${btcState.height.toLocaleString('en-US')} · ${btcState.feeFast} SAT/vB · ${btcState.priceStream ? 'LIVE STREAM' : (btcState.priceLive ? 'LIVE SPOT' : 'SIM')}`;
+        } else {
+          hudRight.textContent = `$${btcState.priceUsd.toLocaleString('en-US')} · ${btcState.feeFast} SAT/vB · ${age} · ${isAnyLive ? 'LIVE' : 'SIM'}`;
+        }
+      }
     }
 
     controls.update();
