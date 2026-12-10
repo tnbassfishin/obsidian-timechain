@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>3D Obsidian Matrix Bitcoin BLOCKCLOCK</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040806'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='40' font-weight='bold' fill='%2322ea64'%3E%E2%82%BF%3C/text%3E%3C/svg%3E" />
-  <meta name="description" content="Real-time 3D WebGL raytraced Obsidian Bitcoin BLOCKCLOCK with razor-sharp glowing light-tube numerals, authentic cascading Matrix Katakana rain visible through crystal-clear 3D glass domes, interactive orbit camera, Sentinel Breach mode, and live Mempool sync." />
+  <meta name="description" content="Movie-grade real-time 3D WebGL HDR raytraced Volcanic Obsidian Bitcoin BLOCKCLOCK with multi-pass cinema optical bloom, anamorphic lens halation, 35mm film grain, blown-glass Nixie vacuum tubes refracting live Matrix Katakana rain, cleaved obsidian facets, interactive 3D orbit camera, Sentinel Breach mode, and live Mempool sync." />
   <style>
     :root {
       --bg: #020403;
-      --panel: rgba(5, 9, 7, 0.86);
+      --panel: rgba(5, 9, 7, 0.88);
       --border: rgba(46, 172, 92, 0.24);
       --border-active: rgba(120, 255, 168, 0.82);
       --text: #d8f6e3;
@@ -56,9 +56,9 @@
       width: 100%;
       border-radius: 12px;
       overflow: hidden;
-      background: #010302;
+      background: #010202;
       border: 1px solid rgba(56, 182, 102, 0.16);
-      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.95);
+      box-shadow: 0 32px 96px rgba(0, 0, 0, 0.96);
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
@@ -67,20 +67,10 @@
 
     .stage-wrap:active { cursor: grabbing; }
 
-    canvas#rainCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
-    }
-
     canvas#glCanvas {
       position: relative;
       display: block;
       width: 100%;
-      z-index: 2;
     }
 
     .hud-overlay {
@@ -93,21 +83,22 @@
       justify-content: space-between;
       align-items: center;
       padding: 10px 16px 24px;
-      background: linear-gradient(to bottom, rgba(1, 3, 2, 0.92) 0%, rgba(1, 3, 2, 0.54) 55%, rgba(1, 3, 2, 0) 100%);
+      background: linear-gradient(to bottom, rgba(1, 3, 2, 0.88) 0%, rgba(1, 3, 2, 0.45) 55%, rgba(1, 3, 2, 0) 100%);
       pointer-events: none;
-      font-size: 11px;
-      letter-spacing: 0.06em;
+      font-size: 10.5px;
+      letter-spacing: 0.055em;
       text-transform: uppercase;
       color: rgba(168, 246, 192, 0.78);
       text-shadow: 0 1px 8px rgba(0, 0, 0, 0.98);
       gap: 10px;
+      white-space: nowrap;
     }
 
     .hud-center { display: none; }
-    @media (min-width: 720px) { .hud-center { display: inline; } }
+    @media (min-width: 780px) { .hud-center { display: inline; } }
 
     body.breach-active .hud-overlay {
-      background: linear-gradient(to bottom, rgba(8, 1, 2, 0.92) 0%, rgba(8, 1, 2, 0.52) 55%, rgba(8, 1, 2, 0) 100%);
+      background: linear-gradient(to bottom, rgba(8, 1, 2, 0.90) 0%, rgba(8, 1, 2, 0.48) 55%, rgba(8, 1, 2, 0) 100%);
       color: rgba(255, 148, 158, 0.86);
     }
 
@@ -200,8 +191,7 @@
 <body>
   <main class="app-shell">
     <div id="stageWrap" class="stage-wrap">
-      <canvas id="rainCanvas" aria-hidden="true"></canvas>
-      <canvas id="glCanvas" aria-label="Real-time 3D raytraced Obsidian Matrix Bitcoin Blockclock"></canvas>
+      <canvas id="glCanvas" aria-label="Movie-grade 3D WebGL HDR Obsidian Matrix Bitcoin Blockclock"></canvas>
       <div class="hud-overlay">
         <span id="hudLeft">BITCOIN BLOCK HEIGHT</span>
         <span class="hud-center">DRAG TO ORBIT 3D · DOUBLE-CLICK RESET</span>
@@ -221,11 +211,11 @@
         <button id="mineBtn" class="ctrl-btn mine-btn" title="Trigger a Matrix new-block hash surge (Space)">Mine</button>
         <button id="breachBtn" class="ctrl-btn breach-btn" aria-pressed="false" title="Toggle Red-Alert Sentinel Breach mode (B)">Breach</button>
         <button id="audioBtn" class="ctrl-btn" aria-pressed="false" title="Toggle analog ballast hum & Geiger relay audio (A)">Audio</button>
-        <button id="rainBtn" class="ctrl-btn" aria-pressed="true" title="Toggle Matrix digital rain (R)">Rain</button>
+        <button id="rainBtn" class="ctrl-btn" aria-pressed="true" title="Toggle Matrix Katakana rain (R)">Rain</button>
         <button id="fsBtn" class="ctrl-btn" title="Toggle fullscreen display (F)">Full</button>
         <label class="slider-label">
           <span>HV</span>
-          <input id="glowSlider" class="dimmer-slider" type="range" min="45" max="100" value="90" aria-label="Cathode voltage brightness" />
+          <input id="glowSlider" class="dimmer-slider" type="range" min="45" max="100" value="92" aria-label="Cathode voltage brightness" />
         </label>
       </div>
     </div>
@@ -233,8 +223,6 @@
 
   <script>
     (() => {
-      const rainCanvas = document.getElementById('rainCanvas');
-      const rainCtx = rainCanvas.getContext('2d', { alpha: false });
       const canvas = document.getElementById('glCanvas');
       const stageWrap = document.getElementById('stageWrap');
       const hudLeft = document.getElementById('hudLeft');
@@ -248,8 +236,7 @@
       const glowSlider = document.getElementById('glowSlider');
 
       const gl = canvas.getContext('webgl', {
-        alpha: true,
-        premultipliedAlpha: true,
+        alpha: false,
         antialias: false,
         depth: false,
         stencil: false,
@@ -262,130 +249,142 @@
       }
 
       // ============================================================
-      // 1. AUTHENTIC 1999 MATRIX DIGITAL RAIN LAYER (NATIVE RETINA CRISP!)
-      //    Renders behind AND visibly through the crystal-clear 3D glass domes!
+      // 1. LIVE 1999 MATRIX KATAKANA RAIN TEXTURE (UPLOADED TO GPU!)
+      //    Allows true Snell's-law refraction of Katakana characters
+      //    through the curved 3D glass domes + reflections on obsidian!
       // ============================================================
-      const MATRIX_CHARS = 'ｦｧｨｩｪｫｬｭｮｯｰｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789Z:."=*+-<>';
-      let rainCols = [];
-      let rainW = 800, rainH = 400, rainDpr = 1;
+      const RAIN_TEX_W = 1024;
+      const RAIN_TEX_H = 512;
+      const rainCanvas = document.createElement('canvas');
+      rainCanvas.width = RAIN_TEX_W;
+      rainCanvas.height = RAIN_TEX_H;
+      const rainCtx = rainCanvas.getContext('2d', { alpha: false });
 
-      function initRainColumns(w, h) {
-        rainCols = [];
-        // Two depth planes: distant dim fine columns + closer sharp hero katakana streams
+      const MATRIX_CHARS = 'ｦｧｨｩｪｫｬｭｮｯｰｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789Z:."=*+-<>';
+      const rainCols = [];
+      (function initRainColumns() {
+        // 3 cinema depth planes: far dense fine streams, mid classic Matrix columns, near hero glowing Katakana streams
         const planes = [
-          { fontSize: Math.max(10, Math.round(w * 0.011)), speedMin: 38, speedMax: 78, alphaScale: 0.42 },
-          { fontSize: Math.max(13, Math.round(w * 0.015)), speedMin: 72, speedMax: 138, alphaScale: 0.92 }
+          { fontSize: 11, step: 14, speedMin: 36, speedMax: 70, alphaScale: 0.48, blur: 0 },
+          { fontSize: 16, step: 20, speedMin: 68, speedMax: 122, alphaScale: 0.82, blur: 0 },
+          { fontSize: 21, step: 30, speedMin: 104, speedMax: 168, alphaScale: 1.00, blur: 8 }
         ];
         for (const pl of planes) {
-          const step = Math.round(pl.fontSize * 1.18);
-          const count = Math.ceil(w / step);
+          const count = Math.ceil(RAIN_TEX_W / pl.step);
           for (let i = 0; i < count; i++) {
-            const trail = 10 + Math.floor(Math.random() * 14);
+            const trail = 12 + Math.floor(Math.random() * 14);
             const chars = Array.from({ length: trail }, () => MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)]);
             rainCols.push({
-              x: i * step + step * 0.5,
-              y: Math.random() * (h + trail * pl.fontSize) - trail * pl.fontSize * 0.5,
+              x: i * pl.step + pl.step * 0.5 + (Math.random() - 0.5) * 4,
+              y: Math.random() * (RAIN_TEX_H + trail * pl.fontSize) - trail * pl.fontSize * 0.5,
               speed: pl.speedMin + Math.random() * (pl.speedMax - pl.speedMin),
               fontSize: pl.fontSize,
               alphaScale: pl.alphaScale,
+              blur: pl.blur,
               trail,
               chars,
               mutTimer: Math.random() * 0.14
             });
           }
         }
-      }
+      })();
 
-      function renderMatrixRain(dt, breach, surge, active) {
-        rainCtx.save();
-        rainCtx.scale(rainDpr, rainDpr);
+      const rainTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, rainTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
-        // Deep cinema Matrix obsidian-emerald / crimson void
+      let rainAccumDt = 1.0;
+      function updateMatrixRainTexture(dt, breach, surge, active) {
+        rainAccumDt += dt;
+        if (rainAccumDt < 0.030) return;
+        const stepDt = Math.min(0.08, rainAccumDt);
+        rainAccumDt = 0;
+
+        // Deep cinema green-black / crimson-black atmospheric void
         const bgGrad = rainCtx.createRadialGradient(
-          rainW * 0.5, rainH * 0.38, rainW * 0.04,
-          rainW * 0.5, rainH * 0.46, rainW * 0.76
+          RAIN_TEX_W * 0.5, RAIN_TEX_H * 0.40, RAIN_TEX_W * 0.04,
+          RAIN_TEX_W * 0.5, RAIN_TEX_H * 0.48, RAIN_TEX_W * 0.74
         );
         const r0 = Math.round(2 + breach * 14);
-        const g0 = Math.round(11 * (1 - breach) + 2 * breach);
+        const g0 = Math.round(12 * (1 - breach) + 2 * breach);
         const b0 = Math.round(5 * (1 - breach) + 3 * breach);
         bgGrad.addColorStop(0, `rgb(${r0},${g0},${b0})`);
-        bgGrad.addColorStop(0.58, '#010302');
+        bgGrad.addColorStop(0.62, '#010302');
         bgGrad.addColorStop(1, '#000101');
         rainCtx.fillStyle = bgGrad;
-        rainCtx.fillRect(0, 0, rainW, rainH);
+        rainCtx.fillRect(0, 0, RAIN_TEX_W, RAIN_TEX_H);
 
         if (active || surge > 0.04) {
-          const masterAlpha = (active ? 1.0 : 0.0) + surge * 0.65;
+          const masterAlpha = (active ? 1.0 : 0.0) + surge * 0.75;
           const speedBoost = (1 + surge * 2.4) * (1 + breach * 0.45);
           rainCtx.textAlign = 'center';
           rainCtx.textBaseline = 'middle';
 
-          const leadR = Math.round(198 + 57 * breach);
-          const leadG = Math.round(255 - 52 * breach);
-          const leadB = Math.round(212 - 12 * breach);
+          const leadR = Math.round(212 + 43 * breach);
+          const leadG = Math.round(255 - 48 * breach);
+          const leadB = Math.round(220 - 14 * breach);
 
-          const nearR = Math.round(42 * (1 - breach) + 255 * breach);
-          const nearG = Math.round(255 * (1 - breach) + 56 * breach);
-          const nearB = Math.round(104 * (1 - breach) + 64 * breach);
+          const nearR = Math.round(38 * (1 - breach) + 255 * breach);
+          const nearG = Math.round(255 * (1 - breach) + 52 * breach);
+          const nearB = Math.round(98 * (1 - breach) + 60 * breach);
 
-          const bodyR = Math.round(6 * (1 - breach) + 215 * breach);
-          const bodyG = Math.round(196 * (1 - breach) + 22 * breach);
-          const bodyB = Math.round(54 * (1 - breach) + 32 * breach);
+          const bodyR = Math.round(8 * (1 - breach) + 215 * breach);
+          const bodyG = Math.round(212 * (1 - breach) + 24 * breach);
+          const bodyB = Math.round(56 * (1 - breach) + 32 * breach);
 
-          const headGlow = breach > 0.5 ? 'rgba(255,48,64,0.85)' : 'rgba(18,255,82,0.85)';
+          const headGlow = breach > 0.5 ? 'rgba(255,44,62,0.9)' : 'rgba(18,255,82,0.9)';
 
           for (let i = 0; i < rainCols.length; i++) {
             const c = rainCols[i];
-            c.y += c.speed * speedBoost * dt;
-            c.mutTimer -= dt;
+            c.y += c.speed * speedBoost * stepDt;
+            c.mutTimer -= stepDt;
             if (c.mutTimer <= 0) {
               c.mutTimer = 0.06 + Math.random() * 0.12;
               const idx = Math.floor(Math.random() * c.trail);
               c.chars[idx] = MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)];
             }
-            if (c.y - c.trail * c.fontSize > rainH + 20) {
-              c.y = -Math.random() * rainH * 0.35;
+            if (c.y - c.trail * c.fontSize > RAIN_TEX_H + 20) {
+              c.y = -Math.random() * RAIN_TEX_H * 0.30;
             }
 
             rainCtx.font = `600 ${c.fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-            const lineH = c.fontSize * 1.08;
-
-            // Gentle atmospheric depth-of-field attenuation directly behind the 7 tubes so digits stay razor-legible
-            const nx = (c.x - rainW * 0.5) / (rainW * 0.36);
-            const centerAtten = 0.58 + 0.42 * Math.min(1, nx * nx);
+            const lineH = c.fontSize * 1.06;
 
             for (let k = 0; k < c.trail; k++) {
               const gy = c.y - k * lineH;
-              if (gy < -c.fontSize || gy > rainH * 0.78) continue;
-              const fade = Math.pow(1 - k / c.trail, 1.5);
-              // Fade cleanly into the obsidian tabletop horizon
-              const horizMask = gy > rainH * 0.54 ? Math.max(0, 1 - (gy - rainH * 0.54) / (rainH * 0.24)) : 1.0;
-              // Soft top mask behind HUD bar
-              const topMask = gy < 32 ? Math.max(0.18, gy / 32) : 1.0;
-              const a = Math.min(0.95, fade * c.alphaScale * masterAlpha * horizMask * topMask * centerAtten);
-              if (a < 0.025) continue;
+              if (gy < -c.fontSize || gy > RAIN_TEX_H + c.fontSize) continue;
+              const fade = Math.pow(1 - k / c.trail, 1.32);
+              const topMask = gy < 32 ? Math.max(0.22, gy / 32) : 1.0;
+              const a = Math.min(1.0, fade * c.alphaScale * masterAlpha * topMask);
+              if (a < 0.03) continue;
 
               if (k === 0) {
-                rainCtx.shadowColor = headGlow;
-                rainCtx.shadowBlur = 7;
-                rainCtx.fillStyle = `rgba(${leadR},${leadG},${leadB},${Math.min(1, a * 1.25).toFixed(3)})`;
+                if (c.blur > 0) { rainCtx.shadowColor = headGlow; rainCtx.shadowBlur = c.blur; }
+                rainCtx.fillStyle = `rgba(${leadR},${leadG},${leadB},${Math.min(1, a * 1.3).toFixed(3)})`;
                 rainCtx.fillText(c.chars[k], c.x, gy);
-                rainCtx.shadowBlur = 0;
+                if (c.blur > 0) rainCtx.shadowBlur = 0;
               } else if (k === 1) {
-                rainCtx.fillStyle = `rgba(${nearR},${nearG},${nearB},${(a * 0.96).toFixed(3)})`;
+                rainCtx.fillStyle = `rgba(${nearR},${nearG},${nearB},${(a * 0.98).toFixed(3)})`;
                 rainCtx.fillText(c.chars[k], c.x, gy);
               } else {
-                rainCtx.fillStyle = `rgba(${bodyR},${bodyG},${bodyB},${(a * 0.84).toFixed(3)})`;
+                rainCtx.fillStyle = `rgba(${bodyR},${bodyG},${bodyB},${(a * 0.90).toFixed(3)})`;
                 rainCtx.fillText(c.chars[k], c.x, gy);
               }
             }
           }
         }
-        rainCtx.restore();
+
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, rainTex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, rainCanvas);
       }
 
       // ============================================================
-      // 2. HIGH-PRECISION 512x512 EUCLIDEAN SDF ATLAS (maxDist=0.28 for 2x sharper edges!)
+      // 2. HIGH-PRECISION 512x512 EUCLIDEAN SDF ATLAS (maxDist=0.28)
       // ============================================================
       function sampleCubic(p0, p1, p2, p3, n) {
         const pts = [];
@@ -500,29 +499,22 @@
       }
 
       function buildGlyphSdfAtlasTexture() {
-        const CELL = 128;
-        const COLS = 4;
-        const SIZE = CELL * COLS;
+        const CELL = 128, COLS = 4, SIZE = CELL * COLS;
         const pixels = new Uint8Array(SIZE * SIZE * 4);
         pixels.fill(255);
-
-        const maxDist = 0.28; // 2x tighter range = 2x sharper anti-aliased SDF edge precision!
+        const maxDist = 0.28;
         for (let g = 0; g < 12; g++) {
           const segs = getGlyphSegments(g);
-          const ox = (g % COLS) * CELL;
-          const oy = Math.floor(g / COLS) * CELL;
-
+          const ox = (g % COLS) * CELL, oy = Math.floor(g / COLS) * CELL;
           for (let py = 0; py < CELL; py++) {
-            const v = (py + 0.5) / CELL;
-            const rowOff = (oy + py) * SIZE;
+            const v = (py + 0.5) / CELL, rowOff = (oy + py) * SIZE;
             for (let px = 0; px < CELL; px++) {
               const u = (px + 0.5) / CELL;
               let minD2 = 1e9;
               for (let s = 0; s < segs.length; s++) {
                 const seg = segs[s];
-                const ax = seg[0], ay = seg[1], bx = seg[2], by = seg[3];
-                const abx = bx - ax, aby = by - ay;
-                const apx = u - ax, apy = v - ay;
+                const abx = seg[2] - seg[0], aby = seg[3] - seg[1];
+                const apx = u - seg[0], apy = v - seg[1];
                 let t = (apx * abx + apy * aby) / (abx * abx + aby * aby + 1e-8);
                 if (t < 0) t = 0; else if (t > 1) t = 1;
                 const dx = apx - abx * t, dy = apy - aby * t;
@@ -535,9 +527,9 @@
             }
           }
         }
-
         const tex = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SIZE, SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -547,33 +539,36 @@
       }
 
       // ============================================================
-      // 3. ARCHITECTURAL 3D WEBGL RAYTRACER (PREMULTIPLIED ALPHA OVER MATRIX RAIN!)
-      //    - Razor-sharp precision-chamfered mirror-black obsidian monolith (zero plastic bump!)
-      //    - Seamless crystal-clear 3D blown-glass vacuum tubes (zero dome cutoff!)
-      //    - Surgical, crisp incandescent light-tube filaments (zero milky haze!)
+      // 3. MULTI-PASS CINEMA HDR WEBGL PIPELINE
+      //    Pass 1: Photorealistic 3D Raytracer (Cleaved Volcanic Obsidian,
+      //            Double-Wall Blown Glass + Barium Getter Flash + Internal
+      //            Steel Support Rods + Refracted Matrix Katakana Rain!)
+      //    Pass 2: Quarter-Res Separable Cinema Optical Bloom + Panavision
+      //            Horizontal Anamorphic Lens Streak
+      //    Pass 3: ACES Filmic Cinema Composite + Optical Edge Chromatic
+      //            Aberration + 35mm Film Grain + Anamorphic Vignette
       // ============================================================
-      const VERT_SRC = `
+      const QUAD_VERT = `
         attribute vec2 aPos;
         varying vec2 vUv;
         void main() { vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }
       `;
 
-      const FRAG_SRC = `
+      const SCENE_FRAG = `
         precision highp float;
 
         varying vec2 vUv;
         uniform vec2 uRes;
         uniform float uTime;
         uniform sampler2D uAtlas;
+        uniform sampler2D uRainTex;
         uniform vec2 uCamAngles;
         uniform float uGlow, uBreach, uSurge, uColonPulse;
         uniform vec4 uCur0, uCur1, uPrev0, uPrev1, uCurA0, uCurA1, uPrevA0, uPrevA1, uVolt0, uVolt1;
 
         const float PI = 3.14159265;
         const float TUBE_SPACING = 0.70;
-        const float TUBE_R = 0.245;
-        const float BASE_H = 0.36;
-        const float SOCKET_H = 0.10;
+        const float TUBE_R = 0.246;
         const float TUBE_BOT = 0.44;
         const float DOME_CY = 1.54;
 
@@ -583,6 +578,43 @@
           return b.z;
         }
         float tubeCenterX(int i) { return (float(i) - 3.0) * TUBE_SPACING; }
+
+        vec2 hash22(vec2 p) {
+          p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+          return fract(sin(p) * 43758.5453);
+        }
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+
+        float valueNoise(vec2 p) {
+          vec2 i = floor(p), f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+            mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+
+        // Physically authentic conchoidal volcanic obsidian fracture normal (sweeping curved chipped-glass ripples — ZERO painted polygon lines!)
+        vec3 obsidianConchoidalNormal(vec3 p, vec3 N) {
+          float sideMask = smoothstep(0.55, 0.10, N.y) * smoothstep(0.025, 0.08, p.y);
+          if (sideMask < 0.01) return N;
+          // Broad cleaved volcanic glass planes + sweeping curved conchoidal fracture arcs (like real flaked black obsidian!)
+          float w1 = sin(p.x * 1.65 + sin(p.y * 5.2 + p.z * 2.4) * 1.15);
+          float w2 = cos(p.x * 3.10 - p.y * 6.8 + w1 * 1.4);
+          // Sharp cleaved obsidian ridges (abs-folded wave gives crisp natural vitreous cleavage planes, never rounded blobs!)
+          float cleaveA = abs(fract(p.x * 0.58 + p.y * 0.85 + 0.12 * w1) - 0.5) * 2.0;
+          float cleaveB = abs(fract(p.x * 0.92 - p.y * 1.15 + 0.14 * w2) - 0.5) * 2.0;
+          float dX = (cleaveA - 0.5) * 0.34 + w2 * 0.06;
+          float dY = (cleaveB - 0.5) * 0.28 + w1 * 0.05;
+          vec3 tU = abs(N.z) > abs(N.x) ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0);
+          return normalize(N + (tU * dX + vec3(0.0, 1.0, 0.0) * dY) * sideMask);
+        }
 
         float sampleGlyphSdf(float glyphIdx, vec2 uv) {
           float gi = floor(glyphIdx + 0.5);
@@ -596,54 +628,79 @@
           return texture2D(uAtlas, (vec2(col, row) + uv) * 0.25).r * 0.28;
         }
 
-        // Precision-machined 45-degree chamfered obsidian monolith (razor-flat volcanic glass!)
+        // Sample live GPU Matrix Katakana rain texture with preserved lush 1999 Matrix midtone trails!
+        vec3 sampleRainBg(vec2 screenUv, float centerAtten) {
+          vec2 suv = clamp(screenUv, vec2(0.002), vec2(0.998));
+          vec3 c = texture2D(uRainTex, suv).rgb;
+          c = pow(max(c, vec3(0.0)), vec3(1.38)) * 1.18;
+          float nx = (suv.x - 0.5) / 0.40;
+          float atten = mix(1.0, 0.62 + 0.38 * clamp(nx * nx, 0.0, 1.0), centerAtten);
+          return c * atten;
+        }
+
+        // Precision-lapped volcanic obsidian monolith with REAL 3D sculpted angular obsidian flanks!
         float sdChamferBox(vec3 p, vec3 b, float ch) {
           vec3 q = abs(p) - b;
           float dBox = length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0);
           float bevelYZ = (q.y + q.z + ch) * 0.7071;
           float bevelXY = (q.x + q.y + ch) * 0.7071;
           float bevelXZ = (q.x + q.z + ch) * 0.7071;
-          return max(dBox, max(bevelYZ, max(bevelXY, bevelXZ))) - 0.004;
+          return max(dBox, max(bevelYZ, max(bevelXY, bevelXZ))) - 0.0035;
         }
 
         float sdObsidianBase(vec3 p) {
-          // Upper precision-lapped volcanic obsidian monolith deck
-          vec3 qTop = p - vec3(0.0, 0.255, 0.0);
-          float upperSlab = sdChamferBox(qTop, vec3(2.68, 0.135, 0.51), 0.036);
-          // Stepped recessed sub-plinth (creates a crisp luxury architectural shadow line!)
-          vec3 qMid = p - vec3(0.0, 0.082, 0.0);
-          float midPlinth = sdChamferBox(qMid, vec3(2.58, 0.052, 0.45), 0.014);
-          // Shadow floating foot
-          vec3 qFoot = p - vec3(0.0, 0.018, 0.0);
-          float foot = sdChamferBox(qFoot, vec3(2.48, 0.018, 0.39), 0.006);
-          return min(upperSlab, min(midPlinth, foot));
+          // Real 3D chiseled volcanic obsidian flank displacement (subtle angular facets carved right into the stone silhouette!)
+          float sideH = smoothstep(0.365, 0.26, p.y) * smoothstep(0.02, 0.09, p.y);
+          float chiseled = (abs(sin(p.x * 2.15 + p.y * 3.6)) * 0.026 + abs(cos(p.x * 3.8 - p.y * 4.9)) * 0.014) * sideH;
+          float taper = (0.38 - clamp(p.y, 0.0, 0.38)) * 0.16;
+          vec3 q = p - vec3(0.0, 0.195, 0.0);
+          float monolith = sdChamferBox(q, vec3(2.68 + taper * 0.55 - chiseled * 0.5, 0.185, 0.49 + taper - chiseled), 0.030);
+          // Recessed dark shadow plinth underneath so the heavy obsidian sits grounded on the slate table
+          vec3 qFoot = p - vec3(0.0, 0.015, 0.0);
+          float foot = sdChamferBox(qFoot, vec3(2.58, 0.016, 0.44), 0.006);
+          return min(monolith, foot);
         }
 
-        // 7 Precision-milled blackened-titanium cylindrical sockets with stepped lip collar
-        float sdSockets(vec3 p) {
+        // 7 Precision-milled gunmetal tube sockets with oxidized-brass stepped ring collars + 4 corner hex bolts
+        float sdSockets(vec3 p, out float isBrassCollar) {
+          isBrassCollar = 0.0;
           float xRep = clamp(floor(p.x / TUBE_SPACING + 3.5), 0.0, 6.0);
           float cx = (xRep - 3.0) * TUBE_SPACING;
-          vec3 q = p - vec3(cx, 0.415, 0.0);
+          vec3 q = p - vec3(cx, 0.412, 0.0);
           float rCyl = length(q.xz) - (TUBE_R * 1.055);
-          float yCyl = abs(q.y) - 0.048;
-          float dMain = length(max(vec2(rCyl, yCyl), 0.0)) + min(max(rCyl, yCyl), 0.0) - 0.007;
-          // Subtle base flange ring seating into the obsidian deck
-          vec3 qRim = p - vec3(cx, 0.388, 0.0);
-          float rRim = length(qRim.xz) - (TUBE_R * 1.13);
-          float yRim = abs(qRim.y) - 0.013;
-          float dRim = length(max(vec2(rRim, yRim), 0.0)) + min(max(rRim, yRim), 0.0) - 0.004;
-          return min(dMain, dRim);
+          float yCyl = abs(q.y) - 0.044;
+          float dMain = length(max(vec2(rCyl, yCyl), 0.0)) + min(max(rCyl, yCyl), 0.0) - 0.006;
+
+          // Precision oxidized-brass mounting collar flange at the obsidian deck junction
+          vec3 qRing = p - vec3(cx, 0.388, 0.0);
+          float rRing = length(qRing.xz) - (TUBE_R * 1.145);
+          float yRing = abs(qRing.y) - 0.011;
+          float dRing = length(max(vec2(rRing, yRing), 0.0)) + min(max(rRing, yRing), 0.0) - 0.003;
+
+          // 4 subtle recessed machined corner bolts on the obsidian deck
+          vec3 qb = vec3(abs(p.x) - 2.52, p.y - 0.382, abs(p.z) - 0.36);
+          float dBolt = max(length(qb.xz) - 0.036, abs(qb.y) - 0.009) - 0.002;
+
+          float d = dMain;
+          if (dRing < d) { d = dRing; isBrassCollar = 1.0; }
+          if (dBolt < d) { d = dBolt; isBrassCollar = 0.65; }
+          return d;
         }
 
         float mapSolid(vec3 p, out float matId) {
           float dObs = sdObsidianBase(p);
-          float dSock = sdSockets(p);
-          if (dSock < dObs) { matId = 2.0; return dSock; }
-          matId = 1.0; return dObs;
+          float brass;
+          float dSock = sdSockets(p, brass);
+          if (dSock < dObs) {
+            matId = brass > 0.5 ? 2.5 : 2.0;
+            return dSock;
+          }
+          matId = 1.0;
+          return dObs;
         }
 
         vec3 calcSolidNormal(vec3 p) {
-          vec2 e = vec2(0.0018, 0.0);
+          vec2 e = vec2(0.0020, 0.0);
           float m;
           return normalize(vec3(
             mapSolid(p + e.xyy, m) - mapSolid(p - e.xyy, m),
@@ -652,16 +709,7 @@
           ));
         }
 
-        // Subtle volcanic obsidian glassy conchoidal flow-band micro-sheen (ultra-smooth mineral sheen, never bumpy!)
-        vec3 obsidianSheenNormal(vec3 p, vec3 N) {
-          float f1 = sin(p.x * 2.4 + p.y * 5.2 + sin(p.x * 1.15 - p.z * 2.2) * 1.6);
-          float f2 = cos(p.x * 4.1 - p.z * 3.4 + f1 * 0.7);
-          float frontMask = smoothstep(0.35, 0.85, abs(N.z)) * smoothstep(0.11, 0.16, p.y);
-          vec3 pert = vec3(f1 * 0.011, f2 * 0.013, 0.0) * (0.35 + 0.65 * frontMask);
-          return normalize(N + pert);
-        }
-
-        // Analytic blown-glass vacuum bulb + authentic top glass evacuation pip (exhaust tip!)
+        // Analytic blown-glass vacuum bulb + authentic blown-glass evacuation pip (exhaust tip)
         bool intersectGlassTube(vec3 ro, vec3 rd, float cx, out float tEnter, out float tExit, out vec3 nEnter, out vec3 nExit) {
           vec3 lro = ro - vec3(cx, 0.0, 0.0);
           float a = dot(rd.xz, rd.xz);
@@ -701,21 +749,21 @@
               if (p.y >= DOME_CY && ts1 > tExit) { tExit = ts1; nExit = normalize(p - vec3(0.0, DOME_CY, 0.0)); }
             }
           }
-          // Blown-glass evacuation tip (tiny glass nipple at crown apex like authentic IN-14 / IN-18 tubes)
-          vec3 pro = lro - vec3(0.0, DOME_CY + TUBE_R + 0.012, 0.0);
+          // Authentic blown-glass exhaust pip at crown apex
+          vec3 pro = lro - vec3(0.0, DOME_CY + TUBE_R + 0.013, 0.0);
           float bp = dot(pro, rd);
-          float cp = dot(pro, pro) - 0.032 * 0.032;
+          float cp = dot(pro, pro) - 0.031 * 0.031;
           float discP = bp * bp - cp;
           if (discP >= 0.0) {
             float sp = sqrt(discP);
             float tp0 = -bp - sp, tp1 = -bp + sp;
             if (tp0 > 0.0 && tp0 < tEnter) {
               vec3 p = lro + rd * tp0;
-              if (p.y > DOME_CY + TUBE_R * 0.94) { tEnter = tp0; nEnter = normalize(p - vec3(0.0, DOME_CY + TUBE_R + 0.012, 0.0)); }
+              if (p.y > DOME_CY + TUBE_R * 0.94) { tEnter = tp0; nEnter = normalize(p - vec3(0.0, DOME_CY + TUBE_R + 0.013, 0.0)); }
             }
             if (tp1 > 0.0 && tp1 > tExit) {
               vec3 p = lro + rd * tp1;
-              if (p.y > DOME_CY + TUBE_R * 0.94) { tExit = tp1; nExit = normalize(p - vec3(0.0, DOME_CY + TUBE_R + 0.012, 0.0)); }
+              if (p.y > DOME_CY + TUBE_R * 0.94) { tExit = tp1; nExit = normalize(p - vec3(0.0, DOME_CY + TUBE_R + 0.013, 0.0)); }
             }
           }
           if (abs(rd.y) > 1e-5) {
@@ -731,39 +779,33 @@
           return (tEnter < tExit && tExit > 0.0);
         }
 
-        // Photographic studio softboxes tailored for obsidian bevels (tapered laterally so chamfers never look flat!)
-        vec3 evalObsidianEnv(vec3 rd, vec3 colBody) {
+        // Studio cinema lighting environment (overhead key softbox + edge rim strips + reflected Matrix rain shimmer!)
+        vec3 evalCinemaEnv(vec3 rd, vec3 colBody) {
           vec3 env = vec3(0.001, 0.002, 0.0015);
-          float latTaper = smoothstep(0.92, 0.12, abs(rd.x));
-          float topStrip = smoothstep(0.70, 0.94, rd.y) * smoothstep(0.45, 0.08, abs(rd.z - 0.18)) * latTaper;
-          env += mix(vec3(0.26, 0.36, 0.30), colBody * 0.65, 0.25) * topStrip * 0.52;
-          float leftKey = smoothstep(0.86, 0.985, dot(rd, normalize(vec3(-0.72, 0.42, 0.52))));
-          env += vec3(0.42, 0.52, 0.46) * leftKey * 0.65;
-          float rightRim = smoothstep(0.88, 0.99, dot(rd, normalize(vec3(0.76, 0.34, 0.48))));
-          env += colBody * 0.48 * rightRim;
+          // Warm-neutral cinema key softbox high-left
+          float keySpot = smoothstep(0.86, 0.985, dot(rd, normalize(vec3(-0.56, 0.68, 0.47))));
+          env += vec3(0.75, 0.84, 0.79) * keySpot * 0.82;
+          // Crisp vertical left rim softbox
+          float leftStrip = smoothstep(0.94, 0.993, dot(normalize(vec2(rd.x, rd.z)), normalize(vec2(-0.76, 0.65)))) * smoothstep(-0.22, 0.16, rd.y) * smoothstep(0.94, 0.56, rd.y);
+          env += vec3(0.82, 0.90, 0.85) * leftStrip * 0.95;
+          // Subtle cool-emerald right edge kicker
+          float rightStrip = smoothstep(0.95, 0.994, dot(normalize(vec2(rd.x, rd.z)), normalize(vec2(0.82, 0.57)))) * smoothstep(-0.2, 0.22, rd.y) * smoothstep(0.90, 0.50, rd.y);
+          env += (vec3(0.28, 0.40, 0.34) + colBody * 0.25) * rightStrip * 0.58;
+          // Faint reflected Matrix rain ambient shimmer from environment
+          vec2 envUv = vec2(fract(atan(rd.x, rd.z) / (2.0 * PI) + 0.5), clamp(rd.y * 0.65 + 0.45, 0.05, 0.95));
+          env += pow(texture2D(uRainTex, envUv).rgb, vec3(1.5)) * 0.22;
           return env;
         }
 
-        // Crisp photographic product-lighting softboxes for blown borosilicate glass cylinders & domes
-        vec3 evalGlassEnv(vec3 rd) {
-          vec3 env = vec3(0.001, 0.002, 0.0015);
-          // Narrow vertical studio key softbox reflection strip on left glass shoulder
-          float leftStrip = smoothstep(0.935, 0.992, dot(normalize(vec2(rd.x, rd.z)), normalize(vec2(-0.74, 0.67)))) * smoothstep(-0.25, 0.18, rd.y) * smoothstep(0.96, 0.60, rd.y);
-          env += vec3(0.78, 0.88, 0.82) * leftStrip * 0.92;
-          // Crisp dome crown studio highlight
-          float crownSpot = smoothstep(0.88, 0.985, dot(rd, normalize(vec3(-0.38, 0.82, 0.42))));
-          env += vec3(0.85, 0.94, 0.88) * crownSpot * 0.85;
-          // Delicate secondary right rim streak
-          float rightStrip = smoothstep(0.945, 0.994, dot(normalize(vec2(rd.x, rd.z)), normalize(vec2(0.82, 0.57)))) * smoothstep(-0.2, 0.25, rd.y) * smoothstep(0.92, 0.52, rd.y);
-          env += vec3(0.32, 0.44, 0.38) * rightStrip * 0.56;
-          return env;
-        }
-
-        // Razor-sharp analytic 3D cathode filament + stacked metal wire digits + brass stem pins
+        // Museum-grade internal vacuum tube hardware:
+        // - Razor-sharp incandescent cathode wire + tight saturated plasma sheath
+        // - 3 stacked unlit metallic cathode ghost digits in true 3D Z-depth
+        // - Dual vertical dark-steel structural support rods
+        // - Top & bottom dark ceramic/mica insulator wafers + 9 gold/copper lead pins
         void evalTubeInteriorExact(
           vec3 pEntryWorld, vec3 rdIn, float segLen, int idx,
-          vec3 colCore, vec3 colPlasma, vec3 colBody, vec3 colHalo,
-          bool includeDetails,
+          vec3 colCore, vec3 colPlasma, vec3 colBody,
+          bool includeDetails, float reflBlur,
           out vec3 emitOut, out vec3 metalOut, out float metalAlpha
         ) {
           float cx = tubeCenterX(idx);
@@ -774,18 +816,18 @@
 
           emitOut = vec3(0.0); metalOut = vec3(0.0); metalAlpha = 0.0;
 
-          const float GW = 0.355;
-          const float GH = 0.72;
-          const float GY0 = 0.69;
+          const float GW = 0.352;
+          const float GH = 0.715;
+          const float GY0 = 0.695;
 
           float invRdz = 1.0 / (abs(rdIn.z) < 0.08 ? (rdIn.z >= 0.0 ? 0.08 : -0.08) : rdIn.z);
 
-          // 1. Exact hit on active glowing filament plane z = 0.0 (NO hard dome cutoff!)
+          // 1. Active glowing cathode filament plane z = 0.0
           float sMain = (0.0 - p0.z) * invRdz;
           if (sMain >= -0.02 && sMain <= segLen + 0.02) {
             vec3 hp = p0 + rdIn * clamp(sMain, 0.0, segLen);
-            float radialMask = smoothstep(TUBE_R * 0.98, TUBE_R * 0.80, length(hp.xz));
-            float topFade = smoothstep(DOME_CY + TUBE_R * 0.7, DOME_CY - 0.14, hp.y);
+            float radialMask = smoothstep(TUBE_R * 0.95, TUBE_R * 0.78, length(hp.xz));
+            float topFade = smoothstep(DOME_CY + TUBE_R * 0.65, DOME_CY - 0.12, hp.y);
             float botFade = smoothstep(TUBE_BOT + 0.02, TUBE_BOT + 0.16, hp.y);
             float mask = radialMask * topFade * botFade;
 
@@ -795,125 +837,173 @@
               if (effCur > 0.01) {
                 float d = sampleGlyphSdf(curDigit, guv) * GW;
                 if (includeDetails) {
-                  // SURGICAL RAZOR-SHARP INCANDESCENT CATHODE WIRE (saturated Matrix emerald, zero milky washout!)
-                  float wireCore = smoothstep(0.0086, 0.0044, d);
-                  float tightPlasma = exp(-d * 135.0) * 1.45;
-                  float microBloom = 0.00014 / (d * d + 0.00013);
-                  float softAir = exp(-d * 24.0) * 0.065;
+                  // Razor-sharp incandescent cathode wire with true HDR luminance (>4.0 triggers Pass-2 optical cinema bloom!)
+                  float wireCore = smoothstep(0.0082, 0.0038, d);
+                  float tightPlasma = exp(-d * 145.0) * 1.65;
+                  float microKiss = 0.00013 / (d * d + 0.00012);
+                  float airMist = exp(-d * 26.0) * 0.055;
 
-                  vec3 lit = colCore * wireCore * 2.85 + colPlasma * (tightPlasma * 0.72 + microBloom * 0.34) + colBody * (tightPlasma * 0.85 + softAir * 1.15);
+                  vec3 lit = colCore * wireCore * 4.2 + colPlasma * (tightPlasma * 0.85 + microKiss * 0.36) + colBody * (tightPlasma * 0.95 + airMist * 1.2);
                   emitOut += lit * effCur * mask;
                 } else {
-                  // SATIN-DIFFUSED REFLECTION (for glossy obsidian deck & tabletop — never razor wireframe sticks!)
-                  float reflCore = exp(-d * 34.0) * 0.95;
-                  float reflGlow = exp(-d * 12.5) * 0.32;
-                  vec3 lit = colPlasma * reflCore + colBody * (reflCore * 0.6 + reflGlow * 1.1);
+                  // Contact-hardening reflection: crisp near base (reflBlur=0), silky diffused further away (reflBlur=1)!
+                  float kCore = mix(88.0, 22.0, reflBlur);
+                  float kHalo = mix(24.0, 8.5, reflBlur);
+                  float rCore = exp(-d * kCore) * mix(1.45, 0.55, reflBlur);
+                  float rHalo = exp(-d * kHalo) * mix(0.32, 0.24, reflBlur);
+                  vec3 lit = colCore * (rCore * 0.35 * (1.0 - reflBlur)) + colPlasma * rCore + colBody * (rCore * 0.5 + rHalo);
                   emitOut += lit * effCur * mask;
                 }
               }
 
               if (effPrev > 0.02 && abs(prevDigit - curDigit) > 0.5) {
                 float dp = sampleGlyphSdf(prevDigit, guv) * GW;
-                float pWire = includeDetails ? (smoothstep(0.0085, 0.0042, dp) + exp(-dp * 95.0) * 0.65) : exp(-dp * 28.0) * 0.5;
-                emitOut += (colBody * 1.1 + colPlasma * 0.35) * pWire * effPrev * mask;
+                float pWire = includeDetails ? (smoothstep(0.0082, 0.0038, dp) + exp(-dp * 100.0) * 0.65) : exp(-dp * 32.0) * 0.45;
+                emitOut += (colBody * 1.15 + colPlasma * 0.38) * pWire * effPrev * mask;
               }
             }
           }
 
           if (!includeDetails) return;
 
-          // 2. Crisp unlit dark-metal cathode numerals stacked physically behind/ahead in 3D Z-depth
-          float ghost1 = mod(floor(curDigit + 0.5) + 3.0, 10.0);
-          float ghost2 = mod(floor(curDigit + 0.5) + 7.0, 10.0);
-          for (int g = 0; g < 2; g++) {
-            float sg = ((g == 0 ? -0.068 : 0.068) - p0.z) * invRdz;
+          // 2. Dual vertical dark stainless-steel cathode support rods flanking the digit stack (x = +-0.172)
+          if (sMain > 0.0 && sMain < segLen) {
+            vec3 hp = p0 + rdIn * sMain;
+            if (hp.y > TUBE_BOT + 0.02 && hp.y < 1.46) {
+              float dRod = min(abs(hp.x - 0.172), abs(hp.x + 0.172));
+              float rod = smoothstep(0.0085, 0.0042, dRod);
+              if (rod > 0.01) {
+                float rimSpec = smoothstep(0.0085, 0.0055, dRod) * (0.45 + 0.55 * effCur);
+                vec3 steel = vec3(0.04, 0.046, 0.043) + colPlasma * rimSpec * 0.22;
+                metalOut += steel * rod * 0.88 * (1.0 - metalAlpha);
+                metalAlpha += rod * 0.88 * (1.0 - metalAlpha);
+              }
+            }
+          }
+
+          // 3. 3 stacked unlit dark-nickel metallic ghost cathode numerals in true 3D Z-depth
+          float g0 = mod(floor(curDigit + 0.5) + 2.0, 10.0);
+          float g1 = mod(floor(curDigit + 0.5) + 5.0, 10.0);
+          float g2 = mod(floor(curDigit + 0.5) + 8.0, 10.0);
+          for (int g = 0; g < 3; g++) {
+            float gz = (g == 0) ? -0.074 : ((g == 1) ? -0.036 : 0.056);
+            float sg = (gz - p0.z) * invRdz;
             if (sg > 0.0 && sg < segLen) {
               vec3 hp = p0 + rdIn * sg;
-              if (length(hp.xz) < TUBE_R * 0.88 && hp.y > GY0 - 0.02 && hp.y < GY0 + GH + 0.02) {
-                float dg = sampleGlyphSdf(g == 0 ? ghost1 : ghost2, vec2((hp.x / GW) + 0.5, (hp.y - GY0) / GH)) * GW;
-                float wire = smoothstep(0.0068, 0.0034, dg);
+              if (length(hp.xz) < TUBE_R * 0.86 && hp.y > GY0 - 0.02 && hp.y < GY0 + GH + 0.02) {
+                float gi = (g == 0) ? g0 : ((g == 1) ? g1 : g2);
+                float dg = sampleGlyphSdf(gi, vec2((hp.x / GW) + 0.5, (hp.y - GY0) / GH)) * GW;
+                float wire = smoothstep(0.0066, 0.0032, dg);
                 if (wire > 0.01) {
-                  float wA = wire * (g == 0 ? 0.64 : 0.38);
-                  metalOut += (vec3(0.024, 0.030, 0.027) + colBody * (0.11 * effCur)) * wA * (1.0 - metalAlpha);
+                  float wA = wire * (g == 2 ? 0.34 : 0.56);
+                  vec3 nickel = vec3(0.026, 0.032, 0.029) + colBody * (0.14 * effCur);
+                  metalOut += nickel * wA * (1.0 - metalAlpha);
                   metalAlpha += wA * (1.0 - metalAlpha);
                 }
               }
             }
           }
 
-          // 3. Dark ceramic insulator wafer at y = 0.63 + crisp vertical gold/brass cathode pins below it
+          // 4. Top & bottom dark mica/ceramic insulator spacer discs (y = 0.635 and y = 1.445)
           if (abs(rdIn.y) > 0.01) {
-            float sWafer = (0.63 - p0.y) / rdIn.y;
-            if (sWafer > 0.0 && sWafer < segLen) {
-              vec3 pw = p0 + rdIn * sWafer;
-              if (length(pw.xz) < TUBE_R * 0.78) {
-                vec3 wCol = vec3(0.016, 0.019, 0.017) + colBody * (0.09 * effCur) * smoothstep(TUBE_R * 0.8, 0.0, length(pw.xz));
-                metalOut += wCol * 0.90 * (1.0 - metalAlpha);
-                metalAlpha += 0.90 * (1.0 - metalAlpha);
+            float sBot = (0.635 - p0.y) / rdIn.y;
+            if (sBot > 0.0 && sBot < segLen) {
+              vec3 pw = p0 + rdIn * sBot;
+              float r = length(pw.xz);
+              if (r < TUBE_R * 0.78) {
+                float ringRim = smoothstep(TUBE_R * 0.68, TUBE_R * 0.78, r);
+                vec3 wCol = vec3(0.016, 0.020, 0.018) + colBody * (0.11 * effCur) * (0.4 + 0.6 * ringRim);
+                metalOut += wCol * 0.92 * (1.0 - metalAlpha);
+                metalAlpha += 0.92 * (1.0 - metalAlpha);
+              }
+            }
+            float sTop = (1.445 - p0.y) / rdIn.y;
+            if (sTop > 0.0 && sTop < segLen) {
+              vec3 pw = p0 + rdIn * sTop;
+              float r = length(pw.xz);
+              if (r < TUBE_R * 0.74 && r > TUBE_R * 0.52) {
+                vec3 tCol = vec3(0.022, 0.026, 0.024) + colBody * (0.09 * effCur);
+                metalOut += tCol * 0.65 * (1.0 - metalAlpha);
+                metalAlpha += 0.65 * (1.0 - metalAlpha);
               }
             }
           }
 
+          // 5. Crisp vertical gold/copper cathode lead pins descending below ceramic wafer
           if (sMain > 0.0 && sMain < segLen) {
             vec3 hp = p0 + rdIn * sMain;
-            if (hp.y > TUBE_BOT && hp.y < 0.63 && abs(hp.x) < 0.148) {
-              float pin = smoothstep(0.0058, 0.0024, abs(mod(hp.x + 0.024, 0.048) - 0.024));
+            if (hp.y > TUBE_BOT && hp.y < 0.635 && abs(hp.x) < 0.152) {
+              float pin = smoothstep(0.0056, 0.0022, abs(mod(hp.x + 0.022, 0.044) - 0.022));
               if (pin > 0.01) {
-                vec3 brass = vec3(0.32, 0.23, 0.10) * (0.34 + 0.66 * effCur) + colBody * 0.08 * effCur;
-                metalOut += brass * pin * 0.86 * (1.0 - metalAlpha);
-                metalAlpha += pin * 0.86 * (1.0 - metalAlpha);
+                vec3 gold = vec3(0.42, 0.29, 0.11) * (0.36 + 0.64 * effCur) + colBody * 0.09 * effCur;
+                metalOut += gold * pin * 0.90 * (1.0 - metalAlpha);
+                metalAlpha += pin * 0.90 * (1.0 - metalAlpha);
               }
             }
           }
         }
 
-        // Trace all 7 crystal-clear 3D blown-glass tubes (returns RGB + optical alpha so Matrix rain shines through!)
-        vec4 traceGlassTubes(
-          vec3 ro, vec3 rd, float maxT,
-          vec3 colCore, vec3 colPlasma, vec3 colBody, vec3 colHalo,
-          bool fullQuality
+        // Trace all 7 blown borosilicate glass vacuum tubes WITH real refracted Matrix Katakana rain & barium getter flash!
+        vec3 traceGlassTubes(
+          vec3 ro, vec3 rd, float maxT, vec2 screenUv, vec3 bgBehind,
+          vec3 colCore, vec3 colPlasma, vec3 colBody,
+          bool fullQuality, float reflBlur
         ) {
-          vec3 accumCol = vec3(0.0);
-          float accumAlpha = 0.0;
+          vec3 accum = bgBehind;
 
           for (int i = 0; i < 7; i++) {
             float cx = tubeCenterX(i), t1, t2; vec3 n1, n2;
             if (intersectGlassTube(ro, rd, cx, t1, t2, n1, n2) && t1 < maxT) {
               float segLen = max(0.001, min(t2, maxT) - t1);
               vec3 pEntryWorld = ro + rd * t1;
+              vec3 pLocal = pEntryWorld - vec3(cx, 0.0, 0.0);
               vec3 refr = refract(rd, n1, 1.0 / 1.48);
               vec3 rdIn = length(refr) > 0.01 ? normalize(mix(rd, refr, 0.14)) : rd;
 
               vec3 emitInside, metalCol; float metalA;
-              evalTubeInteriorExact(pEntryWorld, rdIn, segLen, i, colCore, colPlasma, colBody, colHalo, fullQuality, emitInside, metalCol, metalA);
+              evalTubeInteriorExact(pEntryWorld, rdIn, segLen, i, colCore, colPlasma, colBody, fullQuality, reflBlur, emitInside, metalCol, metalA);
 
-              // Crystal-clear blown borosilicate glass: dark glossy vacuum center that still reveals Matrix rain behind!
               float ndv = max(0.0, dot(-rd, n1));
-              float fresnel = 0.04 + 0.96 * pow(1.0 - ndv, 4.2);
-              float glassOpacity = clamp(0.24 + fresnel * 0.58 + metalA * 0.78, 0.0, 0.96);
-
-              // Crisp photographic studio reflection streaks curving seamlessly over cylinder, dome crown & pip
-              vec3 glassRefl = evalGlassEnv(reflect(rd, n1));
-              float backRim = pow(1.0 - max(0.0, dot(rd, n2)), 4.6) * 0.22;
+              float fresnel = 0.04 + 0.96 * pow(1.0 - ndv, 4.4);
               float selfLum = getF7(uCurA0, uCurA1, i) * getF7(uVolt0, uVolt1, i);
-              float rimCaustic = (pow(1.0 - ndv, 3.6) + backRim) * (0.14 + 0.38 * selfLum) * uGlow;
-              glassRefl += colPlasma * rimCaustic * 0.40;
 
-              // Ultra-delicate fine hexagonal anode wire mesh (smoothly faded at top & bottom — zero hard line!)
+              // Real optical borosilicate glass refraction of the Matrix Katakana rain behind the curved glass dome!
+              vec3 behind = accum;
+              if (fullQuality && maxT > 1e4) {
+                vec2 bend = n1.xy * (0.042 + 0.036 * (1.0 - ndv));
+                vec3 rainRefr = sampleRainBg(screenUv + bend, 0.82);
+                behind = rainRefr * mix(vec3(0.56, 0.66, 0.60), vec3(0.18, 0.24, 0.21), fresnel);
+              } else {
+                behind *= (1.0 - clamp(0.32 + fresnel * 0.55, 0.0, 0.92));
+              }
+
+              // Authentic dark chrome/silver metallic BARIUM GETTER FLASH inside the top crown of the vacuum tube!
+              float getterMask = smoothstep(DOME_CY + TUBE_R * 0.44, DOME_CY + TUBE_R * 0.92, pLocal.y);
+              vec3 glassRefl = evalCinemaEnv(reflect(rd, n1), colBody);
+
+              // Double-wall borosilicate glass thickness rim (outer Fresnel + crisp inner wall refraction line!)
+              float innerWallRim = exp(-pow((ndv - 0.32) / 0.075, 2.0)) * 0.34;
+              float backRim = pow(1.0 - max(0.0, dot(rd, n2)), 4.8) * 0.24;
+              float rimCaustic = (pow(1.0 - ndv, 3.6) + innerWallRim + backRim) * (0.16 + 0.44 * selfLum) * uGlow;
+
+              vec3 glassSpec = glassRefl * (0.15 + fresnel * 1.15 + getterMask * 0.65);
+              glassSpec += colPlasma * rimCaustic * 0.44;
+              glassSpec += vec3(0.05, 0.14, 0.11) * innerWallRim * 0.55;
+
+              // Fine dark-steel cylindrical hexagonal anode mesh
               vec3 meshCol = vec3(0.0);
               if (fullQuality) {
-                vec3 pLocal = pEntryWorld - vec3(cx, 0.0, 0.0);
-                float meshEnv = smoothstep(0.64, 0.76, pLocal.y) * smoothstep(1.52, 1.38, pLocal.y);
+                float meshEnv = smoothstep(0.64, 0.76, pLocal.y) * smoothstep(1.48, 1.36, pLocal.y);
                 if (meshEnv > 0.01) {
-                  vec2 mUv = vec2(atan(pLocal.z, pLocal.x) * 18.0, pLocal.y * 46.0);
+                  vec2 mUv = vec2(atan(pLocal.z, pLocal.x) * 18.0, pLocal.y * 48.0);
                   float grid = smoothstep(0.055, 0.012, min(abs(fract(mUv.x + mUv.y * 0.5) - 0.5), abs(fract(mUv.x - mUv.y * 0.5) - 0.5)));
-                  meshCol = (vec3(0.022, 0.028, 0.025) + colBody * 0.065 * selfLum * uGlow) * grid * meshEnv * (0.20 + 0.35 * fresnel);
+                  meshCol = (vec3(0.020, 0.025, 0.022) + colBody * 0.075 * selfLum * uGlow) * grid * meshEnv * (0.22 + 0.40 * fresnel);
                 }
               }
 
-              vec3 tubeCol = metalCol * metalA + meshCol + emitInside + glassRefl * (0.16 + fresnel * 1.12);
-              accumCol += tubeCol;
-              accumAlpha = max(accumAlpha, glassOpacity);
+              behind *= (1.0 - getterMask * 0.82);
+              vec3 tubeInterior = mix(behind, metalCol, metalA) + meshCol + emitInside;
+              accum = tubeInterior + glassSpec;
             }
           }
 
@@ -921,12 +1011,12 @@
             for (int c = 0; c < 2; c++) for (int k = 0; k < 2; k++) {
               vec3 sepPos = vec3((c == 0 ? -0.5 : 1.5) * TUBE_SPACING, (k == 0 ? 0.94 : 1.22), 0.04);
               float d = length(ro + rd * max(0.0, -dot(ro - sepPos, rd)) - sepPos);
-              float g = smoothstep(0.014, 0.006, d) * 2.4 + exp(-d * 54.0) * 1.0;
-              accumCol += (colCore * 0.8 + colBody * 1.1) * g * 0.45 * uColonPulse * uGlow;
+              float g = smoothstep(0.014, 0.006, d) * 3.4 + exp(-d * 56.0) * 1.1;
+              accum += (colCore * 0.8 + colBody * 1.1) * g * 0.45 * uColonPulse * uGlow;
             }
           }
 
-          return vec4(accumCol, accumAlpha);
+          return accum;
         }
 
         float ggxSpec(vec3 N, vec3 V, vec3 L, float rough) {
@@ -936,53 +1026,49 @@
           return (D * (ndl / (ndl * (1.0 - k) + k)) * (ndv / (ndv * (1.0 - k) + k))) / (4.0 * ndl * ndv + 1e-4);
         }
 
-        vec3 shadeSurface(vec3 p, vec3 N, vec3 V, vec3 albedo, float rough, float f0, vec3 colBody, vec3 colPlasma) {
+        vec3 shadeSurface(vec3 p, vec3 N, vec3 V, vec3 albedo, float rough, float f0, vec3 colBody, vec3 colPlasma, float keyScale) {
           vec3 col = vec3(0.0);
-          vec3 Lkey = normalize(vec3(-0.42, 0.84, 0.48));
-          vec3 Lrim = normalize(vec3(0.58, 0.56, -0.64));
-          col += (albedo * max(0.0, dot(N, Lkey)) + vec3(f0) * ggxSpec(N, V, Lkey, rough) * 0.85) * vec3(0.56, 0.64, 0.59);
-          col += vec3(f0) * ggxSpec(N, V, Lrim, max(0.08, rough)) * vec3(0.28, 0.36, 0.32);
+          vec3 Lkey = normalize(vec3(-0.46, 0.82, 0.48));
+          vec3 Lrim = normalize(vec3(0.62, 0.52, -0.58));
+          col += (albedo * max(0.0, dot(N, Lkey)) + vec3(f0) * ggxSpec(N, V, Lkey, rough) * 0.88) * vec3(0.56, 0.64, 0.60) * keyScale;
+          col += vec3(f0) * ggxSpec(N, V, Lrim, max(0.08, rough)) * vec3(0.28, 0.36, 0.32) * keyScale;
 
           for (int i = 0; i < 7; i++) {
             float lum = getF7(uCurA0, uCurA1, i) * getF7(uVolt0, uVolt1, i) * uGlow;
             if (lum < 0.02) continue;
             vec3 toL = vec3(tubeCenterX(i), 0.98, 0.0) - p;
             vec3 L = normalize(toL);
-            float atten = lum / (dot(toL, toL) + 0.16);
-            col += (albedo * colBody * max(0.0, dot(N, L)) * 0.42 + colPlasma * ggxSpec(N, V, L, rough) * f0 * 0.72) * atten;
+            float atten = lum / (dot(toL, toL) + 0.15);
+            col += (albedo * colBody * max(0.0, dot(N, L)) * 0.48 + colPlasma * ggxSpec(N, V, L, rough) * f0 * 0.88) * atten;
           }
           return col;
         }
 
-        vec3 acesFilm(vec3 x) {
-          return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
-        }
-
         void main() {
           vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+          vec2 screenUv = gl_FragCoord.xy / uRes;
           float aspect = uRes.x / max(uRes.y, 1.0);
 
-          // Saturated iconic 1999 Matrix emerald phosphor palette (zero washed-out pastel mint!)
-          vec3 colCore   = mix(vec3(0.90, 1.00, 0.91), vec3(1.00, 0.92, 0.92), uBreach);
-          vec3 colPlasma = mix(vec3(0.05, 1.00, 0.26), vec3(1.00, 0.16, 0.22), uBreach);
-          vec3 colBody   = mix(vec3(0.00, 0.82, 0.18), vec3(0.92, 0.04, 0.08), uBreach);
-          vec3 colHalo   = mix(vec3(0.00, 0.72, 0.14), vec3(0.88, 0.03, 0.06), uBreach);
+          // Saturated iconic 1999 Matrix emerald phosphor palette
+          vec3 colCore   = mix(vec3(0.92, 1.00, 0.93), vec3(1.00, 0.92, 0.92), uBreach);
+          vec3 colPlasma = mix(vec3(0.04, 1.00, 0.24), vec3(1.00, 0.16, 0.20), uBreach);
+          vec3 colBody   = mix(vec3(0.00, 0.84, 0.18), vec3(0.92, 0.04, 0.08), uBreach);
 
-          float yaw = uCamAngles.x + sin(uTime * 0.26) * 0.012;
-          float pitch = uCamAngles.y + cos(uTime * 0.20) * 0.006;
-          float camDist = max(5.95, 11.75 / max(aspect, 1.15));
-          vec3 target = vec3(0.0, 0.66, 0.0);
+          float yaw = uCamAngles.x + sin(uTime * 0.25) * 0.011;
+          float pitch = uCamAngles.y + cos(uTime * 0.19) * 0.005;
+          float camDist = max(5.90, 11.65 / max(aspect, 1.15));
+          vec3 target = vec3(0.0, 0.67, 0.0);
           vec3 ro = target + vec3(sin(yaw) * cos(pitch) * camDist, sin(pitch) * camDist, cos(yaw) * cos(pitch) * camDist);
           ro.y = max(0.24, ro.y);
 
           vec3 fwd = normalize(target - ro);
           vec3 right = normalize(cross(fwd, vec3(0.0, 1.0, 0.0)));
           vec3 up = cross(right, fwd);
-          vec3 rd = normalize(fwd * 1.62 + right * uv.x + up * uv.y);
+          vec3 rd = normalize(fwd * 1.64 + right * uv.x + up * uv.y);
 
-          // Transparent background (alpha = 0) so native-DPI Matrix Katakana rain shines through!
-          vec3 color = vec3(0.0);
-          float alpha = 0.0;
+          // Live GPU Matrix Katakana rain backdrop
+          vec3 bgCol = sampleRainBg(screenUv, 0.62);
+          vec3 color = bgCol;
 
           float solidT = 1e5;
           float hitMat = 0.0;
@@ -992,85 +1078,213 @@
           }
 
           float t = 1.0;
-          for (int step = 0; step < 42; step++) {
+          for (int step = 0; step < 34; step++) {
             vec3 p = ro + rd * t;
-            if (t > solidT || t > 15.0) break;
+            if (t > solidT || t > 14.0) break;
             float m;
             float d = mapSolid(p, m);
-            if (d < 0.0015) { solidT = t; hitMat = m; break; }
-            t += d * 0.96;
+            if (d < 0.0018) { solidT = t; hitMat = m; break; }
+            t += d * 0.98;
           }
 
           if (hitMat > 0.5) {
             vec3 p = ro + rd * solidT;
             vec3 V = -rd;
 
-            if (hitMat < 2.5) {
-              // Opaque 3D Volcanic Obsidian Monolith & Precision-Milled Dark Titanium Sockets
+            if (hitMat < 2.8) {
               vec3 N = calcSolidNormal(p);
               bool isObs = hitMat < 1.5;
-              if (isObs) N = obsidianSheenNormal(p, N);
+              bool isBrass = hitMat > 2.25;
 
-              vec3 albedo = isObs ? vec3(0.004, 0.006, 0.005) : vec3(0.036, 0.034, 0.030);
-              float rough = isObs ? 0.068 : 0.24;
-              float f0 = isObs ? 0.068 : 0.42;
+              vec3 albedo;
+              float rough, f0;
 
-              vec3 surfCol = shadeSurface(p, N, V, albedo, rough, f0, colBody, colPlasma);
-
-              // Subtle recessed emerald/crimson shadow-groove accent between upper obsidian slab & sub-plinth
               if (isObs) {
-                float groove = smoothstep(0.024, 0.002, abs(p.y - 0.125)) * smoothstep(0.35, 0.9, abs(N.z) + abs(N.x));
-                surfCol += colBody * groove * 0.18 * uGlow;
+                // Mirror-lapped top deck vs RAW SCULPTED CONCHOIDAL VOLCANIC OBSIDIAN FLANKS (pure natural specular!)
+                float sideMask = smoothstep(0.55, 0.10, N.y) * smoothstep(0.025, 0.08, p.y);
+                N = obsidianConchoidalNormal(p, N);
+                albedo = vec3(0.0025, 0.0038, 0.0032);
+                rough = mix(0.038, 0.072, sideMask);
+                f0 = 0.078;
+              } else if (isBrass) {
+                // Oxidized dark aged-brass flange collars & corner bolts
+                albedo = vec3(0.14, 0.10, 0.045);
+                rough = 0.25;
+                f0 = 0.64;
+              } else {
+                // Precision-knurled blackened gunmetal cylindrical tube sockets
+                float xRep = clamp(floor(p.x / TUBE_SPACING + 3.5), 0.0, 6.0);
+                float cx = (xRep - 3.0) * TUBE_SPACING;
+                float ang = atan(p.z, p.x - cx);
+                float knurl = sin(ang * 38.0) * smoothstep(0.5, 0.1, abs(N.y));
+                N = normalize(N + vec3(-sin(ang), 0.0, cos(ang)) * knurl * 0.12);
+                albedo = vec3(0.026, 0.028, 0.027);
+                rough = 0.24;
+                f0 = 0.44;
               }
 
-              // Satin-gloss reflection of the 7 glowing tubes + studio highlights on the volcanic obsidian!
+              vec3 surfCol = shadeSurface(p, N, V, albedo, rough, f0, colBody, colPlasma, 1.0);
+
+              // Crisp mirror reflections of the 7 glowing tubes & cinema studio environment on the volcanic obsidian!
               vec3 reflDir = reflect(rd, N);
               float fres = f0 + (1.0 - f0) * pow(1.0 - max(0.0, dot(N, V)), 4.6);
-              vec3 envRefl = evalObsidianEnv(reflDir, colBody) * (isObs ? 0.72 : 0.45);
-              vec4 tubeRefl = traceGlassTubes(p + N * 0.005, reflDir, 10.0, colCore, colPlasma, colBody, colHalo, false);
+              vec3 envRefl = evalCinemaEnv(reflDir, colBody) * (isObs ? 0.78 : 0.44);
+              vec3 tubeRefl = traceGlassTubes(p + N * 0.005, reflDir, 10.0, screenUv, vec3(0.0), colCore, colPlasma, colBody, false, isObs ? 0.14 : 0.45);
 
-              surfCol += (envRefl + tubeRefl.rgb * 1.15) * (0.28 + fres * 1.35) * (isObs ? 0.95 : 0.48);
-              surfCol *= mix(0.36, 1.0, smoothstep(0.0, 0.12, sdSockets(p)));
+              surfCol += (envRefl + tubeRefl * 1.15) * (0.24 + fres * 1.48) * (isObs ? 1.0 : 0.48);
 
+              // Grounded crevice AO around sockets
+              float brDummy;
+              surfCol *= mix(0.32, 1.0, smoothstep(0.0, 0.12, sdSockets(p, brDummy)));
               color = surfCol;
-              alpha = 1.0;
             } else {
-              // Solid dark satin-obsidian tabletop in foreground, fading seamlessly into Matrix rain behind the monolith!
-              vec3 N = vec3(0.0, 1.0, 0.0);
-              vec3 surfCol = shadeSurface(p, N, V, vec3(0.005, 0.007, 0.006), 0.16, 0.048, colBody, colPlasma);
+              // Photorealistic rain-slicked dark volcanic slate tabletop with dramatic cinema hero pool lighting!
+              float n1 = valueNoise(p.xz * 7.5);
+              float n2 = valueNoise(p.xz * 23.0);
+              float slateMicro = (n1 * 0.65 + n2 * 0.35) - 0.5;
+              vec3 N = normalize(vec3(slateMicro * 0.040, 1.0, (valueNoise(p.xz * 14.0 + 9.2) - 0.5) * 0.040));
 
-              float dBase = sdObsidianBase(vec3(p.x, 0.08, p.z));
-              // Soft, realistic distance-faded satin reflection of the glowing tubes on the dark tabletop (zero clipped sticks!)
-              float reflFalloff = exp(-max(0.0, dBase) * 1.25) * smoothstep(2.6, 0.15, p.z);
-              if (reflFalloff > 0.015) {
+              // Dramatic studio pool falloff so outer tabletop corners stay rich obsidian-black (zero corner glare!)
+              float heroPool = exp(-dot(p.xz * vec2(0.24, 0.42), p.xz * vec2(0.24, 0.42)));
+
+              vec3 slateAlbedo = vec3(0.0035, 0.005, 0.0042) * (0.85 + 0.30 * n1);
+              float slateRough = 0.11 + 0.08 * n2;
+              vec3 surfCol = shadeSurface(p, N, V, slateAlbedo, slateRough, 0.050, colBody, colPlasma, 0.42 * heroPool);
+
+              float dBase = sdObsidianBase(vec3(p.x, 0.06, p.z));
+              // Contact-hardening reflection: sharper near the obsidian base, silkier further forward!
+              float reflBlur = clamp(max(0.0, dBase) * 0.58 + 0.16, 0.16, 0.92);
+              float reflFalloff = exp(-max(0.0, dBase) * 0.92) * smoothstep(3.2, 0.12, p.z);
+              if (reflFalloff > 0.01) {
                 vec3 reflDir = reflect(rd, N);
-                float fres = 0.04 + 0.96 * pow(1.0 - max(0.0, dot(N, V)), 4.5);
-                vec4 tubeRefl = traceGlassTubes(p + vec3(0.0, 0.004, 0.0), reflDir, 12.0, colCore, colPlasma, colBody, colHalo, false);
-                surfCol += tubeRefl.rgb * (0.22 + fres * 0.65) * 0.58 * reflFalloff;
+                float fres = 0.045 + 0.955 * pow(1.0 - max(0.0, dot(N, V)), 4.6);
+                vec3 tubeRefl = traceGlassTubes(p + vec3(0.0, 0.004, 0.0), reflDir, 12.0, screenUv, vec3(0.0), colCore, colPlasma, colBody, false, reflBlur);
+                surfCol += tubeRefl * (0.20 + fres * 0.72) * 0.66 * reflFalloff;
               }
 
-              // Grounded contact ambient occlusion directly beneath the obsidian monolith
-              surfCol *= mix(0.03, 1.0, smoothstep(-0.04, 0.52, dBase));
+              // Deep physical contact shadow directly under the heavy obsidian monolith
+              surfCol *= mix(0.02, 1.0, smoothstep(-0.04, 0.48, dBase));
 
-              // Opaque foreground tabletop so Matrix rain stays BEHIND the desk, melting smoothly into rain behind the clock!
-              float zHorizon = smoothstep(-2.4, -0.35, p.z);
-              float xMask = exp(-p.x * p.x * 0.042);
-              alpha = clamp(max(zHorizon * 0.98, exp(-dot(p.xz * vec2(0.22, 0.34), p.xz * vec2(0.22, 0.34))) * 0.96) * mix(0.72, 1.0, xMask), 0.0, 0.98);
-              color = surfCol * alpha;
+              // Blend tabletop horizon smoothly into the Matrix Katakana rain void behind the monolith
+              float horizonMask = smoothstep(-2.8, -0.35, p.z);
+              color = mix(bgCol, surfCol, horizonMask);
             }
           }
 
-          // Composite the 7 crystal-clear 3D glass tubes & razor-sharp glowing filaments over solid/rain
-          vec4 glass = traceGlassTubes(ro, rd, solidT, colCore, colPlasma, colBody, colHalo, true);
+          // Composite all 7 crystal-clear blown-glass tubes with real optical refraction of Matrix rain!
+          color = traceGlassTubes(ro, rd, solidT, screenUv, color, colCore, colPlasma, colBody, true, 0.0);
 
-          // Tone-map RGB independently, then output premultiplied alpha so glow adds cleanly over Matrix rain!
-          vec3 finalLinear = color + glass.rgb;
-          vec3 mapped = pow(acesFilm(finalLinear * 1.08), vec3(1.0 / 2.2));
-          float finalAlpha = clamp(max(alpha, glass.a), 0.0, 1.0);
+          // Soft atmospheric volumetric cathode glow in the dark air around the 7 glowing tubes!
+          vec3 airGlow = vec3(0.0);
+          for (int i = 0; i < 7; i++) {
+            float lum = getF7(uCurA0, uCurA1, i) * getF7(uVolt0, uVolt1, i) * uGlow;
+            if (lum < 0.05) continue;
+            vec3 tc = vec3(tubeCenterX(i), 1.05, 0.0);
+            float tClosest = max(0.0, dot(tc - ro, rd));
+            if (tClosest < solidT + 0.5) {
+              float dRay = length(ro + rd * tClosest - tc);
+              airGlow += colBody * exp(-dRay * 2.8) * 0.032 * lum;
+            }
+          }
+          color += airGlow;
 
-          // Premultiplied output: opaque areas mask rain, glowing filaments add pure light over rain!
-          vec3 premul = mapped * max(finalAlpha, smoothstep(0.0, 0.06, max(mapped.r, max(mapped.g, mapped.b))));
-          gl_FragColor = vec4(premul, finalAlpha);
+          // Reinhard HDR encode into 8-bit FBO (preserves up to ~24x HDR highlight energy for Pass 2 cinema bloom!)
+          vec3 encoded = color / (color + vec3(1.0));
+          gl_FragColor = vec4(encoded, 1.0);
+        }
+      `;
+
+      // Pass 2: High-threshold HDR Cinema Bloom + Panavision Horizontal Anamorphic Flare (Separable H/V)
+      const BLOOM_FRAG = `
+        precision highp float;
+        varying vec2 vUv;
+        uniform sampler2D uTex;
+        uniform vec2 uDir;
+        uniform float uIsExtract;
+
+        vec3 decodeHdr(vec3 e) {
+          return e / max(vec3(0.04), vec3(1.0) - e);
+        }
+
+        vec3 sampleBloom(vec2 uv) {
+          vec3 c = texture2D(uTex, clamp(uv, vec2(0.002), vec2(0.998))).rgb;
+          if (uIsExtract > 0.5) {
+            vec3 h = decodeHdr(c);
+            float lum = max(h.r, max(h.g, h.b));
+            float soft = smoothstep(0.65, 1.65, lum);
+            return h * soft * 0.42;
+          }
+          return decodeHdr(c);
+        }
+
+        void main() {
+          vec3 sum = sampleBloom(vUv) * 0.227027;
+          sum += sampleBloom(vUv + uDir * 1.3846) * 0.316216;
+          sum += sampleBloom(vUv - uDir * 1.3846) * 0.316216;
+          sum += sampleBloom(vUv + uDir * 3.2307) * 0.070270;
+          sum += sampleBloom(vUv - uDir * 3.2307) * 0.070270;
+          // Wide Panavision horizontal anamorphic streak on horizontal passes
+          if (abs(uDir.x) > abs(uDir.y)) {
+            sum += sampleBloom(vUv + uDir * 7.5) * 0.042;
+            sum += sampleBloom(vUv - uDir * 7.5) * 0.042;
+            sum += sampleBloom(vUv + uDir * 14.0) * 0.022;
+            sum += sampleBloom(vUv - uDir * 14.0) * 0.022;
+          }
+          gl_FragColor = vec4(sum / (sum + vec3(1.0)), 1.0);
+        }
+      `;
+
+      // Pass 3: Final Cinema Composite — ACES Filmic Grade, Optical Edge Chromatic Aberration, 35mm Film Grain, Vignette
+      const COMPOSITE_FRAG = `
+        precision highp float;
+        varying vec2 vUv;
+        uniform sampler2D uSceneTex;
+        uniform sampler2D uBloomTex;
+        uniform float uTime;
+        uniform float uBreach;
+
+        vec3 decodeHdr(vec3 e) {
+          return e / max(vec3(0.04), vec3(1.0) - e);
+        }
+
+        vec3 acesFilm(vec3 x) {
+          return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+        }
+
+        float filmNoise(vec2 p) {
+          vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+          p3 += dot(p3, p3.yzx + 33.33);
+          return fract((p3.x + p3.y) * p3.z);
+        }
+
+        void main() {
+          vec2 fromCenter = vUv - 0.5;
+          float r2 = dot(fromCenter, fromCenter);
+
+          // Subtle Panavision anamorphic lens edge chromatic aberration (zero blur at center!)
+          vec2 caOffset = fromCenter * r2 * 0.0055;
+          float sR = decodeHdr(texture2D(uSceneTex, clamp(vUv + caOffset, 0.001, 0.999)).rgb).r;
+          float sG = decodeHdr(texture2D(uSceneTex, vUv).rgb).g;
+          float sB = decodeHdr(texture2D(uSceneTex, clamp(vUv - caOffset, 0.001, 0.999)).rgb).b;
+          vec3 hdr = vec3(sR, sG, sB);
+
+          // Add real multi-scale optical cinema bloom + subtle anamorphic streak!
+          vec3 bloom = decodeHdr(texture2D(uBloomTex, vUv).rgb);
+          hdr += bloom * 0.54;
+
+          // Subtle 1999 Matrix cinema color grade (deep obsidian-emerald shadows, crisp neutral-mint highlights)
+          vec3 grade = mix(vec3(0.95, 1.03, 0.96), vec3(1.04, 0.95, 0.96), uBreach);
+          vec3 mapped = pow(acesFilm(hdr * grade * 1.06), vec3(1.0 / 2.2));
+
+          // Soft cinema anamorphic lens vignette
+          float vig = smoothstep(0.98, 0.24, r2);
+          mapped *= mix(0.68, 1.0, vig);
+
+          // Authentic fine 35mm cinema film grain (eliminates digital flatness & banding!)
+          float grain = (filmNoise(gl_FragCoord.xy + fract(uTime * 23.7) * 512.0) - 0.5) * 0.022;
+          mapped = clamp(mapped + grain, 0.0, 1.0);
+
+          gl_FragColor = vec4(mapped, 1.0);
         }
       `;
 
@@ -1080,34 +1294,79 @@
         return sh;
       }
 
-      const prog = gl.createProgram();
-      gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VERT_SRC));
-      gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FRAG_SRC));
-      gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || 'Link error');
-      gl.useProgram(prog);
+      function createProgram(vSrc, fSrc) {
+        const p = gl.createProgram();
+        gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vSrc));
+        gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fSrc));
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'Link error');
+        return p;
+      }
 
-      const buf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      const sceneProg = createProgram(QUAD_VERT, SCENE_FRAG);
+      const bloomProg = createProgram(QUAD_VERT, BLOOM_FRAG);
+      const compProg = createProgram(QUAD_VERT, COMPOSITE_FRAG);
+
+      const quadBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      const aPos = gl.getAttribLocation(prog, 'aPos');
-      gl.enableVertexAttribArray(aPos);
-      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, buildGlyphSdfAtlasTexture());
-      gl.uniform1i(gl.getUniformLocation(prog, 'uAtlas'), 0);
+      function bindQuad(prog) {
+        const loc = gl.getAttribLocation(prog, 'aPos');
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      }
 
-      const U = {
-        res: gl.getUniformLocation(prog, 'uRes'), time: gl.getUniformLocation(prog, 'uTime'),
-        cam: gl.getUniformLocation(prog, 'uCamAngles'), glow: gl.getUniformLocation(prog, 'uGlow'),
-        breach: gl.getUniformLocation(prog, 'uBreach'), surge: gl.getUniformLocation(prog, 'uSurge'),
-        cur0: gl.getUniformLocation(prog, 'uCur0'), cur1: gl.getUniformLocation(prog, 'uCur1'),
-        prev0: gl.getUniformLocation(prog, 'uPrev0'), prev1: gl.getUniformLocation(prog, 'uPrev1'),
-        curA0: gl.getUniformLocation(prog, 'uCurA0'), curA1: gl.getUniformLocation(prog, 'uCurA1'),
-        prevA0: gl.getUniformLocation(prog, 'uPrevA0'), prevA1: gl.getUniformLocation(prog, 'uPrevA1'),
-        volt0: gl.getUniformLocation(prog, 'uVolt0'), volt1: gl.getUniformLocation(prog, 'uVolt1'),
-        colonPulse: gl.getUniformLocation(prog, 'uColonPulse')
+      // FBO helper for multi-pass cinema HDR bloom
+      function createFbo(w, h) {
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        const fbo = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        return { fbo, tex, w, h };
+      }
+
+      function destroyFbo(obj) {
+        if (!obj) return;
+        gl.deleteTexture(obj.tex);
+        gl.deleteFramebuffer(obj.fbo);
+      }
+
+      let sceneFbo = null, bloomA = null, bloomB = null;
+
+      const atlasTex = buildGlyphSdfAtlasTexture();
+
+      const US = {
+        res: gl.getUniformLocation(sceneProg, 'uRes'), time: gl.getUniformLocation(sceneProg, 'uTime'),
+        atlas: gl.getUniformLocation(sceneProg, 'uAtlas'), rainTex: gl.getUniformLocation(sceneProg, 'uRainTex'),
+        cam: gl.getUniformLocation(sceneProg, 'uCamAngles'), glow: gl.getUniformLocation(sceneProg, 'uGlow'),
+        breach: gl.getUniformLocation(sceneProg, 'uBreach'), surge: gl.getUniformLocation(sceneProg, 'uSurge'),
+        cur0: gl.getUniformLocation(sceneProg, 'uCur0'), cur1: gl.getUniformLocation(sceneProg, 'uCur1'),
+        prev0: gl.getUniformLocation(sceneProg, 'uPrev0'), prev1: gl.getUniformLocation(sceneProg, 'uPrev1'),
+        curA0: gl.getUniformLocation(sceneProg, 'uCurA0'), curA1: gl.getUniformLocation(sceneProg, 'uCurA1'),
+        prevA0: gl.getUniformLocation(sceneProg, 'uPrevA0'), prevA1: gl.getUniformLocation(sceneProg, 'uPrevA1'),
+        volt0: gl.getUniformLocation(sceneProg, 'uVolt0'), volt1: gl.getUniformLocation(sceneProg, 'uVolt1'),
+        colonPulse: gl.getUniformLocation(sceneProg, 'uColonPulse')
+      };
+
+      const UB = {
+        tex: gl.getUniformLocation(bloomProg, 'uTex'),
+        dir: gl.getUniformLocation(bloomProg, 'uDir'),
+        isExtract: gl.getUniformLocation(bloomProg, 'uIsExtract')
+      };
+
+      const UC = {
+        sceneTex: gl.getUniformLocation(compProg, 'uSceneTex'),
+        bloomTex: gl.getUniformLocation(compProg, 'uBloomTex'),
+        time: gl.getUniformLocation(compProg, 'uTime'),
+        breach: gl.getUniformLocation(compProg, 'uBreach')
       };
 
       // ============================================================
@@ -1249,8 +1508,8 @@
       function charToIndex(ch) { return (ch >= '0' && ch <= '9') ? ch.charCodeAt(0) - 48 : (ch === '₿' ? 10 : (ch === '$' ? 11 : 12)); }
 
       const BAY_COUNT = 7;
-      let mode = 'block', showRain = true, isBreach = false, breachMix = 0, glowIntensity = 0.90, rainSurge = 0, nextFlickerCountdown = 2.6;
-      const HERO_YAW = -0.18, HERO_PITCH = 0.20;
+      let mode = 'block', showRain = true, isBreach = false, breachMix = 0, glowIntensity = 0.92, rainSurge = 0, nextFlickerCountdown = 2.6;
+      const HERO_YAW = -0.18, HERO_PITCH = 0.21;
       let camYaw = HERO_YAW, camPitch = HERO_PITCH, targetYaw = HERO_YAW, targetPitch = HERO_PITCH;
       let dragging = false, lastDragX = 0, lastDragY = 0;
 
@@ -1283,20 +1542,21 @@
         const rect = stageWrap.getBoundingClientRect();
         const cssW = Math.max(280, Math.round(isFs ? window.innerWidth : rect.width));
         const cssH = isFs ? Math.max(260, window.innerHeight) : Math.round(Math.min(Math.max(cssW * 0.48, 220), Math.min(window.innerHeight * 0.75, 560)));
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+        const glScale = Math.min(window.devicePixelRatio || 1, 1.65);
 
-        rainW = cssW; rainH = cssH; rainDpr = dpr;
-        rainCanvas.width = Math.round(cssW * dpr);
-        rainCanvas.height = Math.round(cssH * dpr);
-        initRainColumns(cssW, cssH);
-
-        // Crisp high-res WebGL buffer
-        const glScale = Math.min(window.devicePixelRatio || 1, 1.75);
-        canvas.width = Math.round(cssW * glScale);
-        canvas.height = Math.round(cssH * glScale);
+        const w = Math.max(280, Math.round(cssW * glScale));
+        const h = Math.max(160, Math.round(cssH * glScale));
+        canvas.width = w;
+        canvas.height = h;
         canvas.style.width = `${cssW}px`;
         canvas.style.height = `${cssH}px`;
-        gl.viewport(0, 0, canvas.width, canvas.height);
+
+        destroyFbo(sceneFbo); destroyFbo(bloomA); destroyFbo(bloomB);
+        sceneFbo = createFbo(w, h);
+        const bw = Math.max(64, Math.round(w * 0.25));
+        const bh = Math.max(36, Math.round(h * 0.25));
+        bloomA = createFbo(bw, bh);
+        bloomB = createFbo(bw, bh);
       }
 
       let lastTime = performance.now(), hudTick = 0;
@@ -1341,32 +1601,75 @@
           hudRight.textContent = `${btcState.feeFast} SAT/vB · ${Math.floor(el / 60)}m${String(el % 60).padStart(2, '0')}s · ${btcState.live ? 'MAINNET LIVE' : 'SIM'}`;
         }
 
-        // Layer 1: Razor-sharp native-DPI authentic Matrix Katakana Digital Rain
-        renderMatrixRain(dt, breachMix, rainSurge, showRain);
+        // Update live Matrix Katakana rain texture on GPU
+        updateMatrixRainTexture(dt, breachMix, rainSurge, showRain);
 
-        // Layer 2: Real-time 3D WebGL Obsidian Monolith & Crystal Glass Tubes composited over Matrix rain!
         const tSec = now * 0.001;
         const volts = bayStates.map((st, idx) => Math.max(0.28, (1 - st.voltageDip) * (1 + st.ignition * 0.24 + Math.sin(tSec * 28 + idx * 1.9) * 0.014)));
         const colonPulse = disp.colons ? (0.48 + 0.52 * Math.pow(0.5 + 0.5 * Math.cos((Date.now() % 1000) / 1000 * Math.PI * 2), 1.4)) : 0;
 
-        gl.clearColor(0, 0, 0, 0);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.uniform2f(U.res, canvas.width, canvas.height); gl.uniform1f(U.time, tSec);
-        gl.uniform2f(U.cam, camYaw, camPitch); gl.uniform1f(U.glow, glowIntensity);
-        gl.uniform1f(U.breach, breachMix); gl.uniform1f(U.surge, rainSurge);
-        gl.uniform4f(U.cur0, bayStates[0].cur, bayStates[1].cur, bayStates[2].cur, bayStates[3].cur);
-        gl.uniform4f(U.cur1, bayStates[4].cur, bayStates[5].cur, bayStates[6].cur, 12);
-        gl.uniform4f(U.prev0, bayStates[0].prev, bayStates[1].prev, bayStates[2].prev, bayStates[3].prev);
-        gl.uniform4f(U.prev1, bayStates[4].prev, bayStates[5].prev, bayStates[6].prev, 12);
-        gl.uniform4f(U.curA0, bayStates[0].curA, bayStates[1].curA, bayStates[2].curA, bayStates[3].curA);
-        gl.uniform4f(U.curA1, bayStates[4].curA, bayStates[5].curA, bayStates[6].curA, 0);
-        gl.uniform4f(U.prevA0, bayStates[0].prevA, bayStates[1].prevA, bayStates[2].prevA, bayStates[3].prevA);
-        gl.uniform4f(U.prevA1, bayStates[4].prevA, bayStates[5].prevA, bayStates[6].prevA, 0);
-        gl.uniform4f(U.volt0, volts[0], volts[1], volts[2], volts[3]);
-        gl.uniform4f(U.volt1, volts[4], volts[5], volts[6], 1);
-        gl.uniform1f(U.colonPulse, colonPulse);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
 
+        // PASS 1: Render full HDR 3D raytraced scene (with real refracted Katakana rain) into sceneFbo
+        gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFbo.fbo);
+        gl.viewport(0, 0, sceneFbo.w, sceneFbo.h);
+        gl.useProgram(sceneProg);
+        bindQuad(sceneProg);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlasTex); gl.uniform1i(US.atlas, 0);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, rainTex); gl.uniform1i(US.rainTex, 1);
+        gl.uniform2f(US.res, sceneFbo.w, sceneFbo.h); gl.uniform1f(US.time, tSec);
+        gl.uniform2f(US.cam, camYaw, camPitch); gl.uniform1f(US.glow, glowIntensity);
+        gl.uniform1f(US.breach, breachMix); gl.uniform1f(US.surge, rainSurge);
+        gl.uniform4f(US.cur0, bayStates[0].cur, bayStates[1].cur, bayStates[2].cur, bayStates[3].cur);
+        gl.uniform4f(US.cur1, bayStates[4].cur, bayStates[5].cur, bayStates[6].cur, 12);
+        gl.uniform4f(US.prev0, bayStates[0].prev, bayStates[1].prev, bayStates[2].prev, bayStates[3].prev);
+        gl.uniform4f(US.prev1, bayStates[4].prev, bayStates[5].prev, bayStates[6].prev, 12);
+        gl.uniform4f(US.curA0, bayStates[0].curA, bayStates[1].curA, bayStates[2].curA, bayStates[3].curA);
+        gl.uniform4f(US.curA1, bayStates[4].curA, bayStates[5].curA, bayStates[6].curA, 0);
+        gl.uniform4f(US.prevA0, bayStates[0].prevA, bayStates[1].prevA, bayStates[2].prevA, bayStates[3].prevA);
+        gl.uniform4f(US.prevA1, bayStates[4].prevA, bayStates[5].prevA, bayStates[6].prevA, 0);
+        gl.uniform4f(US.volt0, volts[0], volts[1], volts[2], volts[3]);
+        gl.uniform4f(US.volt1, volts[4], volts[5], volts[6], 1);
+        gl.uniform1f(US.colonPulse, colonPulse);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        // PASS 2A: Quarter-res HDR bright extract + horizontal Panavision anamorphic blur -> bloomA
+        gl.bindFramebuffer(gl.FRAMEBUFFER, bloomA.fbo);
+        gl.viewport(0, 0, bloomA.w, bloomA.h);
+        gl.useProgram(bloomProg);
+        bindQuad(bloomProg);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sceneFbo.tex); gl.uniform1i(UB.tex, 0);
+        gl.uniform2f(UB.dir, 1.25 / bloomA.w, 0.0);
+        gl.uniform1f(UB.isExtract, 1.0);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        // PASS 2B: Vertical optical bloom blur -> bloomB
+        gl.bindFramebuffer(gl.FRAMEBUFFER, bloomB.fbo);
+        gl.viewport(0, 0, bloomB.w, bloomB.h);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, bloomA.tex); gl.uniform1i(UB.tex, 0);
+        gl.uniform2f(UB.dir, 0.0, 1.25 / bloomB.h);
+        gl.uniform1f(UB.isExtract, 0.0);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        // PASS 2C: Second wider horizontal cinema glow + subtle anamorphic flare -> bloomA
+        gl.bindFramebuffer(gl.FRAMEBUFFER, bloomA.fbo);
+        gl.viewport(0, 0, bloomA.w, bloomA.h);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, bloomB.tex); gl.uniform1i(UB.tex, 0);
+        gl.uniform2f(UB.dir, 2.2 / bloomA.w, 0.0);
+        gl.uniform1f(UB.isExtract, 0.0);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        // PASS 3: Cinema Composite -> Screen (ACES Filmic + Optical Bloom + Chromatic Aberration + 35mm Grain)
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.useProgram(compProg);
+        bindQuad(compProg);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sceneFbo.tex); gl.uniform1i(UC.sceneTex, 0);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, bloomA.tex); gl.uniform1i(UC.bloomTex, 1);
+        gl.uniform1f(UC.time, tSec);
+        gl.uniform1f(UC.breach, breachMix);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
         requestAnimationFrame(render);
       }
 
