@@ -307,11 +307,10 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
   // ============================================================
   // 4. REAL 3D MULTI-PLANE PARALLAX MATRIX KATAKANA RAIN (2048x1024)
-  //    Far plane = opaque bokeh backdrop; Mid plane = crisp alphaTest
-  //    Katakana plane REFRACTED through physical 3D glass bulbs!
+  //    Far plane = crisp distant parallax Matrix code; Mid plane = 2K razor-sharp Katakana rain!
   // ============================================================
-  const RAIN_W = 1024;
-  const RAIN_H = 512;
+  const RAIN_W = 2048;
+  const RAIN_H = 1024;
   const rainCanvas = document.createElement('canvas');
   rainCanvas.width = RAIN_W;
   rainCanvas.height = RAIN_H;
@@ -321,9 +320,9 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   const rainCols = [];
   (function initRain() {
     const planes = [
-      { fontSize: 11, step: 14, speedMin: 36, speedMax: 72,  alphaScale: 0.50, blur: 0 },
-      { fontSize: 16, step: 21, speedMin: 68, speedMax: 122, alphaScale: 0.86, blur: 0 },
-      { fontSize: 22, step: 32, speedMin: 102, speedMax: 168, alphaScale: 1.00, blur: 6 }
+      { fontSize: 20, step: 28, speedMin: 72,  speedMax: 140, alphaScale: 0.48 },
+      { fontSize: 30, step: 42, speedMin: 132, speedMax: 235, alphaScale: 0.88 },
+      { fontSize: 40, step: 62, speedMin: 195, speedMax: 320, alphaScale: 1.00 }
     ];
     for (const pl of planes) {
       const count = Math.ceil(RAIN_W / pl.step);
@@ -331,12 +330,11 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
         const trail = 12 + Math.floor(Math.random() * 14);
         const chars = Array.from({ length: trail }, () => MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)]);
         rainCols.push({
-          x: i * pl.step + pl.step * 0.5 + (Math.random() - 0.5) * 6,
+          x: Math.round(i * pl.step + pl.step * 0.5 + (Math.random() - 0.5) * 8),
           y: Math.random() * (RAIN_H + trail * pl.fontSize) - trail * pl.fontSize * 0.5,
           speed: pl.speedMin + Math.random() * (pl.speedMax - pl.speedMin),
           fontSize: pl.fontSize,
           alphaScale: pl.alphaScale,
-          blur: pl.blur,
           trail,
           chars,
           mutTimer: Math.random() * 0.14
@@ -349,35 +347,37 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   rainTex.colorSpace = THREE.SRGBColorSpace;
   rainTex.wrapS = THREE.RepeatWrapping;
   rainTex.wrapT = THREE.ClampToEdgeWrapping;
+  rainTex.minFilter = THREE.LinearMipmapLinearFilter;
+  rainTex.magFilter = THREE.LinearFilter;
+  rainTex.generateMipmaps = true;
   rainTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
   let rainAccum = 1.0;
   function updateMatrixRain(dt, breach, surge, active) {
     rainAccum += dt;
-    if (rainAccum < 0.040) return;
+    if (rainAccum < 0.045) return;
     const stepDt = Math.min(0.08, rainAccum);
     rainAccum = 0;
 
     rainCtx.clearRect(0, 0, RAIN_W, RAIN_H);
 
     if (active || surge > 0.04) {
-      const masterAlpha = (active ? 1.0 : 0.0) + surge * 0.72;
+      const masterAlpha = (active ? 1.0 : 0.0) + surge * 0.65;
       const speedBoost = (1 + surge * 2.4) * (1 + breach * 0.45);
       rainCtx.textAlign = 'center';
       rainCtx.textBaseline = 'middle';
 
-      const leadR = Math.round(218 + 37 * breach);
-      const leadG = Math.round(255 - 48 * breach);
-      const leadB = Math.round(226 - 14 * breach);
+      const leadR = Math.round(212 + 43 * breach);
+      const leadG = Math.round(255 - 52 * breach);
+      const leadB = Math.round(220 - 10 * breach);
 
-      const nearR = Math.round(36 * (1 - breach) + 255 * breach);
-      const nearG = Math.round(255 * (1 - breach) + 52 * breach);
-      const nearB = Math.round(98 * (1 - breach) + 60 * breach);
+      const nearR = Math.round(28 * (1 - breach) + 255 * breach);
+      const nearG = Math.round(248 * (1 - breach) + 46 * breach);
+      const nearB = Math.round(86 * (1 - breach) + 56 * breach);
 
-      const bodyR = Math.round(8 * (1 - breach) + 218 * breach);
-      const bodyG = Math.round(208 * (1 - breach) + 24 * breach);
-      const bodyB = Math.round(56 * (1 - breach) + 32 * breach);
-      const headGlow = breach > 0.5 ? 'rgba(255,44,62,0.85)' : 'rgba(18,255,82,0.85)';
+      const bodyR = Math.round(6 * (1 - breach) + 214 * breach);
+      const bodyG = Math.round(196 * (1 - breach) + 22 * breach);
+      const bodyB = Math.round(48 * (1 - breach) + 30 * breach);
 
       for (let i = 0; i < rainCols.length; i++) {
         const c = rainCols[i];
@@ -388,29 +388,27 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
           const idx = Math.floor(Math.random() * c.trail);
           c.chars[idx] = MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)];
         }
-        if (c.y - c.trail * c.fontSize > RAIN_H + 36) {
+        if (c.y - c.trail * c.fontSize > RAIN_H + 64) {
           c.y = -Math.random() * RAIN_H * 0.30;
         }
         rainCtx.font = `700 ${c.fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-        const lineH = c.fontSize * 1.06;
+        const lineH = c.fontSize * 1.08;
 
         for (let k = 0; k < c.trail; k++) {
-          const gy = c.y - k * lineH;
+          const gy = Math.round(c.y - k * lineH);
           if (gy < -c.fontSize || gy > RAIN_H + c.fontSize) continue;
-          const fade = Math.pow(1 - k / c.trail, 1.38);
+          const fade = Math.pow(1 - k / c.trail, 1.42);
           const a = Math.min(1.0, fade * c.alphaScale * masterAlpha);
           if (a < 0.04) continue;
 
           if (k === 0) {
-            if (c.blur > 0) { rainCtx.shadowColor = headGlow; rainCtx.shadowBlur = c.blur; }
-            rainCtx.fillStyle = `rgba(${leadR},${leadG},${leadB},${Math.min(1, a * 1.3).toFixed(3)})`;
+            rainCtx.fillStyle = `rgba(${leadR},${leadG},${leadB},${Math.min(1, a * 1.15).toFixed(3)})`;
             rainCtx.fillText(c.chars[k], c.x, gy);
-            if (c.blur > 0) rainCtx.shadowBlur = 0;
           } else if (k === 1) {
-            rainCtx.fillStyle = `rgba(${nearR},${nearG},${nearB},${(a * 0.98).toFixed(3)})`;
+            rainCtx.fillStyle = `rgba(${nearR},${nearG},${nearB},${(a * 0.96).toFixed(3)})`;
             rainCtx.fillText(c.chars[k], c.x, gy);
           } else {
-            rainCtx.fillStyle = `rgba(${bodyR},${bodyG},${bodyB},${(a * 0.88).toFixed(3)})`;
+            rainCtx.fillStyle = `rgba(${bodyR},${bodyG},${bodyB},${(a * 0.86).toFixed(3)})`;
             rainCtx.fillText(c.chars[k], c.x, gy);
           }
         }
@@ -419,15 +417,13 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     rainTex.needsUpdate = true;
   }
 
-  // 3D curved/layered Matrix rain backdrop planes with real depth parallax & f/1.4 bokeh feel!
-  // Opaque/alphaTest (NOT transparent:true) so Three.js physical glass transmission REFRACTS them cleanly!
+  // Razor-sharp 1-tap 2K Matrix Katakana rain backdrop planes (zero bokeh blur, clean smooth glyph edges!)
   const rainMidMat = new THREE.ShaderMaterial({
     uniforms: {
       uRainTex: { value: rainTex },
-      uOpacity: { value: 0.80 },
-      uBokeh: { value: 0.0012 },
+      uOpacity: { value: 0.78 },
       uUvOffset: { value: new THREE.Vector2(0, 0) },
-      uDimCenter: { value: 0.14 }
+      uDimCenter: { value: 0.16 }
     },
     vertexShader: `
       varying vec2 vUv;
@@ -438,35 +434,33 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     `,
     fragmentShader: `
       uniform sampler2D uRainTex;
-      uniform float uOpacity, uBokeh, uDimCenter;
+      uniform float uOpacity, uDimCenter;
       uniform vec2 uUvOffset;
       varying vec2 vUv;
       void main() {
         vec2 u = vec2(fract(vUv.x + uUvOffset.x), vUv.y);
-        vec4 c = texture2D(uRainTex, u) * 0.40;
-        c += texture2D(uRainTex, vec2(fract(u.x + uBokeh), clamp(u.y + uBokeh * 0.5, 0.002, 0.998))) * 0.15;
-        c += texture2D(uRainTex, vec2(fract(u.x - uBokeh), clamp(u.y - uBokeh * 0.5, 0.002, 0.998))) * 0.15;
-        c += texture2D(uRainTex, vec2(fract(u.x - uBokeh * 0.5), clamp(u.y + uBokeh, 0.002, 0.998))) * 0.15;
-        c += texture2D(uRainTex, vec2(fract(u.x + uBokeh * 0.5), clamp(u.y - uBokeh, 0.002, 0.998))) * 0.15;
-        if (c.a < 0.06) discard;
-        // Soft dark depth pocket directly behind the 7-tube silhouette so the 3D glowing cathodes pop with cinema contrast,
-        // while keeping iconic crisp Matrix Katakana columns bright along the flanks and upper canopy!
+        vec4 c = texture2D(uRainTex, u);
+        if (c.a < 0.015) discard;
+        // Soft dark depth pocket directly behind the 7-tube silhouette so the glowing cathodes pop cleanly,
+        // while keeping iconic laser-sharp Matrix Katakana columns bright along the flanks and upper canopy!
         vec2 heroD = vec2((vUv.x - 0.50) / 0.30, (vUv.y - 0.32) / 0.24);
         float heroPocket = exp(-dot(heroD, heroD) * 1.15);
         float centerMask = mix(1.0, uDimCenter, heroPocket);
-        float edgeVig = smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.88, vUv.y);
-        gl_FragColor = vec4(c.rgb * uOpacity * centerMask * edgeVig, 1.0);
+        float edgeVig = smoothstep(0.0, 0.14, vUv.y) * smoothstep(1.0, 0.88, vUv.y);
+        // Keep peak rain below UnrealBloomPass threshold so Katakana stays laser-sharp instead of blooming fuzzy!
+        vec3 col = min(c.rgb * 0.92, vec3(0.95));
+        float alpha = clamp(c.a * uOpacity * centerMask * edgeVig, 0.0, 1.0);
+        gl_FragColor = vec4(col * centerMask * edgeVig, alpha);
       }
     `,
-    transparent: false,
-    depthWrite: true
+    transparent: true,
+    depthWrite: false
   });
 
   const rainFarMat = new THREE.ShaderMaterial({
     uniforms: {
       uRainTex: { value: rainTex },
-      uBreach: { value: 0.0 },
-      uBokeh: { value: 0.0058 }
+      uBreach: { value: 0.0 }
     },
     vertexShader: `
       varying vec2 vUv;
@@ -477,18 +471,14 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     `,
     fragmentShader: `
       uniform sampler2D uRainTex;
-      uniform float uBreach, uBokeh;
+      uniform float uBreach;
       varying vec2 vUv;
       void main() {
-        vec2 u = vec2(fract(vUv.x * 1.45 + 0.37), vUv.y);
-        vec4 c = texture2D(uRainTex, u) * 0.28;
-        c += texture2D(uRainTex, vec2(fract(u.x + uBokeh), clamp(u.y + uBokeh * 0.5, 0.002, 0.998))) * 0.18;
-        c += texture2D(uRainTex, vec2(fract(u.x - uBokeh), clamp(u.y - uBokeh * 0.5, 0.002, 0.998))) * 0.18;
-        c += texture2D(uRainTex, vec2(fract(u.x - uBokeh * 0.5), clamp(u.y + uBokeh, 0.002, 0.998))) * 0.18;
-        c += texture2D(uRainTex, vec2(fract(u.x + uBokeh * 0.5), clamp(u.y - uBokeh, 0.002, 0.998))) * 0.18;
-        vec3 voidCol = mix(vec3(0.002, 0.009, 0.005), vec3(0.014, 0.003, 0.004), uBreach);
+        vec2 u = vec2(fract(vUv.x * 1.55 + 0.37), vUv.y);
+        vec4 c = texture2D(uRainTex, u);
+        vec3 voidCol = mix(vec3(0.002, 0.008, 0.004), vec3(0.014, 0.003, 0.004), uBreach);
         float rad = exp(-dot((vUv - vec2(0.5, 0.45)) * vec2(1.4, 1.8), (vUv - vec2(0.5, 0.45)) * vec2(1.4, 1.8)));
-        vec3 col = voidCol * (0.3 + 0.7 * rad) + c.rgb * c.a * 0.34 * smoothstep(0.0, 0.22, vUv.y);
+        vec3 col = voidCol * (0.3 + 0.7 * rad) + c.rgb * c.a * 0.28 * smoothstep(0.0, 0.20, vUv.y);
         gl_FragColor = vec4(col, 1.0);
       }
     `,
@@ -929,7 +919,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     return out;
   }
 
-  // Solid silky 3D bent tubular cathode wires (0.0115 spine + 0.025 Fresnel ionized plasma sheath + 0.0068 unlit ghost stack)
+  // Razor-crisp 3D bent tubular cathode wires (0.0102 spine + 0.0185 tight Fresnel plasma sheath + 0.0066 unlit ghost stack)
   const glyphCoreGeos = [];
   const glyphSheathGeos = [];
   const glyphGhostGeos = [];
@@ -938,12 +928,12 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     const cores = [], sheaths = [], ghosts = [];
     for (const crv of curves) {
       const segs = crv instanceof THREE.LineCurve3 ? 4 : 20;
-      cores.push(new THREE.TubeGeometry(crv, segs, 0.0115, 10, false));
-      sheaths.push(new THREE.TubeGeometry(crv, segs, 0.025, 10, false));
+      cores.push(new THREE.TubeGeometry(crv, segs, 0.0102, 10, false));
+      sheaths.push(new THREE.TubeGeometry(crv, segs, 0.0185, 10, false));
       ghosts.push(new THREE.TubeGeometry(crv, Math.max(3, Math.floor(segs * 0.7)), 0.0066, 6, false));
-      const s0 = new THREE.SphereGeometry(0.0115, 8, 8);
+      const s0 = new THREE.SphereGeometry(0.0102, 8, 8);
       const p0 = crv.getPoint(0); s0.translate(p0.x, p0.y, p0.z); cores.push(s0);
-      const s1 = new THREE.SphereGeometry(0.0115, 8, 8);
+      const s1 = new THREE.SphereGeometry(0.0102, 8, 8);
       const p1 = crv.getPoint(1); s1.translate(p1.x, p1.y, p1.z); cores.push(s1);
     }
     glyphCoreGeos.push(mergeBufferGeometriesSimple(cores));
@@ -1092,9 +1082,9 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
         uniform float uOpacity;
         varying vec3 vN, vV;
         void main() {
-          // Soft cylindrical radial plasma falloff (brightest around metal wire spine, seamlessly 0 at outer silhouette!)
+          // Razor-tight cylindrical radial plasma falloff hugging the metal cathode spine cleanly
           float ndv = max(0.0, dot(normalize(vN), normalize(vV)));
-          float soft = pow(ndv, 2.1);
+          float soft = pow(ndv, 2.8);
           gl_FragColor = vec4(uColor * soft * uOpacity, soft * uOpacity);
         }
       `,
@@ -1292,7 +1282,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   const renderPass = new RenderPass(scene, camera);
   composer.addPass(renderPass);
 
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(800, 400), 0.34, 0.30, 1.18);
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(800, 400), 0.24, 0.18, 1.24);
   composer.addPass(bloomPass);
 
   const CinemaFinishShader = {
@@ -1544,9 +1534,10 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     cinemaPass.uniforms.uTexel.value.set(1 / Math.max(1, cssW * dpr), 1 / Math.max(1, cssH * dpr));
   }
 
-  const colCoreGreen = new THREE.Color(0.76, 3.85, 1.02);
+  // Rec. 709 bloom-luma matched green & red cores (green luma ~1.53 vs red ~1.41) so green is just as razor-sharp as red!
+  const colCoreGreen = new THREE.Color(0.26, 2.02, 0.42);
   const colCoreRed   = new THREE.Color(3.95, 0.72, 0.78);
-  const colPlasmaGreen = new THREE.Color(0.02, 2.25, 0.36);
+  const colPlasmaGreen = new THREE.Color(0.01, 0.80, 0.14);
   const colPlasmaRed   = new THREE.Color(2.35, 0.08, 0.12);
   const colLightGreen  = new THREE.Color(0x16ff56);
   const colLightRed    = new THREE.Color(0xff2030);
@@ -1637,7 +1628,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
       colTmpB.copy(colPlasmaGreen).lerp(colPlasmaRed, breachMix);
       asm.sheathMat.uniforms.uColor.value.copy(colTmpB);
-      asm.sheathMat.uniforms.uOpacity.value = Math.min(0.68, eff * 0.56);
+      asm.sheathMat.uniforms.uOpacity.value = Math.min(0.42, eff * 0.36);
 
       asm.prevMesh.visible = st.prev < 12 && st.prevA > 0.03 && st.prev !== st.cur;
       if (asm.prevMesh.visible) {
