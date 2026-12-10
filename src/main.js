@@ -1527,12 +1527,14 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   }
 
   function resize() {
-    const isFs = Boolean(document.fullscreenElement);
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
     const rect = stageWrap.getBoundingClientRect();
     const cssW = Math.max(280, Math.round(isFs ? window.innerWidth : rect.width));
-    const cssH = isInline
-      ? Math.round(Math.min(Math.max(cssW * 0.45, 210), 336))
-      : (isFs ? Math.max(260, window.innerHeight) : Math.round(Math.min(Math.max(cssW * 0.48, 220), Math.min(window.innerHeight * 0.75, 560))));
+    const cssH = isFs
+      ? Math.max(260, window.innerHeight)
+      : (isInline
+        ? Math.round(Math.min(Math.max(cssW * 0.45, 210), 336))
+        : Math.round(Math.min(Math.max(cssW * 0.48, 220), Math.min(window.innerHeight * 0.75, 560))));
 
     const dpr = Math.min(window.devicePixelRatio || 1, isSoftwareGpu ? 1.0 : 2.0);
     renderer.setPixelRatio(dpr);
@@ -1677,11 +1679,24 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   breachBtn?.addEventListener('click', () => toggleBreach());
   audioBtn?.addEventListener('click', () => toggleAudio());
   rainBtn?.addEventListener('click', () => { showRain = !showRain; rainBtn.setAttribute('aria-pressed', String(showRain)); });
+  const getFsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
   fsBtn?.addEventListener('click', () => {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
-    else document.exitFullscreen?.().catch(() => {});
+    if (!getFsEl()) {
+      (document.documentElement.requestFullscreen?.() || document.documentElement.webkitRequestFullscreen?.())?.catch?.(() => {});
+    } else {
+      (document.exitFullscreen?.() || document.webkitExitFullscreen?.())?.catch?.(() => {});
+    }
   });
-  document.addEventListener('fullscreenchange', () => { fsBtn?.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement))); resize(); });
+  const onFsChange = () => {
+    const active = Boolean(getFsEl());
+    if (fsBtn) {
+      fsBtn.setAttribute('aria-pressed', String(active));
+      fsBtn.textContent = active ? 'Exit' : 'Full';
+    }
+    resize();
+  };
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
   glowSlider?.addEventListener('input', (e) => { glowIntensity = Number(e.target.value) / 100; });
 
   stageWrap.addEventListener('dblclick', () => {

@@ -106,9 +106,23 @@ const standaloneHtml = `<!DOCTYPE html>
     }
     input[type="range"].dimmer-slider { width: 68px; height: 4px; cursor: pointer; accent-color: var(--accent); }
     body.breach-active input[type="range"].dimmer-slider { accent-color: #ff2a3c; }
-    :fullscreen .controls { display: none; }
-    :fullscreen .app-shell { max-width: none; width: 100vw; height: 100vh; justify-content: center; }
-    :fullscreen .stage-wrap { border-radius: 0; border: none; }
+    :fullscreen body, :-webkit-full-screen body { padding: 0; overflow: hidden; }
+    :fullscreen .app-shell, :-webkit-full-screen .app-shell { position: relative; max-width: none; width: 100vw; height: 100vh; justify-content: center; gap: 0; }
+    :fullscreen .stage-wrap, :-webkit-full-screen .stage-wrap { border-radius: 0; border: none; width: 100%; height: 100%; }
+    :fullscreen .controls, :-webkit-full-screen .controls {
+      position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 20;
+      width: min(94vw, 980px); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      background: rgba(3, 7, 5, 0.72); border-color: rgba(46, 172, 92, 0.28);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72);
+      opacity: 0.80; transition: opacity 180ms ease, border-color 240ms ease, background-color 240ms ease;
+    }
+    :fullscreen .controls:hover, :fullscreen .controls:focus-within,
+    :-webkit-full-screen .controls:hover, :-webkit-full-screen .controls:focus-within {
+      opacity: 1; background: rgba(4, 10, 7, 0.92);
+    }
+    :fullscreen body.breach-active .controls, :-webkit-full-screen body.breach-active .controls {
+      background: rgba(18, 4, 6, 0.76); border-color: rgba(255, 58, 76, 0.42);
+    }
   </style>
 </head>
 <body>
@@ -195,10 +209,19 @@ const inlineHtml = `<!DOCTYPE html>
     .mine-btn { color: var(--foreground); }
     .breach-btn[aria-pressed="true"] { border-color: #ff3a4c; color: #ff6b78; }
     input[type="range"].dimmer-slider { width: 62px; height: 4px; cursor: pointer; accent-color: var(--primary); }
+    :fullscreen body, :-webkit-full-screen body { background: #010202 !important; overflow: hidden; }
+    :fullscreen .inline-shell, :-webkit-full-screen .inline-shell { padding: 0 !important; width: 100vw; height: 100vh; }
+    :fullscreen .stage-wrap, :-webkit-full-screen .stage-wrap { border-radius: 0; border: none !important; width: 100vw; height: 100vh; }
+    :fullscreen .inline-controls, :-webkit-full-screen .inline-controls {
+      position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 20;
+      width: min(94vw, 960px); padding: 8px 12px !important; border-radius: 8px;
+      background: rgba(3, 7, 5, 0.78); border: 1px solid rgba(46, 172, 92, 0.28);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    }
   </style>
 </head>
 <body data-inline="true" class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
-  <div class="w-full min-w-0 py-1 space-y-2">
+  <div class="inline-shell w-full min-w-0 py-1 space-y-2">
     <div id="stageWrap" class="stage-wrap border border-[var(--card-border)]">
       <canvas id="glCanvas" aria-label="Three.js WebGL2 PBR 3D Volcanic Obsidian Matrix Bitcoin Blockclock"></canvas>
       <div id="hud" class="hud-overlay">
@@ -208,7 +231,7 @@ const inlineHtml = `<!DOCTYPE html>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 px-1 text-xs">
+    <div class="inline-controls flex flex-wrap items-center justify-between gap-x-2 gap-y-2 px-1 text-xs">
       <div class="flex items-center gap-1 overflow-x-auto" role="group" aria-label="Blockclock display mode">
         <button class="ctrl-btn mode-btn" data-mode="block" aria-pressed="true">Block</button>
         <button class="ctrl-btn mode-btn" data-mode="price" aria-pressed="false">BTC/USD</button>
@@ -221,6 +244,7 @@ const inlineHtml = `<!DOCTYPE html>
         <button id="breachBtn" class="ctrl-btn breach-btn" aria-pressed="false" title="Toggle Red-Alert Sentinel Breach mode (B)">Breach</button>
         <button id="audioBtn" class="ctrl-btn" aria-pressed="false" title="Toggle analog ballast hum & Geiger audio (A)">Audio</button>
         <button id="rainBtn" class="ctrl-btn" aria-pressed="true" title="Toggle Matrix Katakana rain (R)">Rain</button>
+        <button id="fsBtn" class="ctrl-btn" aria-pressed="false" title="Toggle fullscreen display (F)">Full</button>
         <label class="flex items-center gap-1 text-[var(--muted-foreground)] select-none pl-0.5">
           <span>HV</span>
           <input id="glowSlider" class="dimmer-slider" type="range" min="45" max="100" value="92" aria-label="Cathode voltage" />
