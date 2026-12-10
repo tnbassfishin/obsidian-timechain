@@ -20,7 +20,7 @@
 - **3D Parallax 1999 Matrix Katakana Rain**: Multi-plane cascading half-width Japanese Katakana & numeral rain with optical depth bokeh and a dark contrast pocket behind the 7-tube hero silhouette.
 - **Red-Alert Sentinel Breach Mode (`B`)**: Flips the physical 3D toggle switch and shifts the cathodes, plasma sheaths, Fresnel glass rims, bounce lighting, and Katakana rain into unstable crimson alert with faster voltage flickers and a rhythmic sonar double-pulse.
 - **Procedural Web Audio Synthesizer (`A`)**: Power-on relay clunk, warm analog ballast hum (`110Hz / 220Hz / 330Hz`), electrostatic hiss, Geiger/arc ticks on tube flickers, and a left-to-right relay lock cascade + sub-thump on new blocks.
-- **Live Bitcoin Mainnet Sync**: Fetches live block height, tip hash, block age, recommended fees, and BTC/USD spot price from `mempool.space` (no API key required) with an automatic offline simulator fallback.
+- **Live Bitcoin Mainnet Sync**: Streams live block height, tip hash, block age, and recommended fees from `mempool.space` and live BTC/USD (or BTC/USDT fallback) spot prices from Coinbase (`api.coinbase.com` / `ws-feed.exchange.coinbase.com`) and Binance (`stream.binance.com:9443`) with no API key required and an automatic offline simulator fallback.
 - **Controls & Keyboard Shortcuts**:
   - **Drag** — Orbit 3D camera (**Scroll** to zoom, **Double-click** to reset)
   - `1`–`4` — Switch display mode (**Block**, **BTC/USD**, **Sats/$**, **Clock**)
@@ -37,7 +37,7 @@ The repository includes the pre-built zero-CDN production bundle (`index.html` +
 To rebuild from `src/main.js`:
 
 ```bash
-npm install
+npm ci --ignore-scripts
 npm run build
 ```
 
