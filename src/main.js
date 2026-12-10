@@ -1589,33 +1589,22 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     if (isBreach && audioEngine.enabled) { audioEngine.pulseTimer -= dt; if (audioEngine.pulseTimer <= 0) { audioEngine.pulseTimer = 1.5; playBreachPulse(); } }
     else { audioEngine.pulseTimer = 0.2; }
 
-    nextFlickerCountdown -= dt;
-    if (nextFlickerCountdown <= 0) {
-      nextFlickerCountdown = isBreach ? (0.7 + Math.random() * 1.8) : (2.8 + Math.random() * 5.0);
-      const idx = Math.floor(Math.random() * BAY_COUNT);
-      bayStates[idx].dipTimer = 0.065 + Math.random() * 0.095;
-      bayStates[idx].voltageDip = (isBreach ? 0.36 : 0.22) + Math.random() * 0.22;
-      playGeigerTick(isBreach ? 0.72 : 0.45, isBreach ? 1400 : 2100);
-    }
-
     const disp = getTargetDisplay();
     const bayEffs = [0, 0, 0, 0, 0, 0, 0];
     for (let i = 0; i < BAY_COUNT; i++) {
       const st = bayStates[i], targetIdx = charToIndex(disp.chars[i] || ' ');
-      if (st.dipTimer > 0) { st.dipTimer = Math.max(0, st.dipTimer - dt); if (st.dipTimer === 0) { st.voltageDip = 0; st.ignition = Math.max(st.ignition, 0.32); } }
       if (st.scrambleTimer > 0) {
         st.scrambleTimer = Math.max(0, st.scrambleTimer - dt); st.scrambleTick -= dt;
         if (st.scrambleTick <= 0) { st.scrambleTick = 0.048; st.scrambleIdx = (i === 0 && targetIdx >= 10 && targetIdx <= 11) ? targetIdx : Math.floor(Math.random() * 10); }
-        st.cur = st.scrambleIdx; st.curA = 0.96; st.prevA = 0;
-        if (st.scrambleTimer === 0) { st.prev = st.cur; st.cur = targetIdx; st.prevA = 0.48; st.curA = 0.25; st.ignition = 1.0; }
+        st.cur = st.scrambleIdx; st.curA = 1.0; st.prevA = 0;
+        if (st.scrambleTimer === 0) { st.prev = st.cur; st.cur = targetIdx; st.prevA = 0; st.curA = 1.0; }
       } else {
-        if (targetIdx !== st.cur) { st.prev = st.cur; st.prevA = Math.max(st.prevA, st.curA); st.cur = targetIdx; st.curA = 0.08; st.ignition = 0.85; }
-        st.curA += (1 - st.curA) * (1 - Math.exp(-dt * 20)); st.prevA *= Math.exp(-dt * 7.5); st.ignition *= Math.exp(-dt * 9.5);
+        if (targetIdx !== st.cur) { st.prev = st.cur; st.prevA = 0; st.cur = targetIdx; st.curA = 1.0; }
+        st.curA = 1.0; st.prevA = 0;
       }
 
       const asm = tubeAssemblies[i];
-      const volt = Math.max(0.28, (1 - st.voltageDip) * (1 + st.ignition * 0.25 + Math.sin(tSec * 28 + i * 1.9) * 0.015));
-      const eff = st.curA * glowIntensity * volt;
+      const eff = st.curA * glowIntensity;
       bayEffs[i] = eff;
 
       if (st.cur !== asm.curIdx) {
@@ -1647,11 +1636,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
       asm.coreMat.uniforms.uEdgeColor.value.copy(colTmpB);
       asm.coreMat.uniforms.uEff.value = eff;
 
-      asm.prevMesh.visible = st.prev < 12 && st.prevA > 0.03 && st.prev !== st.cur;
-      if (asm.prevMesh.visible) {
-        asm.prevMat.color.copy(colTmpB);
-        asm.prevMat.opacity = st.prevA * glowIntensity * 0.55;
-      }
+      asm.prevMesh.visible = false;
     }
 
     // Drive soft orb-free emerald/red cathode bounce lighting across obsidian, brass & tabletop
@@ -1662,10 +1647,9 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
     cathodeHemiLight.color.copy(colTmpA);
     cathodeHemiLight.intensity = 0.22 + avgEff * 0.34;
 
-    // Colon bulbs in 24H Clock mode
-    const colonPulse = disp.colons ? (0.48 + 0.52 * Math.pow(0.5 + 0.5 * Math.cos((Date.now() % 1000) / 1000 * Math.PI * 2), 1.4)) : 0;
-    colonMat.color.copy(colCoreGreen).lerp(colCoreRed, breachMix).multiplyScalar(colonPulse * glowIntensity);
-    for (const cm of colonMeshes) cm.visible = disp.colons > 0 && colonPulse > 0.05;
+    // Steady colon bulbs in 24H Clock mode (zero blinking)
+    colonMat.color.copy(colCoreGreen).lerp(colCoreRed, breachMix).multiplyScalar(glowIntensity);
+    for (const cm of colonMeshes) cm.visible = disp.colons > 0;
 
     // Update rim lights & optical glass Fresnel rim tint on Sentinel Breach & HV slider
     rakeRight.color.setHex(0x4ac878).lerp(new THREE.Color(0xff3848), breachMix);
@@ -1698,15 +1682,13 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   // ============================================================
   function syncModeButtons() { modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode))); }
   function switchMode(nextMode) {
-    mode = nextMode; syncModeButtons(); rainSurge = Math.max(rainSurge, 0.5); playGeigerTick(0.6, 1950);
-    for (let i = 0; i < BAY_COUNT; i++) { bayStates[i].scrambleTimer = 0.14 + i * 0.048; bayStates[i].scrambleTick = 0; }
+    mode = nextMode; syncModeButtons(); playGeigerTick(0.6, 1950);
   }
   function toggleBreach() {
     isBreach = !isBreach; breachBtn?.setAttribute('aria-pressed', String(isBreach));
     document.body.classList.toggle('breach-active', isBreach);
     hud?.classList.toggle('breach', isBreach);
-    rainSurge = Math.max(rainSurge, 0.85);
-    for (let i = 0; i < BAY_COUNT; i++) { bayStates[i].dipTimer = 0.11; bayStates[i].voltageDip = 0.45; }
+    rainSurge = Math.max(rainSurge, 0.65);
     if (isBreach) playBreachPulse(); else playGeigerTick(0.7, 2400);
   }
 
@@ -1746,6 +1728,5 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
   ro.observe(stageWrap);
   window.addEventListener('resize', resize);
   resize();
-  triggerBlockCascade(false);
   requestAnimationFrame(animate);
 })();
