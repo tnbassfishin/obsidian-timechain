@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Obsidian Matrix Bitcoin BLOCKCLOCK</title>
+  <meta name="description" content="A Matrix-inspired Obsidian Bitcoin BLOCKCLOCK with hand-bent glowing phosphor-green glass light-tube numerals, live Mempool sync, and real-time optical reflections." />
+  <style>
+    :root {
+      --bg: #030605;
+      --panel: rgba(10, 17, 13, 0.84);
+      --border: rgba(64, 214, 114, 0.2);
+      --border-active: rgba(116, 255, 162, 0.72);
+      --text: #d8f5e2;
+      --muted: rgba(164, 214, 182, 0.62);
+      --accent: #22e864;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(ellipse at 50% 38%, #0a1610 0%, #040806 58%, #020403 100%);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: clamp(12px, 2.5vw, 28px);
+      gap: 14px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(90, 220, 136, 0.14);
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.85),
+        0 0 60px rgba(18, 218, 82, 0.08);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    canvas#clockCanvas {
+      display: block;
+      width: 100%;
+      cursor: default;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 12px;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1;
+      padding: 7px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(8, 16, 12, 0.65);
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(24, 52, 34, 0.55);
+      color: var(--text);
+      border-color: rgba(96, 236, 142, 0.42);
+    }
+
+    .ctrl-btn[aria-pressed="true"] {
+      background: rgba(24, 72, 42, 0.55);
+      color: #eafff1;
+      border-color: var(--border-active);
+      box-shadow: 0 0 14px rgba(34, 232, 100, 0.18);
+    }
+
+    .mine-btn {
+      color: #c8ffda;
+      border-color: rgba(74, 234, 128, 0.35);
+    }
+
+    .slider-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      padding-left: 4px;
+      user-select: none;
+    }
+
+    input[type="range"].dimmer-slider {
+      width: 82px;
+      height: 4px;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+
+    .hint-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 0 4px;
+      font-size: 11px;
+      color: rgba(140, 194, 160, 0.42);
+      flex-wrap: wrap;
+    }
+
+    .hint-bar kbd {
+      font-family: inherit;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid rgba(90, 210, 132, 0.2);
+      background: rgba(12, 24, 17, 0.7);
+      color: rgba(176, 232, 196, 0.72);
+    }
+
+    :fullscreen .controls,
+    :fullscreen .hint-bar {
+      display: none;
+    }
+
+    :fullscreen body,
+    body.is-fs {
+      padding: 0;
+    }
+
+    :fullscreen .app-shell {
+      max-width: none;
+      width: 100vw;
+      height: 100vh;
+      justify-content: center;
+    }
+
+    :fullscreen .stage-wrap {
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <div id="stageWrap" class="stage-wrap">
+      <canvas id="clockCanvas" aria-label="Obsidian Matrix Bitcoin Blockclock with realistic glowing green glass light-tube numerals"></canvas>
+    </div>
+
+    <div class="controls" role="toolbar" aria-label="Blockclock controls">
+      <div class="btn-group" role="group" aria-label="Display mode">
+        <button class="ctrl-btn mode-btn" data-mode="block" aria-pressed="true">Block</button>
+        <button class="ctrl-btn mode-btn" data-mode="price" aria-pressed="false">BTC/USD</button>
+        <button class="ctrl-btn mode-btn" data-mode="sats" aria-pressed="false">Sats/$</button>
+        <button class="ctrl-btn mode-btn" data-mode="clock" aria-pressed="false">Clock</button>
+      </div>
+
+      <div class="btn-group">
+        <button id="mineBtn" class="ctrl-btn mine-btn" title="Trigger a Matrix new-block cascade (Space)">Mine Block</button>
+        <button id="rainBtn" class="ctrl-btn" aria-pressed="true" title="Toggle Matrix rain inside chambers (R)">Rain</button>
+        <button id="fsBtn" class="ctrl-btn" title="Toggle fullscreen display (F)">Fullscreen</button>
+        <label class="slider-label">
+          <span>Glow</span>
+          <input id="glowSlider" class="dimmer-slider" type="range" min="35" max="100" value="92" aria-label="Tube brightness" />
+        </label>
+      </div>
+    </div>
+
+    <div class="hint-bar">
+      <span>Live data via mempool.space (auto-falls back to local simulation if offline)</span>
+      <span><kbd>1</kbd>–<kbd>4</kbd> Modes · <kbd>Space</kbd> Mine Block · <kbd>R</kbd> Rain · <kbd>F</kbd> Fullscreen</span>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('clockCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const stageWrap = document.getElementById('stageWrap');
+      const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
+      const mineBtn = document.getElementById('mineBtn');
+      const rainBtn = document.getElementById('rainBtn');
+      const fsBtn = document.getElementById('fsBtn');
+      const glowSlider = document.getElementById('glowSlider');
+
+      const bloomCanvas = document.createElement('canvas');
+      const bloomCtx = bloomCanvas.getContext('2d');
+      const texCache = {};
+
+      // ============================================================
+      // MATRIX PHOSPHOR P31 COLOR PALETTE (1999 cinema grade)
+      // ============================================================
+      const P31 = {
+        core:   [240, 255, 245], // incandescent white-mint filament spine
+        plasma: [122, 255, 162], // hot inner gas sheath
+        body:   [26,  234, 92],  // primary Matrix phosphor green
+        edge:   [6,   118, 44],  // curved glass Fresnel rim
+        halo:   [18,  218, 82],  // atmospheric lens bloom
+        deep:   [4,   58,  22],  // chamber bounce & unlit glass tint
+        rain:   [38,  238, 108]  // subtle digital rain inside glass bays
+      };
+
+      const rgba = (rgb, a) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.max(0, Math.min(1, a)).toFixed(4)})`;
+
+      // ============================================================
+      // HAND-BENT CONTINUOUS GLASS LIGHT-TUBE GLYPHS (normalized 0..1)
+      // ============================================================
+      function buildTubeGlyph(ch, x, y, w, h) {
+        const px = (u) => x + u * w;
+        const py = (v) => y + v * h;
+        const strokes = [];
+        const caps = [];
+
+        const makePath = (fn) => {
+          const p = new Path2D();
+          fn(p);
+          strokes.push(p);
+        };
+
+        switch (ch) {
+          case '0': {
+            makePath((p) => {
+              p.moveTo(px(0.50), py(0.08));
+              p.bezierCurveTo(px(0.84), py(0.08), px(0.84), py(0.32), px(0.84), py(0.50));
+              p.bezierCurveTo(px(0.84), py(0.68), px(0.84), py(0.92), px(0.50), py(0.92));
+              p.bezierCurveTo(px(0.16), py(0.92), px(0.16), py(0.68), px(0.16), py(0.50));
+              p.bezierCurveTo(px(0.16), py(0.32), px(0.16), py(0.08), px(0.50), py(0.08));
+            });
+            caps.push([px(0.41), py(0.91)], [px(0.59), py(0.91)]);
+            break;
+          }
+          case '1': {
+            makePath((p) => {
+              p.moveTo(px(0.30), py(0.24));
+              p.quadraticCurveTo(px(0.45), py(0.16), px(0.54), py(0.08));
+              p.lineTo(px(0.54), py(0.92));
+            });
+            caps.push([px(0.30), py(0.24)], [px(0.54), py(0.92)]);
+            break;
+          }
+          case '2': {
+            makePath((p) => {
+              p.moveTo(px(0.18), py(0.28));
+              p.bezierCurveTo(px(0.18), py(0.05), px(0.82), py(0.05), px(0.82), py(0.29));
+              p.bezierCurveTo(px(0.82), py(0.47), px(0.56), py(0.58), px(0.19), py(0.89));
+              p.quadraticCurveTo(px(0.17), py(0.915), px(0.22), py(0.915));
+              p.lineTo(px(0.84), py(0.915));
+            });
+            caps.push([px(0.18), py(0.28)], [px(0.84), py(0.915)]);
+            break;
+          }
+          case '3': {
+            makePath((p) => {
+              p.moveTo(px(0.21), py(0.22));
+              p.bezierCurveTo(px(0.24), py(0.06), px(0.80), py(0.06), px(0.80), py(0.27));
+              p.bezierCurveTo(px(0.80), py(0.43), px(0.62), py(0.47), px(0.42), py(0.48));
+              p.bezierCurveTo(px(0.66), py(0.49), px(0.84), py(0.56), px(0.84), py(0.72));
+              p.bezierCurveTo(px(0.84), py(0.94), px(0.22), py(0.96), px(0.17), py(0.77));
+            });
+            caps.push([px(0.21), py(0.22)], [px(0.17), py(0.77)]);
+            break;
+          }
+          case '4': {
+            makePath((p) => {
+              p.moveTo(px(0.67), py(0.92));
+              p.lineTo(px(0.67), py(0.11));
+              p.quadraticCurveTo(px(0.67), py(0.08), px(0.63), py(0.11));
+              p.lineTo(px(0.16), py(0.64));
+              p.quadraticCurveTo(px(0.14), py(0.665), px(0.19), py(0.665));
+              p.lineTo(px(0.85), py(0.665));
+            });
+            caps.push([px(0.67), py(0.92)], [px(0.85), py(0.665)]);
+            break;
+          }
+          case '5': {
+            makePath((p) => {
+              p.moveTo(px(0.78), py(0.09));
+              p.lineTo(px(0.27), py(0.09));
+              p.quadraticCurveTo(px(0.23), py(0.09), px(0.23), py(0.13));
+              p.lineTo(px(0.20), py(0.46));
+              p.bezierCurveTo(px(0.32), py(0.37), px(0.83), py(0.38), px(0.83), py(0.66));
+              p.bezierCurveTo(px(0.83), py(0.94), px(0.24), py(0.96), px(0.17), py(0.78));
+            });
+            caps.push([px(0.78), py(0.09)], [px(0.17), py(0.78)]);
+            break;
+          }
+          case '6': {
+            makePath((p) => {
+              p.moveTo(px(0.75), py(0.16));
+              p.bezierCurveTo(px(0.65), py(0.05), px(0.22), py(0.06), px(0.17), py(0.46));
+              p.bezierCurveTo(px(0.14), py(0.78), px(0.26), py(0.92), px(0.51), py(0.92));
+              p.bezierCurveTo(px(0.78), py(0.92), px(0.84), py(0.76), px(0.84), py(0.66));
+              p.bezierCurveTo(px(0.84), py(0.45), px(0.42), py(0.39), px(0.23), py(0.55));
+            });
+            caps.push([px(0.75), py(0.16)], [px(0.23), py(0.55)]);
+            break;
+          }
+          case '7': {
+            makePath((p) => {
+              p.moveTo(px(0.18), py(0.10));
+              p.lineTo(px(0.81), py(0.10));
+              p.quadraticCurveTo(px(0.84), py(0.10), px(0.81), py(0.15));
+              p.bezierCurveTo(px(0.64), py(0.40), px(0.48), py(0.64), px(0.38), py(0.92));
+            });
+            caps.push([px(0.18), py(0.10)], [px(0.38), py(0.92)]);
+            break;
+          }
+          case '8': {
+            makePath((p) => {
+              p.moveTo(px(0.50), py(0.47));
+              p.bezierCurveTo(px(0.19), py(0.45), px(0.19), py(0.08), px(0.50), py(0.08));
+              p.bezierCurveTo(px(0.81), py(0.08), px(0.81), py(0.45), px(0.50), py(0.47));
+              p.bezierCurveTo(px(0.14), py(0.49), px(0.14), py(0.92), px(0.50), py(0.92));
+              p.bezierCurveTo(px(0.86), py(0.92), px(0.86), py(0.49), px(0.50), py(0.47));
+            });
+            caps.push([px(0.41), py(0.91)], [px(0.59), py(0.91)]);
+            break;
+          }
+          case '9': {
+            makePath((p) => {
+              p.moveTo(px(0.25), py(0.84));
+              p.bezierCurveTo(px(0.35), py(0.95), px(0.78), py(0.94), px(0.83), py(0.54));
+              p.bezierCurveTo(px(0.86), py(0.22), px(0.74), py(0.08), px(0.49), py(0.08));
+              p.bezierCurveTo(px(0.22), py(0.08), px(0.16), py(0.24), px(0.16), py(0.34));
+              p.bezierCurveTo(px(0.16), py(0.55), px(0.58), py(0.61), px(0.77), py(0.45));
+            });
+            caps.push([px(0.25), py(0.84)], [px(0.77), py(0.45)]);
+            break;
+          }
+          case '₿': {
+            makePath((p) => {
+              p.moveTo(px(0.25), py(0.83));
+              p.lineTo(px(0.25), py(0.17));
+              p.lineTo(px(0.56), py(0.17));
+              p.bezierCurveTo(px(0.80), py(0.17), px(0.80), py(0.48), px(0.56), py(0.48));
+              p.lineTo(px(0.31), py(0.48));
+              p.moveTo(px(0.54), py(0.48));
+              p.bezierCurveTo(px(0.85), py(0.48), px(0.85), py(0.83), px(0.56), py(0.83));
+              p.lineTo(px(0.25), py(0.83));
+            });
+            makePath((p) => {
+              p.moveTo(px(0.38), py(0.06)); p.lineTo(px(0.38), py(0.15));
+              p.moveTo(px(0.55), py(0.06)); p.lineTo(px(0.55), py(0.15));
+              p.moveTo(px(0.38), py(0.85)); p.lineTo(px(0.38), py(0.94));
+              p.moveTo(px(0.55), py(0.85)); p.lineTo(px(0.55), py(0.94));
+            });
+            caps.push([px(0.38), py(0.06)], [px(0.55), py(0.06)], [px(0.38), py(0.94)], [px(0.55), py(0.94)]);
+            break;
+          }
+          case '$': {
+            makePath((p) => {
+              p.moveTo(px(0.77), py(0.24));
+              p.bezierCurveTo(px(0.74), py(0.10), px(0.22), py(0.10), px(0.22), py(0.29));
+              p.bezierCurveTo(px(0.22), py(0.47), px(0.79), py(0.46), px(0.79), py(0.68));
+              p.bezierCurveTo(px(0.79), py(0.88), px(0.24), py(0.88), px(0.21), py(0.73));
+            });
+            makePath((p) => {
+              p.moveTo(px(0.50), py(0.06)); p.lineTo(px(0.50), py(0.14));
+              p.moveTo(px(0.50), py(0.85)); p.lineTo(px(0.50), py(0.94));
+            });
+            caps.push([px(0.50), py(0.06)], [px(0.50), py(0.94)]);
+            break;
+          }
+          default:
+            break;
+        }
+        return { strokes, caps };
+      }
+
+      // ============================================================
+      // PROCEDURAL OBSIDIAN & CATHODE MESH TEXTURES
+      // ============================================================
+      function getTexture(kind) {
+        if (texCache[kind]) return texCache[kind];
+        const c = document.createElement('canvas');
+        const g = c.getContext('2d');
+
+        if (kind === 'obsidian') {
+          c.width = 220;
+          c.height = 160;
+          g.fillStyle = '#0c0f0e';
+          g.fillRect(0, 0, 220, 160);
+
+          for (let y = 0; y < 160; y++) {
+            const v = Math.sin(y * 0.09) * 0.5 + Math.sin(y * 0.27 + 1.3) * 0.5;
+            g.fillStyle = v > 0
+              ? `rgba(42, 66, 54, ${(v * 0.032).toFixed(4)})`
+              : `rgba(0, 0, 0, ${(-v * 0.08).toFixed(4)})`;
+            g.fillRect(0, y, 220, 1);
+          }
+          for (let i = 0; i < 720; i++) {
+            const px = (i * 89 + (i * i) % 37) % 220;
+            const py = (i * 53 + (i * 7) % 29) % 160;
+            const bright = (i % 19) === 0;
+            g.fillStyle = bright
+              ? 'rgba(130, 230, 165, 0.045)'
+              : 'rgba(255, 255, 255, 0.018)';
+            g.fillRect(px, py, bright ? 2 : 1, 1);
+          }
+        } else if (kind === 'mesh') {
+          c.width = 10;
+          c.height = 10;
+          g.clearRect(0, 0, 10, 10);
+          g.strokeStyle = 'rgba(110, 220, 150, 0.075)';
+          g.lineWidth = 0.65;
+          g.beginPath();
+          g.moveTo(0, 5); g.lineTo(5, 0); g.lineTo(10, 5); g.lineTo(5, 10); g.closePath();
+          g.stroke();
+        }
+
+        const pat = ctx.createPattern(c, 'repeat');
+        texCache[kind] = pat;
+        return pat;
+      }
+
+      function roundedRectPath(c, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rr, y);
+        c.arcTo(x + w, y, x + w, y + h, rr);
+        c.arcTo(x + w, y + h, x, y + h, rr);
+        c.arcTo(x, y + h, x, y, rr);
+        c.arcTo(x, y, x + w, y, rr);
+        c.closePath();
+      }
+
+      // ============================================================
+      // MATRIX DIGITAL RAIN ENGINE
+      // ============================================================
+      const MATRIX_GLYPHS = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789ABCDEF';
+      const BAY_COUNT = 7;
+      const COLS_PER_BAY = 4;
+      const rainDrops = Array.from({ length: BAY_COUNT }, () =>
+        Array.from({ length: COLS_PER_BAY }, (_, idx) => ({
+          y: Math.random() * 1.4 - 0.2,
+          speed: 0.28 + Math.random() * 0.42,
+          seed: Math.floor(Math.random() * 1000) + idx * 17,
+          len: 4 + Math.floor(Math.random() * 4)
+        }))
+      );
+
+      // ============================================================
+      // LIVE BITCOIN MEMPOOL SYNC + SEAMLESS FALLBACK SIMULATOR
+      // ============================================================
+      const btcState = {
+        live: false,
+        height: 932418,
+        priceUsd: 96840,
+        feeFast: 14,
+        lastBlockTime: Date.now() - 134000,
+        hashHex: '00000000000000000002a7f9c4e18b3d'
+      };
+
+      function randomBlockHash() {
+        const hex = '0123456789abcdef';
+        let out = '0000000000000000000';
+        for (let i = 0; i < 13; i++) out += hex[Math.floor(Math.random() * 16)];
+        return out;
+      }
+
+      async function fetchLiveBitcoin() {
+        const timeoutFetch = async (url) => {
+          const ac = new AbortController();
+          const t = setTimeout(() => ac.abort(), 4500);
+          try {
+            const res = await fetch(url, { signal: ac.signal });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return await res.text();
+          } finally {
+            clearTimeout(t);
+          }
+        };
+
+        try {
+          const [blocksText, priceText, feesText] = await Promise.all([
+            timeoutFetch('https://mempool.space/api/v1/blocks'),
+            timeoutFetch('https://mempool.space/api/v1/prices'),
+            timeoutFetch('https://mempool.space/api/v1/fees/recommended')
+          ]);
+
+          const blocks = JSON.parse(blocksText);
+          const prices = JSON.parse(priceText);
+          const fees = JSON.parse(feesText);
+
+          if (Array.isArray(blocks) && blocks.length > 0 && Number.isFinite(blocks[0].height)) {
+            const tip = blocks[0];
+            const changed = btcState.live && tip.height > btcState.height;
+            btcState.height = tip.height;
+            btcState.live = true;
+            if (typeof tip.id === 'string' && tip.id.length >= 16) btcState.hashHex = tip.id;
+            if (Number.isFinite(tip.timestamp)) btcState.lastBlockTime = tip.timestamp * 1000;
+            if (prices && Number.isFinite(prices.USD)) btcState.priceUsd = Math.round(prices.USD);
+            if (fees && Number.isFinite(fees.fastestFee)) btcState.feeFast = Math.round(fees.fastestFee);
+            if (changed) triggerBlockCascade();
+          }
+        } catch (_) {
+          // Offline or restricted environment: stay smoothly in local simulator mode
+        }
+      }
+
+      fetchLiveBitcoin();
+      setInterval(fetchLiveBitcoin, 30000);
+
+      setInterval(() => {
+        if (!btcState.live) {
+          const delta = Math.round((Math.random() - 0.49) * 34);
+          btcState.priceUsd = Math.max(40000, btcState.priceUsd + delta);
+        }
+      }, 4500);
+
+      // ============================================================
+      // INTERACTIVE STATE & PER-BAY THERMAL PHOSPHOR TRANSITIONS
+      // ============================================================
+      let mode = 'block';
+      let showRain = true;
+      let glowIntensity = 0.92;
+
+      const bayStates = Array.from({ length: BAY_COUNT }, () => ({
+        cur: ' ',
+        prev: ' ',
+        curAlpha: 1,
+        prevAlpha: 0,
+        ignition: 0,
+        scrambleTimer: 0,
+        scrambleChar: '0',
+        scrambleTick: 0
+      }));
+
+      let rainSurge = 0;
+      let targetPointerX = 0;
+      let targetPointerY = 0;
+      let pointerX = 0;
+      let pointerY = 0;
+
+      function triggerBlockCascade() {
+        rainSurge = 1.0;
+        for (let i = 0; i < BAY_COUNT; i++) {
+          bayStates[i].scrambleTimer = 0.34 + i * 0.11;
+          bayStates[i].scrambleTick = 0;
+        }
+      }
+
+      function mineSimulatedBlock() {
+        btcState.height += 1;
+        btcState.lastBlockTime = Date.now();
+        btcState.hashHex = randomBlockHash();
+        btcState.feeFast = Math.max(3, Math.min(64, btcState.feeFast + Math.round((Math.random() - 0.5) * 6)));
+        if (mode !== 'block') {
+          mode = 'block';
+          syncModeButtons();
+        }
+        triggerBlockCascade();
+      }
+
+      function getTargetDisplay() {
+        if (mode === 'block') {
+          const s = String(btcState.height).padStart(6, ' ').slice(-6);
+          return {
+            chars: ['₿', s[0], s[1], s[2], s[3], s[4], s[5]],
+            commaAfter: [3],
+            colonsAfter: [],
+            subtitle: 'BITCOIN BLOCK HEIGHT'
+          };
+        }
+        if (mode === 'price') {
+          const s = String(Math.round(btcState.priceUsd)).padStart(6, ' ').slice(-6);
+          return {
+            chars: ['$', s[0], s[1], s[2], s[3], s[4], s[5]],
+            commaAfter: [3],
+            colonsAfter: [],
+            subtitle: 'BTC / USD SPOT'
+          };
+        }
+        if (mode === 'sats') {
+          const satsPerUsd = Math.round(100000000 / Math.max(1, btcState.priceUsd));
+          const s = String(satsPerUsd).padStart(6, ' ').slice(-6);
+          return {
+            chars: ['₿', s[0], s[1], s[2], s[3], s[4], s[5]],
+            commaAfter: satsPerUsd >= 1000 ? [3] : [],
+            colonsAfter: [],
+            subtitle: 'SATS PER $1 · MOSCOW TIME'
+          };
+        }
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        return {
+          chars: ['₿', hh[0], hh[1], mm[0], mm[1], ss[0], ss[1]],
+          commaAfter: [],
+          colonsAfter: [2, 4],
+          subtitle: 'LOCAL TIME · 24H MATRIX'
+        };
+      }
+
+      // ============================================================
+      // RENDERING A CURVED HAND-BENT GLASS LIGHT TUBE GLYPH
+      // ============================================================
+      function drawCurvedLightTube(c, bc, ch, bx, by, bw, bh, alpha, ignition, isGhost, bloomScale, shimmer) {
+        if (!ch || ch === ' ' || alpha <= 0.008) return;
+
+        const padX = bw * 0.14;
+        const padY = bh * 0.12;
+        const gw = bw - padX * 2;
+        const gh = bh - padY * 2;
+        const gx = bx + padX;
+        const gy = by + padY;
+
+        const glyph = buildTubeGlyph(ch, gx, gy, gw, gh);
+        if (!glyph.strokes.length) return;
+
+        const tubeD = Math.max(2.6, Math.min(gw * 0.145, gh * 0.088));
+
+        if (isGhost) {
+          c.save();
+          c.lineCap = 'round';
+          c.lineJoin = 'round';
+          c.strokeStyle = `rgba(18, 46, 28, ${(0.34 * alpha).toFixed(4)})`;
+          c.lineWidth = tubeD * 0.85;
+          for (const p of glyph.strokes) c.stroke(p);
+
+          c.translate(-tubeD * 0.15, -tubeD * 0.15);
+          c.strokeStyle = `rgba(130, 255, 170, ${(0.085 * alpha * glowIntensity).toFixed(4)})`;
+          c.lineWidth = Math.max(0.6, tubeD * 0.16);
+          for (const p of glyph.strokes) c.stroke(p);
+          c.restore();
+          return;
+        }
+
+        const eff = Math.min(1.18, alpha * glowIntensity * (1 + ignition * 0.24 + shimmer));
+
+        c.save();
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+
+        // 1. Floating shadow on cathode mesh behind tube
+        c.save();
+        c.translate(tubeD * 0.42, tubeD * 0.65);
+        c.strokeStyle = `rgba(0, 0, 0, ${(0.68 * alpha).toFixed(4)})`;
+        c.lineWidth = tubeD * 1.18;
+        for (const p of glyph.strokes) c.stroke(p);
+        c.restore();
+
+        // 2. Outer cylindrical glass wall envelope
+        c.strokeStyle = `rgba(4, 34, 15, ${(0.92 * alpha).toFixed(4)})`;
+        c.lineWidth = tubeD * 1.24;
+        for (const p of glyph.strokes) c.stroke(p);
+
+        // 3. Saturated outer gas envelope
+        c.strokeStyle = rgba(P31.edge, 0.95 * Math.min(1, eff * 1.1));
+        c.lineWidth = tubeD * 1.02;
+        for (const p of glyph.strokes) c.stroke(p);
+
+        // 4. Primary glowing Matrix phosphor body
+        c.strokeStyle = rgba(P31.body, 0.98 * Math.min(1, eff));
+        c.lineWidth = tubeD * 0.80;
+        for (const p of glyph.strokes) c.stroke(p);
+
+        // 5. Additive luminous plasma sheath & white-hot inner filament spine
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        c.strokeStyle = rgba(P31.plasma, 0.62 * Math.min(1, eff));
+        c.lineWidth = tubeD * 0.56;
+        for (const p of glyph.strokes) c.stroke(p);
+
+        c.strokeStyle = rgba(P31.core, 0.96 * Math.min(1, eff));
+        c.lineWidth = Math.max(1.1, tubeD * 0.25);
+        for (const p of glyph.strokes) c.stroke(p);
+        c.restore();
+
+        // 6. Curved cylindrical glass specular highlight along upper-left ridge
+        c.save();
+        c.translate(-tubeD * 0.22, -tubeD * 0.24);
+        c.strokeStyle = `rgba(255, 255, 255, ${(0.56 * alpha).toFixed(4)})`;
+        c.lineWidth = Math.max(0.65, tubeD * 0.13);
+        for (const p of glyph.strokes) c.stroke(p);
+        c.restore();
+
+        // 7. Miniature dark-metal electrode collars & wire sockets at glass tube ends
+        const capR = tubeD * 0.56;
+        for (const [cx, cy] of glyph.caps) {
+          c.fillStyle = '#090c0b';
+          c.beginPath();
+          c.arc(cx, cy, capR, 0, Math.PI * 2);
+          c.fill();
+
+          c.strokeStyle = 'rgba(130, 175, 145, 0.42)';
+          c.lineWidth = Math.max(0.6, tubeD * 0.12);
+          c.beginPath();
+          c.arc(cx, cy, capR * 0.78, -Math.PI * 0.85, Math.PI * 0.15);
+          c.stroke();
+
+          c.fillStyle = rgba(P31.plasma, 0.48 * Math.min(1, eff));
+          c.beginPath();
+          c.arc(cx, cy, capR * 0.36, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        c.restore();
+
+        // 8. Emissive bloom buffer contribution
+        if (bc && eff > 0.03) {
+          bc.save();
+          bc.scale(bloomScale, bloomScale);
+          bc.lineCap = 'round';
+          bc.lineJoin = 'round';
+
+          bc.strokeStyle = rgba(P31.halo, 0.52 * eff);
+          bc.lineWidth = tubeD * 3.1;
+          for (const p of glyph.strokes) bc.stroke(p);
+
+          bc.strokeStyle = rgba(P31.body, 0.82 * eff);
+          bc.lineWidth = tubeD * 1.45;
+          for (const p of glyph.strokes) bc.stroke(p);
+
+          bc.restore();
+        }
+      }
+
+      function drawSeparatorLight(c, bc, x, y, r, isComma, level, bloomScale) {
+        const eff = Math.min(1.1, level * glowIntensity);
+        c.save();
+        c.fillStyle = '#050807';
+        c.beginPath();
+        c.arc(x, y, r * 1.45, 0, Math.PI * 2);
+        c.fill();
+
+        const g = c.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.1, x, y, r);
+        g.addColorStop(0, rgba(P31.core, Math.min(1, eff * 1.1)));
+        g.addColorStop(0.5, rgba(P31.body, Math.min(1, eff)));
+        g.addColorStop(1, rgba(P31.edge, 0.8 * eff));
+        c.fillStyle = g;
+
+        if (isComma) {
+          c.beginPath();
+          c.arc(x, y, r * 0.85, 0, Math.PI * 2);
+          c.fill();
+          c.strokeStyle = rgba(P31.body, 0.9 * eff);
+          c.lineWidth = Math.max(1.2, r * 0.72);
+          c.lineCap = 'round';
+          c.beginPath();
+          c.moveTo(x + r * 0.15, y + r * 0.2);
+          c.quadraticCurveTo(x + r * 0.1, y + r * 1.5, x - r * 0.65, y + r * 2.1);
+          c.stroke();
+        } else {
+          c.beginPath();
+          c.arc(x, y, r, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.restore();
+
+        if (bc && eff > 0.05) {
+          bc.save();
+          bc.fillStyle = rgba(P31.halo, 0.72 * eff);
+          bc.beginPath();
+          bc.arc(x * bloomScale, y * bloomScale, r * 2.6 * bloomScale, 0, Math.PI * 2);
+          bc.fill();
+          bc.restore();
+        }
+      }
+
+      function drawCornerScrew(c, x, y, r) {
+        c.save();
+        const outer = c.createLinearGradient(x - r, y - r, x + r, y + r);
+        outer.addColorStop(0, 'rgba(0,0,0,0.92)');
+        outer.addColorStop(1, 'rgba(130, 180, 148, 0.22)');
+        c.fillStyle = outer;
+        c.beginPath();
+        c.arc(x, y, r * 1.25, 0, Math.PI * 2);
+        c.fill();
+
+        const head = c.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+        head.addColorStop(0, '#2a332e');
+        head.addColorStop(0.65, '#121614');
+        head.addColorStop(1, '#060807');
+        c.fillStyle = head;
+        c.beginPath();
+        c.arc(x, y, r, 0, Math.PI * 2);
+        c.fill();
+
+        c.fillStyle = '#030504';
+        c.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          const sx = x + Math.cos(a) * r * 0.48;
+          const sy = y + Math.sin(a) * r * 0.48;
+          if (i === 0) c.moveTo(sx, sy); else c.lineTo(sx, sy);
+        }
+        c.closePath();
+        c.fill();
+        c.restore();
+      }
+
+      // ============================================================
+      // RESPONSIVE FULL-VIEWPORT CANVAS SIZING
+      // ============================================================
+      let cssWidth = 960;
+      let cssHeight = 460;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+      function resize() {
+        const isFs = Boolean(document.fullscreenElement);
+        const rect = stageWrap.getBoundingClientRect();
+        cssWidth = Math.max(280, Math.round(isFs ? window.innerWidth : rect.width));
+        cssHeight = isFs
+          ? Math.max(260, window.innerHeight)
+          : Math.round(Math.min(Math.max(cssWidth * 0.47, 210), Math.min(window.innerHeight * 0.74, 560)));
+        dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        canvas.width = Math.round(cssWidth * dpr);
+        canvas.height = Math.round(cssHeight * dpr);
+        canvas.style.width = `${cssWidth}px`;
+        canvas.style.height = `${cssHeight}px`;
+
+        const bloomScale = 0.28;
+        bloomCanvas.width = Math.max(72, Math.round(cssWidth * bloomScale));
+        bloomCanvas.height = Math.max(44, Math.round(cssHeight * bloomScale));
+      }
+
+      // ============================================================
+      // MAIN 60FPS ANIMATION LOOP
+      // ============================================================
+      let lastTime = performance.now();
+
+      function render(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        pointerX += (targetPointerX - pointerX) * Math.min(1, dt * 6);
+        pointerY += (targetPointerY - pointerY) * Math.min(1, dt * 6);
+        rainSurge *= Math.exp(-dt * 1.45);
+
+        const disp = getTargetDisplay();
+        for (let i = 0; i < BAY_COUNT; i++) {
+          const st = bayStates[i];
+          const targetCh = disp.chars[i] || ' ';
+
+          if (st.scrambleTimer > 0) {
+            st.scrambleTimer = Math.max(0, st.scrambleTimer - dt);
+            st.scrambleTick -= dt;
+            if (st.scrambleTick <= 0) {
+              st.scrambleTick = 0.048;
+              st.scrambleChar = i === 0 && (targetCh === '₿' || targetCh === '$')
+                ? targetCh
+                : String(Math.floor(Math.random() * 10));
+            }
+            st.cur = st.scrambleChar;
+            st.curAlpha = 0.92;
+            st.prevAlpha = 0;
+            if (st.scrambleTimer === 0) {
+              st.prev = st.cur;
+              st.cur = targetCh;
+              st.prevAlpha = 0.45;
+              st.curAlpha = 0.25;
+              st.ignition = 1.0;
+            }
+          } else {
+            if (targetCh !== st.cur) {
+              st.prev = st.cur;
+              st.prevAlpha = Math.max(st.prevAlpha, st.curAlpha);
+              st.cur = targetCh;
+              st.curAlpha = 0.08;
+              st.ignition = 0.85;
+            }
+            st.curAlpha += (1 - st.curAlpha) * (1 - Math.exp(-dt * 20));
+            st.prevAlpha *= Math.exp(-dt * 7.8);
+            st.ignition *= Math.exp(-dt * 10);
+          }
+        }
+
+        const rainBoost = 1 + rainSurge * 2.8;
+        for (let b = 0; b < BAY_COUNT; b++) {
+          for (let col = 0; col < COLS_PER_BAY; col++) {
+            const drop = rainDrops[b][col];
+            drop.y += drop.speed * rainBoost * dt;
+            if (drop.y > 1.55) {
+              drop.y = -0.25 - Math.random() * 0.4;
+              drop.seed = Math.floor(Math.random() * 2000);
+            }
+          }
+        }
+
+        const W = cssWidth;
+        const H = cssHeight;
+        const bloomScale = bloomCanvas.width / W;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // 1. Studio backdrop & dark console desk
+        const deskY = H * 0.785;
+        const wallGrad = ctx.createRadialGradient(
+          W * 0.5 + pointerX * 26, H * 0.38, W * 0.03,
+          W * 0.5, H * 0.45, W * 0.78
+        );
+        wallGrad.addColorStop(0, '#0a1610');
+        wallGrad.addColorStop(0.55, '#050a07');
+        wallGrad.addColorStop(1, '#020403');
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        const wallAura = ctx.createRadialGradient(
+          W * 0.5, H * 0.48, W * 0.04,
+          W * 0.5, H * 0.48, W * 0.54
+        );
+        wallAura.addColorStop(0, rgba(P31.halo, (0.14 + rainSurge * 0.08) * glowIntensity));
+        wallAura.addColorStop(0.6, rgba(P31.deep, 0.08 * glowIntensity));
+        wallAura.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = wallAura;
+        ctx.fillRect(0, 0, W, deskY + 8);
+
+        const deskGrad = ctx.createLinearGradient(0, deskY, 0, H);
+        deskGrad.addColorStop(0, '#0c120f');
+        deskGrad.addColorStop(0.24, '#070b09');
+        deskGrad.addColorStop(1, '#030504');
+        ctx.fillStyle = deskGrad;
+        ctx.fillRect(0, deskY, W, H - deskY);
+
+        ctx.fillStyle = 'rgba(90, 220, 140, 0.065)';
+        ctx.fillRect(0, deskY, W, 1);
+
+        // 2. Chiseled obsidian monolith block chassis
+        const padX = Math.max(14, W * 0.048);
+        const maxBlockW = W - padX * 2;
+        const maxBlockH = H * 0.69;
+        let blockW = maxBlockW;
+        let blockH = blockW / 2.72;
+        if (blockH > maxBlockH) {
+          blockH = maxBlockH;
+          blockW = Math.min(maxBlockW, blockH * 2.72);
+        }
+
+        const bx = (W - blockW) * 0.5;
+        const by = deskY - blockH + blockH * 0.04;
+        const chamfer = Math.max(6, blockH * 0.055);
+
+        // Contact ambient occlusion shadow
+        const aoShadow = ctx.createRadialGradient(
+          W * 0.5, by + blockH + blockH * 0.025, blockW * 0.08,
+          W * 0.5, by + blockH + blockH * 0.03, blockW * 0.58
+        );
+        aoShadow.addColorStop(0, 'rgba(0,0,0,0.92)');
+        aoShadow.addColorStop(0.72, 'rgba(0,0,0,0.56)');
+        aoShadow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = aoShadow;
+        ctx.beginPath();
+        ctx.ellipse(W * 0.5, by + blockH + blockH * 0.028, blockW * 0.54, blockH * 0.14, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rubber isolation feet
+        const footW = blockW * 0.064;
+        const footH = Math.max(2.5, blockH * 0.024);
+        ctx.fillStyle = '#040605';
+        roundedRectPath(ctx, bx + blockW * 0.07, by + blockH - 1, footW, footH, 2);
+        ctx.fill();
+        roundedRectPath(ctx, bx + blockW - blockW * 0.07 - footW, by + blockH - 1, footW, footH, 2);
+        ctx.fill();
+
+        // Foreshortened obsidian top slab
+        const topDepth = Math.max(5, blockH * 0.058);
+        const topPoly = new Path2D();
+        topPoly.moveTo(bx + chamfer * 0.9, by);
+        topPoly.lineTo(bx + blockW - chamfer * 0.9, by);
+        topPoly.lineTo(bx + blockW - chamfer * 1.75, by - topDepth);
+        topPoly.lineTo(bx + chamfer * 1.75, by - topDepth);
+        topPoly.closePath();
+
+        const topGrad = ctx.createLinearGradient(0, by - topDepth, 0, by + 2);
+        topGrad.addColorStop(0, '#0a0e0c');
+        topGrad.addColorStop(0.65, '#17221c');
+        topGrad.addColorStop(1, '#26382f');
+        ctx.fillStyle = topGrad;
+        ctx.fill(topPoly);
+
+        const topSpec = ctx.createLinearGradient(bx + blockW * (0.2 + pointerX * 0.12), by - topDepth, bx + blockW * (0.7 + pointerX * 0.12), by);
+        topSpec.addColorStop(0, 'rgba(120, 255, 165, 0)');
+        topSpec.addColorStop(0.5, 'rgba(130, 255, 175, 0.12)');
+        topSpec.addColorStop(1, 'rgba(120, 255, 165, 0)');
+        ctx.fillStyle = topSpec;
+        ctx.fill(topPoly);
+
+        function obsidianFacePath(c, x, y, w, h, ch) {
+          c.beginPath();
+          c.moveTo(x + ch, y);
+          c.lineTo(x + w - ch, y);
+          c.lineTo(x + w, y + ch);
+          c.lineTo(x + w, y + h - ch);
+          c.lineTo(x + w - ch, y + h);
+          c.lineTo(x + ch, y + h);
+          c.lineTo(x, y + h - ch);
+          c.lineTo(x, y + ch);
+          c.closePath();
+        }
+
+        const bodyGrad = ctx.createLinearGradient(bx, by, bx, by + blockH);
+        bodyGrad.addColorStop(0.0, '#19201d');
+        bodyGrad.addColorStop(0.14, '#101513');
+        bodyGrad.addColorStop(0.65, '#0a0e0c');
+        bodyGrad.addColorStop(1.0, '#060908');
+        obsidianFacePath(ctx, bx, by, blockW, blockH, chamfer);
+        ctx.fillStyle = bodyGrad;
+        ctx.fill();
+
+        ctx.save();
+        obsidianFacePath(ctx, bx, by, blockW, blockH, chamfer);
+        ctx.clip();
+        ctx.fillStyle = getTexture('obsidian');
+        ctx.globalAlpha = 0.78;
+        ctx.fillRect(bx, by, blockW, blockH);
+        ctx.globalAlpha = 1;
+
+        const sheenPos = bx + blockW * (0.34 + pointerX * 0.16);
+        const sheen = ctx.createLinearGradient(sheenPos - blockW * 0.28, by, sheenPos + blockW * 0.28, by + blockH);
+        sheen.addColorStop(0.0, 'rgba(140, 255, 180, 0)');
+        sheen.addColorStop(0.46, 'rgba(140, 255, 180, 0.048)');
+        sheen.addColorStop(0.50, 'rgba(220, 255, 232, 0.072)');
+        sheen.addColorStop(0.54, 'rgba(140, 255, 180, 0.028)');
+        sheen.addColorStop(1.0, 'rgba(140, 255, 180, 0)');
+        ctx.fillStyle = sheen;
+        ctx.fillRect(bx, by, blockW, blockH);
+        ctx.restore();
+
+        ctx.save();
+        obsidianFacePath(ctx, bx + 0.5, by + 0.5, blockW - 1, blockH - 1, chamfer);
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(bx + chamfer, by + 1);
+        ctx.lineTo(bx + blockW - chamfer, by + 1);
+        ctx.strokeStyle = 'rgba(175, 255, 200, 0.28)';
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(bx + 1, by + chamfer);
+        ctx.lineTo(bx + 1, by + blockH - chamfer);
+        ctx.strokeStyle = 'rgba(140, 235, 170, 0.11)';
+        ctx.lineWidth = 1.0;
+        ctx.stroke();
+        ctx.restore();
+
+        const screwInset = Math.max(8, blockH * 0.068);
+        const screwR = Math.max(2.1, blockH * 0.017);
+        drawCornerScrew(ctx, bx + screwInset, by + screwInset, screwR);
+        drawCornerScrew(ctx, bx + blockW - screwInset, by + screwInset, screwR);
+        drawCornerScrew(ctx, bx + screwInset, by + blockH - screwInset, screwR);
+        drawCornerScrew(ctx, bx + blockW - screwInset, by + blockH - screwInset, screwR);
+
+        // 3. Seven individual recessed obsidian glass tube bays
+        const marginX = blockW * 0.048;
+        const marginTop = blockH * 0.115;
+        const marginBot = blockH * 0.178;
+        const rowX = bx + marginX;
+        const rowY = by + marginTop;
+        const rowW = blockW - marginX * 2;
+        const rowH = blockH - marginTop - marginBot;
+
+        bloomCtx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);
+
+        const bayGap = Math.max(4, rowW * 0.014);
+        const bayW = (rowW - bayGap * (BAY_COUNT - 1)) / BAY_COUNT;
+        const bayR = Math.max(4, bayW * 0.085);
+
+        for (let i = 0; i < BAY_COUNT; i++) {
+          const x = rowX + i * (bayW + bayGap);
+          const y = rowY;
+          const st = bayStates[i];
+          const activeLum = (st.cur !== ' ' ? st.curAlpha : 0) + (st.prev !== ' ' ? st.prevAlpha * 0.5 : 0);
+
+          roundedRectPath(ctx, x - 1.2, y - 1.2, bayW + 2.4, rowH + 2.4, bayR + 1.2);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+          ctx.fill();
+
+          const rimGrad = ctx.createLinearGradient(x, y, x, y + rowH);
+          rimGrad.addColorStop(0, 'rgba(0,0,0,0.9)');
+          rimGrad.addColorStop(0.5, rgba(P31.edge, 0.16 * activeLum * glowIntensity));
+          rimGrad.addColorStop(1, 'rgba(130, 240, 165, 0.16)');
+          ctx.strokeStyle = rimGrad;
+          ctx.lineWidth = 1;
+          roundedRectPath(ctx, x - 0.8, y - 0.8, bayW + 1.6, rowH + 1.6, bayR + 0.8);
+          ctx.stroke();
+
+          ctx.save();
+          roundedRectPath(ctx, x, y, bayW, rowH, bayR);
+          ctx.clip();
+
+          ctx.fillStyle = '#030705';
+          ctx.fillRect(x, y, bayW, rowH);
+
+          ctx.fillStyle = getTexture('mesh');
+          ctx.fillRect(x, y, bayW, rowH);
+
+          if (activeLum > 0.03) {
+            const bg = ctx.createRadialGradient(
+              x + bayW * 0.5, y + rowH * 0.5, bayW * 0.08,
+              x + bayW * 0.5, y + rowH * 0.5, rowH * 0.68
+            );
+            bg.addColorStop(0, rgba(P31.halo, (0.24 + rainSurge * 0.14) * activeLum * glowIntensity));
+            bg.addColorStop(0.6, rgba(P31.deep, 0.16 * activeLum * glowIntensity));
+            bg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = bg;
+            ctx.fillRect(x, y, bayW, rowH);
+          }
+
+          if (showRain || rainSurge > 0.05) {
+            const rainOpacity = (showRain ? 0.24 : 0) + rainSurge * 0.42;
+            const fontSize = Math.max(8, Math.round(bayW * 0.175));
+            ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            for (let col = 0; col < COLS_PER_BAY; col++) {
+              const drop = rainDrops[i][col];
+              const cx = x + (col + 0.5) * (bayW / COLS_PER_BAY);
+              const headY = y + drop.y * rowH;
+
+              for (let k = 0; k < drop.len; k++) {
+                const gy = headY - k * (fontSize * 1.12);
+                if (gy < y - fontSize || gy > y + rowH + fontSize) continue;
+                const gIdx = (drop.seed + k * 13 + Math.floor(now * 0.004 + col * 3)) % MATRIX_GLYPHS.length;
+                const chRain = MATRIX_GLYPHS[gIdx];
+                const fade = Math.pow(1 - k / drop.len, 1.4);
+                ctx.fillStyle = k === 0
+                  ? rgba(P31.plasma, Math.min(0.85, rainOpacity * 1.45 * glowIntensity))
+                  : rgba(P31.rain, rainOpacity * fade * glowIntensity);
+                ctx.fillText(chRain, cx, gy);
+              }
+            }
+          }
+
+          // Stacked unlit ghost cathode numerals with subtle 3D parallax
+          const ghostShiftX = -pointerX * bayW * 0.045;
+          const ghostShiftY = -pointerY * rowH * 0.025;
+          const baseDigit = /\d/.test(st.cur) ? parseInt(st.cur, 10) : (i * 3) % 10;
+          drawCurvedLightTube(ctx, null, String((baseDigit + 8) % 10), x + ghostShiftX * 1.4, y + ghostShiftY * 1.4, bayW, rowH, 0.55, 0, true, bloomScale, 0);
+          drawCurvedLightTube(ctx, null, String((baseDigit + 3) % 10), x + ghostShiftX * 0.75, y + ghostShiftY * 0.75, bayW, rowH, 0.75, 0, true, bloomScale, 0);
+
+          if (st.prevAlpha > 0.02 && st.prev !== st.cur) {
+            drawCurvedLightTube(ctx, bloomCtx, st.prev, x, y, bayW, rowH, st.prevAlpha, 0, false, bloomScale, 0);
+          }
+
+          const shimmer = Math.sin(now * 0.024 + i * 1.7) * 0.015;
+          drawCurvedLightTube(ctx, bloomCtx, st.cur, x, y, bayW, rowH, st.curAlpha, st.ignition, false, bloomScale, shimmer);
+
+          if (activeLum > 0.04) {
+            const floorRef = ctx.createLinearGradient(0, y + rowH * 0.84, 0, y + rowH);
+            floorRef.addColorStop(0, rgba(P31.body, 0));
+            floorRef.addColorStop(1, rgba(P31.body, 0.30 * activeLum * glowIntensity));
+            ctx.fillStyle = floorRef;
+            ctx.fillRect(x, y + rowH * 0.84, bayW, rowH * 0.16);
+
+            const ceilRef = ctx.createLinearGradient(0, y, 0, y + rowH * 0.14);
+            ceilRef.addColorStop(0, rgba(P31.body, 0.22 * activeLum * glowIntensity));
+            ceilRef.addColorStop(1, rgba(P31.body, 0));
+            ctx.fillStyle = ceilRef;
+            ctx.fillRect(x, y, bayW, rowH * 0.14);
+          }
+
+          const bayVig = ctx.createLinearGradient(x, y, x, y + rowH);
+          bayVig.addColorStop(0.0, 'rgba(0,0,0,0.58)');
+          bayVig.addColorStop(0.14, 'rgba(0,0,0,0)');
+          bayVig.addColorStop(0.86, 'rgba(0,0,0,0)');
+          bayVig.addColorStop(1.0, 'rgba(0,0,0,0.48)');
+          ctx.fillStyle = bayVig;
+          ctx.fillRect(x, y, bayW, rowH);
+
+          const glassSpecX = x + bayW * (0.20 + pointerX * 0.08);
+          const lensSpec = ctx.createLinearGradient(glassSpecX - bayW * 0.16, y, glassSpecX + bayW * 0.22, y);
+          lensSpec.addColorStop(0.0, 'rgba(255,255,255,0)');
+          lensSpec.addColorStop(0.45, 'rgba(210, 255, 225, 0.085)');
+          lensSpec.addColorStop(0.55, 'rgba(255, 255, 255, 0.12)');
+          lensSpec.addColorStop(0.68, 'rgba(210, 255, 225, 0.02)');
+          lensSpec.addColorStop(1.0, 'rgba(255,255,255,0)');
+          ctx.fillStyle = lensSpec;
+          ctx.fillRect(x, y, bayW, rowH);
+
+          ctx.fillStyle = 'rgba(180, 255, 205, 0.075)';
+          ctx.fillRect(x + bayW - 1.5, y + 3, 1, rowH - 6);
+
+          ctx.restore();
+        }
+
+        // Miniature glowing commas / colons mounted on divider ribs
+        const sepR = Math.max(2.2, rowH * 0.025);
+        for (const idx of disp.commaAfter) {
+          const sx = rowX + (idx + 1) * bayW + idx * bayGap + bayGap * 0.5;
+          const sy = rowY + rowH * 0.84;
+          drawSeparatorLight(ctx, bloomCtx, sx, sy, sepR, true, 0.92, bloomScale);
+        }
+        const colonPulse = 0.52 + 0.48 * Math.pow(0.5 + 0.5 * Math.cos((Date.now() % 1000) / 1000 * Math.PI * 2), 1.4);
+        for (const idx of disp.colonsAfter) {
+          const sx = rowX + (idx + 1) * bayW + idx * bayGap + bayGap * 0.5;
+          drawSeparatorLight(ctx, bloomCtx, sx, rowY + rowH * 0.36, sepR, false, colonPulse, bloomScale);
+          drawSeparatorLight(ctx, bloomCtx, sx, rowY + rowH * 0.64, sepR, false, colonPulse, bloomScale);
+        }
+
+        // 4. Photographic dual-pass optical bloom
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        try {
+          ctx.filter = `blur(${Math.max(4, blockH * 0.048).toFixed(1)}px)`;
+          ctx.globalAlpha = 0.56 * glowIntensity;
+          ctx.drawImage(bloomCanvas, 0, 0, W, H);
+
+          ctx.filter = `blur(${Math.max(10, blockH * 0.125).toFixed(1)}px)`;
+          ctx.globalAlpha = (0.34 + rainSurge * 0.14) * glowIntensity;
+          ctx.drawImage(bloomCanvas, 0, 0, W, H);
+        } finally {
+          ctx.filter = 'none';
+        }
+        ctx.restore();
+
+        // 5. Engraved obsidian lower chin
+        const chinY = rowY + rowH + marginBot * 0.52;
+        const labelPx = Math.max(8.5, Math.min(13, blockH * 0.052));
+        ctx.save();
+        ctx.font = `600 ${labelPx.toFixed(1)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        ctx.textBaseline = 'middle';
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(155, 220, 178, 0.58)';
+        ctx.fillText(disp.subtitle, rowX + 2, chinY);
+
+        if (blockW >= 420) {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(110, 195, 140, 0.36)';
+          ctx.fillText(`HASH ${btcState.hashHex.slice(0, 14)}…`, W * 0.5, chinY);
+        }
+
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - btcState.lastBlockTime) / 1000));
+        const eMin = Math.floor(elapsedSec / 60);
+        const eSec = String(elapsedSec % 60).padStart(2, '0');
+        const rightText = btcState.live
+          ? `${btcState.feeFast} SAT/vB · ${eMin}m${eSec}s · LIVE`
+          : `${btcState.feeFast} SAT/vB · ${eMin}m${eSec}s · SIM`;
+        ctx.textAlign = 'right';
+        ctx.fillStyle = 'rgba(155, 220, 178, 0.58)';
+        ctx.fillText(rightText, rowX + rowW - 2, chinY);
+
+        const rtW = ctx.measureText(rightText).width;
+        const ledX = rowX + rowW - 2 - rtW - labelPx * 0.85;
+        const ledR = Math.max(1.9, labelPx * 0.21);
+        const ledPulse = 0.72 + 0.28 * Math.sin(now * 0.004);
+        const ledGlow = ctx.createRadialGradient(ledX, chinY, 0, ledX, chinY, ledR * 4.5);
+        ledGlow.addColorStop(0, rgba(P31.core, 0.95 * ledPulse * glowIntensity));
+        ledGlow.addColorStop(0.35, rgba(P31.body, 0.55 * ledPulse * glowIntensity));
+        ledGlow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = ledGlow;
+        ctx.beginPath();
+        ctx.arc(ledX, chinY, ledR * 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = rgba(P31.core, 0.96);
+        ctx.beginPath();
+        ctx.arc(ledX, chinY, ledR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 6. Real-time desk console emerald reflection
+        const reflectTop = by + blockH + 1;
+        const reflectH = Math.max(10, H - reflectTop);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, reflectTop, W, reflectH);
+        ctx.clip();
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        try {
+          const reflScaleY = 0.36;
+          const reflTranslateY = reflectTop + 2 + reflScaleY * (rowY + rowH);
+          ctx.filter = `blur(${Math.max(4.5, blockH * 0.055).toFixed(1)}px)`;
+          ctx.globalAlpha = 0.52 * glowIntensity;
+          ctx.translate(0, reflTranslateY);
+          ctx.scale(1, -reflScaleY);
+          ctx.drawImage(bloomCanvas, 0, 0, W, H);
+        } finally {
+          ctx.filter = 'none';
+        }
+        ctx.restore();
+
+        const poolGrad = ctx.createRadialGradient(
+          W * 0.5, reflectTop + reflectH * 0.12, blockW * 0.06,
+          W * 0.5, reflectTop + reflectH * 0.28, blockW * 0.56
+        );
+        poolGrad.addColorStop(0, rgba(P31.halo, 0.25 * glowIntensity));
+        poolGrad.addColorStop(0.55, rgba(P31.deep, 0.14 * glowIntensity));
+        poolGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.fillStyle = poolGrad;
+        ctx.fillRect(0, reflectTop, W, reflectH);
+        ctx.restore();
+
+        const deskFade = ctx.createLinearGradient(0, reflectTop, 0, H);
+        deskFade.addColorStop(0, 'rgba(3,5,4,0)');
+        deskFade.addColorStop(0.62, 'rgba(3,5,4,0.48)');
+        deskFade.addColorStop(1, 'rgba(3,5,4,0.92)');
+        ctx.fillStyle = deskFade;
+        ctx.fillRect(0, reflectTop, W, reflectH);
+
+        ctx.restore();
+
+        ctx.restore();
+        requestAnimationFrame(render);
+      }
+
+      // ============================================================
+      // CONTROLS & KEYBOARD SHORTCUTS
+      // ============================================================
+      function syncModeButtons() {
+        modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+      }
+
+      function switchMode(nextMode) {
+        mode = nextMode;
+        syncModeButtons();
+        rainSurge = Math.max(rainSurge, 0.45);
+        for (let i = 0; i < BAY_COUNT; i++) {
+          bayStates[i].scrambleTimer = 0.12 + i * 0.045;
+          bayStates[i].scrambleTick = 0;
+        }
+      }
+
+      modeBtns.forEach((btn) => btn.addEventListener('click', () => switchMode(btn.dataset.mode)));
+      mineBtn.addEventListener('click', () => mineSimulatedBlock());
+
+      rainBtn.addEventListener('click', () => {
+        showRain = !showRain;
+        rainBtn.setAttribute('aria-pressed', String(showRain));
+      });
+
+      fsBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        fsBtn.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement)));
+        resize();
+      });
+
+      glowSlider.addEventListener('input', (e) => {
+        glowIntensity = Number(e.target.value) / 100;
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        if (e.key === '1') switchMode('block');
+        else if (e.key === '2') switchMode('price');
+        else if (e.key === '3') switchMode('sats');
+        else if (e.key === '4') switchMode('clock');
+        else if (e.key === ' ') { e.preventDefault(); mineSimulatedBlock(); }
+        else if (e.key.toLowerCase() === 'r') rainBtn.click();
+        else if (e.key.toLowerCase() === 'f') fsBtn.click();
+      });
+
+      stageWrap.addEventListener('pointermove', (e) => {
+        const rect = stageWrap.getBoundingClientRect();
+        targetPointerX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        targetPointerY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      });
+      stageWrap.addEventListener('pointerleave', () => {
+        targetPointerX = 0;
+        targetPointerY = 0;
+      });
+
+      const ro = new ResizeObserver(() => resize());
+      ro.observe(stageWrap);
+      window.addEventListener('resize', resize);
+      resize();
+      triggerBlockCascade();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
